@@ -1,1 +1,89 @@
-# ProjetoFinalRA-1P
+# 🏆 Olympus Arena
+
+> Sistema completo para geração e gerenciamento de torneios e campeonatos esportivos e digitais — tudo em um só lugar.
+
+---
+
+## 📋 Descrição
+
+O **Olympus Arena** é uma plataforma web para organizar e gerenciar competições de qualquer tipo, sejam esportes presenciais ou jogos digitais. O sistema centraliza cadastro de participantes, geração de chaves, acompanhamento de resultados e ranking em tempo real, eliminando a necessidade de usar Excel, WhatsApp e outras ferramentas dispersas.
+
+---
+
+## 🌐 Visão Geral do Projeto
+
+Hoje, organizar um torneio exige coordenar diversas ferramentas ao mesmo tempo: planilhas para o chaveamento, grupos de mensagens para comunicar resultados, anotações manuais para atualizar o ranking. Esse processo é trabalhoso, propenso a erros e pouco profissional.
+
+O **Olympus Arena** foi desenvolvido para resolver esse problema. A plataforma reúne todas as etapas da organização de um campeonato em um único sistema: do cadastro dos participantes até a definição do campeão, tudo de forma automatizada, visual e acessível para empresas, clubes e jogadores.
+
+---
+
+## ⚙️ Funcionalidades Principais
+
+- **Criação de torneios** — configure o formato, regras e número de participantes
+- **Registro de jogadores e times** — cadastre participantes individualmente ou em equipes
+- **Geração automática de partidas** — o sistema forma os confrontos e define as chaves
+- **Cálculo automático de pontuação** — resultados registrados atualizam o ranking instantaneamente
+- **Ranking em tempo real** — classificação sempre atualizada após cada partida
+- **Acompanhamento ao vivo** — visualize o andamento do torneio fase a fase
+- **Controle de acesso** — níveis de permissão para organizadores, árbitros e jogadores
+
+---
+
+## 🧩 Módulos do Sistema
+
+O projeto é dividido em quatro módulos principais:
+
+**Módulo 1 — Banco de Dados e APIs**
+Responsável por guardar todas as informações do sistema (torneios, jogadores, resultados, ranking) e criar os canais de comunicação entre o site e onde os dados ficam armazenados.
+
+**Módulo 2 — Lógica do Torneio**
+Responsável pelos algoritmos que decidem quem joga contra quem, calculam o ranking e definem quem avança para a próxima fase. É o núcleo de programação do sistema.
+
+**Módulo 3 — Interface do Site**
+Responsável pela parte visual com a qual o usuário interage: botões, chave do torneio, ranking, com design bonito e funcional.
+
+**Módulo 4 — Autenticação, Permissões e Segurança**
+Responsável pelo cadastro e login de usuários com criptografia de senha, e pelo gerenciamento dos níveis de permissão dentro da plataforma.
+
+---
+
+## 🎮 Exemplo de Uso
+
+1. O organizador acessa a plataforma e **cria um novo torneio** (ex: Campeonato de Xadrez — 8 jogadores, eliminatória simples)
+2. Os jogadores são **cadastrados** com nome e informações de contato
+3. O sistema **gera automaticamente as chaves** da primeira rodada (ex: João vs. André, Letícia vs. Eduardo)
+4. Após cada partida, o organizador **registra o resultado** na plataforma
+5. O **ranking é atualizado em tempo real** e o sistema define automaticamente os confrontos da próxima fase
+6. Ao final, o **campeão é declarado** e o histórico completo do torneio fica salvo
+
+---
+
+## 🔮 Melhorias Futuras (Roadmap)
+
+- [ ] Suporte a múltiplos formatos de torneio (mata-mata, pontos corridos, grupos + mata-mata)
+- [ ] Notificações automáticas para participantes via e-mail
+- [ ] Dashboard analítico com estatísticas de desempenho por jogador
+- [ ] App mobile para acompanhamento em tempo real
+- [ ] Integração com plataformas de jogos digitais (Discord, Steam)
+
+---
+
+## 👥 Equipe
+
+| Nome | Função |
+|---|---|
+| Letícia Beatriz | A definir |
+| João Pedro Pires | A definir |
+| André Marschal | A definir |
+| Eduardo Yonegura | A definir |
+
+---
+
+## 📄 Licença
+
+Este projeto foi desenvolvido para fins acadêmicos na **PUCPR — Pontifícia Universidade Católica do Paraná**.
+
+---
+
+*Olympus Arena — porque toda competição merece uma arena à altura.*
