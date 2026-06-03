@@ -6,7 +6,7 @@ PASTA_ATUAL = os.path.dirname(os.path.abspath(__file__))
 
 _spec = importlib.util.spec_from_file_location(
     "database",
-    os.path.join(PASTA_ATUAL, "BANCO DE DADOS", "database.py")
+    os.path.join(PASTA_ATUAL, "database", "database.py")
 )
 database = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(database)
