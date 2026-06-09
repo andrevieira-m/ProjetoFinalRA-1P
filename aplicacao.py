@@ -5,14 +5,14 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, BASE_DIR)
 
 from flask import Flask, render_template, request, url_for, redirect
-from database.database import conectar, criar_tabelas
+from banco_de_dados.banco_de_dados import conectar, criar_tabelas
 
 app = Flask(__name__)
 
 
 @app.route("/")
-def reqplayers():
-    return render_template("reqplayers.html")
+def cadastro_jogadores():
+    return render_template("cadastro_jogadores.html")
 
 
 @app.route("/sup8", methods=["POST"])
@@ -62,7 +62,7 @@ def encerrar():
 
     conn.commit()
     conn.close()
-    return redirect(url_for("reqplayers"))
+    return redirect(url_for("cadastro_jogadores"))
 
 
 if __name__ == "__main__":

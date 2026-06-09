@@ -5,8 +5,8 @@ import random
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, BASE_DIR)
 
-from database.database import conectar, criar_tabelas
-from match_manager import MatchManager
+from banco_de_dados.banco_de_dados import conectar, criar_tabelas
+from gerenciador_partidas import GerenciadorPartidas
 
 criar_tabelas()
 
@@ -130,7 +130,7 @@ def gerar_bracket():
         fase_id = cursor.lastrowid
 
         random.shuffle(jogadores)
-        mm = MatchManager(conn)
+        mm = GerenciadorPartidas(conn)
 
         print("\n=== BRACKET ===")
         for i in range(0, len(jogadores), 2):
@@ -159,7 +159,7 @@ def registrar_resultado():
 
         conn = conectar()
         cursor = conn.cursor()
-        mm = MatchManager(conn)
+        mm = GerenciadorPartidas(conn)
 
         pendentes = mm.obter_partidas_pendentes(torneio_id)
 
@@ -223,7 +223,7 @@ def mostrar_ranking():
             return
 
         conn = conectar()
-        mm = MatchManager(conn)
+        mm = GerenciadorPartidas(conn)
         mm.exibir_ranking_torneio(torneio_id)
         conn.close()
 

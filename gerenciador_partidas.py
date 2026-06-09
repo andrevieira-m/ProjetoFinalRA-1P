@@ -1,10 +1,10 @@
 """
-Match Manager - Gerencia todas as operações com partidas
+Gerenciador de Partidas - Gerencia todas as operações com partidas
 Responsável por: criar, registrar resultados, atualizar ranking
 """
 
 
-class MatchManager:
+class GerenciadorPartidas:
     """Gerencia partidas de um torneio"""
 
     def __init__(self, db_connection):
