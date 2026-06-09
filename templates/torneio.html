@@ -11,19 +11,20 @@
     <link rel="stylesheet" href="/static/torneio.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Olympus Arena - Torneio</title>
 </head>
 
 <body>
-    <div class="container-elementosheader">
-        <div class="container-textosheader">
-            <a href="">Home</a>
-            <a href="">Apoie</a>
-            <a href="">Sobre</a>
-            <a href="">Contato</a>
+    <header>
+        <div class="container-elementosheader">
+            <div class="container-textosheader">
+                <a href="">Home</a>
+                <a href="">Apoie</a>
+                <a href="">Sobre</a>
+                <a href="">Contato</a>
+            </div>
+            <div class="container-icone"><i class="fa-solid fa-code"></i></div>
         </div>
-        <div class="container-icone"><i class="fa-solid fa-code"></i></div>
-    </div>
     </header>
     <main>
         <div>
@@ -123,125 +124,12 @@
                     <td class="border-radiusDR">{{player[4][0]}} & {{player[1][0]}}</td>
                 </tr>
             </table>
-            <form action="/encerrar">
-                <button type="submit" method="get" class="button-end">Encerrar super 8!</button>
+            <form action="/encerrar" method="get">
+                <input type="hidden" name="torneio_id" value="{{ torneio_id }}">
+                <button type="submit" class="button-end">Encerrar super 8!</button>
             </form>
         </div>
     </main>
 </body>
 
 </html>
-
-
-
-
-
-
-<!-- TUDO FUNCIONANDO NORMAL -->
-
-<!-- <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-
-    <h1>Obrigado</h1>
-
-    <div class="container-jogos">
-        <span>{{ player[0][0] }} & {{ player[7][0] }}</span>
-        <input type="number">
-        <span>xXx</span>
-        <input type="number">
-        <span>{{ player[6][0] }} & {{ player[4][0] }}</span>
-        <hr>
-        <span>{{ player[3][0] }} & {{ player[1][0] }}</span>
-        <input type="number">
-        <span>xXx</span>
-        <input type="number">
-        <span>{{ player[2][0] }} & {{ player[5][0] }}</span>
-        <hr>
-        <span>{{ player[0][0] }} & {{ player[6][0] }}</span>
-        <input type="number">
-        <span>xXx</span>
-        <input type="number">
-        <span>{{ player[1][0] }} & {{ player[2][0] }}</span>
-        <hr>
-        <span>{{ player[7][0] }} & {{ player[4][0] }}</span>
-        <input type="number">
-        <span>xXx</span>
-        <input type="number">
-        <span>{{ player[3][0] }} & {{ player[5][0] }}</span>
-        <hr>
-        <span>{{ player[0][0] }} & {{ player[2][0] }}</span>
-        <input type="number">
-        <span>xXx</span>
-        <input type="number">
-        <span>{{ player[7][0] }} & {{ player[5][0] }}</span>
-        <hr>
-        <span>{{ player[6][0] }} & {{ player[1][0] }}</span>
-        <input type="number">
-        <span>xXx</span>
-        <input type="number">
-        <span>{{ player[4][0] }} & {{ player[3][0] }}</span>
-        <hr>
-        <span>{{ player[0][0] }} & {{ player[4][0] }}</span>
-        <input type="number">
-        <span>xXx</span>
-        <input type="number">
-        <span>{{ player[3][0] }} & {{ player[2][0] }}</span>
-        <hr>
-        <span>{{ player[7][0] }} & {{ player[6][0] }}</span>
-        <input type="number">
-        <span>xXx</span>
-        <input type="number">
-        <span>{{ player[1][0] }} & {{ player[5][0] }}</span>
-        <hr>
-        <span>{{ player[0][0] }} & {{ player[1][0] }}</span>
-        <input type="number">
-        <span>xXx</span>
-        <input type="number">
-        <span>{{ player[7][0] }} & {{ player[3][0] }}</span>
-        <hr>
-        <span>{{ player[6][0] }} & {{ player[2][0] }}</span>
-        <input type="number">
-        <span>xXx</span>
-        <input type="number">
-        <span>{{ player[4][0] }} & {{ player[5][0] }}</span>
-        <hr>
-        <span>{{ player[0][0] }} & {{ player[3][0] }}</span>
-        <input type="number">
-        <span>xXx</span>
-        <input type="number">
-        <span>{{ player[6][0] }} & {{ player[5][0] }}</span>
-        <hr>
-        <span>{{ player[7][0] }} & {{ player[1][0] }}</span>
-        <input type="number">
-        <span>xXx</span>
-        <input type="number">
-        <span>{{ player[4][0] }} & {{ player[2][0] }}</span>
-        <hr>
-        <span>{{ player[7][0] }} & {{ player[2][0] }}</span>
-        <input type="number">
-        <span>xXx</span>
-        <input type="number">
-        <span>{{ player[6][0] }} & {{ player[3][0] }}</span>
-        <hr>
-        <span>{{ player[0][0] }} & {{ player[5][0] }}</span>
-        <input type="number">
-        <span>xXx</span>
-        <input type="number">
-        <span>{{ player[4][0] }} & {{ player[1][0] }}</span>
-        <hr>
-    </div>
-
-    <form action="/encerrar">
-        <button type="submit" method="get">Resetar</button>
-    </form>
-
-
-
-</body>
-</html> -->

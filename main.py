@@ -1,22 +1,19 @@
 import os
+import sys
 import random
-import importlib.util
 
-PASTA_ATUAL = os.path.dirname(os.path.abspath(__file__))
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, BASE_DIR)
 
-_spec = importlib.util.spec_from_file_location(
-    "database",
-    os.path.join(PASTA_ATUAL, "database", "database.py")
-)
-database = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(database)
+from database.database import conectar, criar_tabelas
+from match_manager import MatchManager
 
-database.criar_tabelas()
+criar_tabelas()
 
 
 def escolher_torneio():
     try:
-        conn = database.conectar()
+        conn = conectar()
         cursor = conn.cursor()
         cursor.execute("SELECT id, nome, status FROM torneios")
         torneios = cursor.fetchall()
@@ -31,36 +28,38 @@ def escolher_torneio():
             print(f"  {t[0]}. {t[1]}  [{t[2]}]")
 
         escolha = int(input("Digite o número do torneio: "))
-
         ids_validos = [t[0] for t in torneios]
         if escolha not in ids_validos:
             print("Torneio não encontrado.")
             return None
-
         return escolha
 
     except ValueError:
         print("Por favor, digite um número válido.")
         return None
     except Exception as e:
-        print(f"Erro ao buscar torneios: {e}")
+        print(f"Erro: {e}")
         return None
 
 
 def criar_torneio():
     try:
         nome = input("Nome do torneio: ").strip()
-
         if not nome:
             print("O nome não pode ser vazio.")
             return
 
-        conn = database.conectar()
+        conn = conectar()
         cursor = conn.cursor()
-        cursor.execute("INSERT INTO torneios (nome, status) VALUES (?, ?)", (nome, "criacao"))
+        cursor.execute(
+            "INSERT INTO torneios (nome, tipo_torneio, status) VALUES (?, ?, ?)",
+            (nome, "eliminacao", "criacao")
+        )
         conn.commit()
+        torneio_id = cursor.lastrowid
         conn.close()
-        print(f"\nTorneio '{nome}' criado!")
+        print(f"\nTorneio '{nome}' criado! (ID: {torneio_id})")
+
     except Exception as e:
         print(f"Erro ao criar torneio: {e}")
 
@@ -72,17 +71,21 @@ def adicionar_jogador():
             return
 
         nome = input("Nome do jogador: ").strip()
-
         if not nome:
             print("O nome não pode ser vazio.")
             return
 
-        conn = database.conectar()
+        conn = conectar()
         cursor = conn.cursor()
-        cursor.execute("INSERT INTO jogadores (nome, torneio_id) VALUES (?, ?)", (nome, torneio_id))
+        cursor.execute(
+            "INSERT INTO jogadores (torneio_id, nome, status) VALUES (?, ?, ?)",
+            (torneio_id, nome, "ativo")
+        )
         conn.commit()
+        jogador_id = cursor.lastrowid
         conn.close()
-        print(f"\nJogador '{nome}' adicionado!")
+        print(f"\nJogador '{nome}' adicionado! (ID: {jogador_id})")
+
     except Exception as e:
         print(f"Erro ao adicionar jogador: {e}")
 
@@ -93,7 +96,7 @@ def gerar_bracket():
         if torneio_id is None:
             return
 
-        conn = database.conectar()
+        conn = conectar()
         cursor = conn.cursor()
 
         cursor.execute("SELECT id FROM partidas WHERE torneio_id = ?", (torneio_id,))
@@ -102,8 +105,11 @@ def gerar_bracket():
             conn.close()
             return
 
-        cursor.execute("SELECT nome FROM jogadores WHERE torneio_id = ?", (torneio_id,))
-        jogadores = [linha[0] for linha in cursor.fetchall()]
+        cursor.execute(
+            "SELECT id, nome FROM jogadores WHERE torneio_id = ? AND status = 'ativo'",
+            (torneio_id,)
+        )
+        jogadores = list(cursor.fetchall())
 
         if len(jogadores) < 2:
             print("Precisa de pelo menos 2 jogadores para gerar o bracket!")
@@ -116,22 +122,31 @@ def gerar_bracket():
             conn.close()
             return
 
+        cursor.execute(
+            "INSERT INTO fases (torneio_id, numero_fase, nome_fase, status) VALUES (?, ?, ?, ?)",
+            (torneio_id, 1, "Fase 1", "em_andamento")
+        )
+        conn.commit()
+        fase_id = cursor.lastrowid
+
         random.shuffle(jogadores)
+        mm = MatchManager(conn)
 
         print("\n=== BRACKET ===")
         for i in range(0, len(jogadores), 2):
-            jogador1 = jogadores[i]
-            jogador2 = jogadores[i + 1]
-            numero_partida = (i // 2) + 1
-            cursor.execute(
-                "INSERT INTO partidas (torneio_id, jogador1, jogador2, resultado) VALUES (?, ?, ?, ?)",
-                (torneio_id, jogador1, jogador2, "pendente")
-            )
-            print(f"  Partida {numero_partida}: {jogador1} vs {jogador2}")
+            j1 = jogadores[i]
+            j2 = jogadores[i + 1]
+            numero = (i // 2) + 1
+            mm.criar_partida(torneio_id, j1[0], j2[0], rodada=1, fase_id=fase_id)
+            print(f"  Partida {numero}: {j1[1]} vs {j2[1]}")
 
-        cursor.execute("UPDATE torneios SET status = ? WHERE id = ?", ("em_andamento", torneio_id))
+        cursor.execute(
+            "UPDATE torneios SET status = 'em_andamento' WHERE id = ?",
+            (torneio_id,)
+        )
         conn.commit()
         conn.close()
+
     except Exception as e:
         print(f"Erro ao gerar bracket: {e}")
 
@@ -142,64 +157,61 @@ def registrar_resultado():
         if torneio_id is None:
             return
 
-        conn = database.conectar()
+        conn = conectar()
         cursor = conn.cursor()
-        cursor.execute(
-            "SELECT id, jogador1, jogador2 FROM partidas WHERE torneio_id = ? AND resultado = 'pendente'",
-            (torneio_id,)
-        )
-        partidas = cursor.fetchall()
+        mm = MatchManager(conn)
 
-        if not partidas:
+        pendentes = mm.obter_partidas_pendentes(torneio_id)
+
+        if not pendentes:
             print("Nenhuma partida pendente neste torneio.")
             conn.close()
             return
 
+        cursor.execute(
+            "SELECT id, nome FROM jogadores WHERE torneio_id = ?",
+            (torneio_id,)
+        )
+        jogadores_dict = {j[0]: j[1] for j in cursor.fetchall()}
+
         print("\n--- PARTIDAS PENDENTES ---")
-        for i, p in enumerate(partidas, start=1):
-            print(f"  {i}. {p[1]} vs {p[2]}")
+        for i, p in enumerate(pendentes, 1):
+            nome1 = jogadores_dict.get(p['jogador1_id'], "?")
+            nome2 = jogadores_dict.get(p['jogador2_id'], "?")
+            print(f"  {i}. {nome1} vs {nome2}")
 
         escolha = int(input("Digite o número da partida: "))
-
-        if escolha < 1 or escolha > len(partidas):
+        if escolha < 1 or escolha > len(pendentes):
             print("Número inválido.")
             conn.close()
             return
 
-        partida_escolhida = partidas[escolha - 1]
-        partida_db_id = partida_escolhida[0]
+        partida = pendentes[escolha - 1]
+        nome1 = jogadores_dict.get(partida['jogador1_id'])
+        nome2 = jogadores_dict.get(partida['jogador2_id'])
 
-        print(f"\nPartida: {partida_escolhida[1]} vs {partida_escolhida[2]}")
-        vencedor = input("Quem ganhou? Digite o nome exato: ").strip()
+        print(f"\nPartida: {nome1} vs {nome2}")
+        print(f"  1. {nome1} venceu")
+        print(f"  2. {nome2} venceu")
+        print(f"  3. Empate")
+        opcao = input("Resultado: ")
 
-        nomes_partida = [partida_escolhida[1].strip(), partida_escolhida[2].strip()]
-        if vencedor not in nomes_partida:
-            print("Nome inválido. Digite exatamente o nome de um dos jogadores.")
-            conn.close()
-            return
-
-        cursor.execute("UPDATE partidas SET resultado = ? WHERE id = ?", (vencedor, partida_db_id))
-
-        cursor.execute(
-            "SELECT id, pontos FROM ranking WHERE torneio_id = ? AND nome = ?",
-            (torneio_id, vencedor)
-        )
-        existente = cursor.fetchone()
-
-        if existente:
-            cursor.execute("UPDATE ranking SET pontos = ? WHERE id = ?", (existente[1] + 3, existente[0]))
+        if opcao == "1":
+            mm.registrar_resultado(partida['id'], vencedor_id=partida['jogador1_id'])
+            print(f"Vencedor: {nome1} (+3 pontos)")
+        elif opcao == "2":
+            mm.registrar_resultado(partida['id'], vencedor_id=partida['jogador2_id'])
+            print(f"Vencedor: {nome2} (+3 pontos)")
+        elif opcao == "3":
+            mm.registrar_resultado(partida['id'], empate=True)
+            print("Empate registrado! (+1 ponto cada)")
         else:
-            cursor.execute(
-                "INSERT INTO ranking (torneio_id, nome, pontos) VALUES (?, ?, ?)",
-                (torneio_id, vencedor, 3)
-            )
+            print("Opção inválida.")
 
-        conn.commit()
         conn.close()
-        print(f"\nVencedor: {vencedor} (+3 pontos)")
 
     except ValueError:
-        print("Por favor, digite um número válido para a partida.")
+        print("Por favor, digite um número válido.")
     except Exception as e:
         print(f"Erro ao registrar resultado: {e}")
 
@@ -210,29 +222,10 @@ def mostrar_ranking():
         if torneio_id is None:
             return
 
-        conn = database.conectar()
-        cursor = conn.cursor()
-
-        cursor.execute("SELECT nome FROM jogadores WHERE torneio_id = ?", (torneio_id,))
-        todos_jogadores = [linha[0] for linha in cursor.fetchall()]
-
-        cursor.execute(
-            "SELECT nome, pontos FROM ranking WHERE torneio_id = ? ORDER BY pontos DESC",
-            (torneio_id,)
-        )
-        ranking = list(cursor.fetchall())
+        conn = conectar()
+        mm = MatchManager(conn)
+        mm.exibir_ranking_torneio(torneio_id)
         conn.close()
-
-        nomes_no_ranking = [r[0] for r in ranking]
-        for jogador in todos_jogadores:
-            if jogador not in nomes_no_ranking:
-                ranking.append((jogador, 0))
-
-        ranking.sort(key=lambda x: x[1], reverse=True)
-
-        print("\n=== RANKING ===")
-        for posicao, (nome, pontos) in enumerate(ranking, start=1):
-            print(f"  {posicao}. {nome:<15} — {pontos} pontos")
 
     except Exception as e:
         print(f"Erro ao mostrar ranking: {e}")

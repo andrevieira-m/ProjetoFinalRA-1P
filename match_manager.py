@@ -3,8 +3,6 @@ Match Manager - Gerencia todas as operações com partidas
 Responsável por: criar, registrar resultados, atualizar ranking
 """
 
-from datetime import datetime
-
 
 class MatchManager:
     """Gerencia partidas de um torneio"""
@@ -403,15 +401,13 @@ class MatchManager:
                 return None
 
             # Busca os nomes dos jogadores
-            self.cursor.execute("""
-                SELECT nome FROM jogadores WHERE id = ?
-            """, (partida['jogador1_id'],))
-            nome_j1 = self.cursor.fetchone()[0] if self.cursor.fetchone() else "Jogador 1"
+            self.cursor.execute("SELECT nome FROM jogadores WHERE id = ?", (partida['jogador1_id'],))
+            row1 = self.cursor.fetchone()
+            nome_j1 = row1[0] if row1 else "Jogador 1"
 
-            self.cursor.execute("""
-                SELECT nome FROM jogadores WHERE id = ?
-            """, (partida['jogador2_id'],))
-            nome_j2 = self.cursor.fetchone()[0] if self.cursor.fetchone() else "Jogador 2"
+            self.cursor.execute("SELECT nome FROM jogadores WHERE id = ?", (partida['jogador2_id'],))
+            row2 = self.cursor.fetchone()
+            nome_j2 = row2[0] if row2 else "Jogador 2"
 
             return {
                 'id': partida['id'],
