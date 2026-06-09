@@ -1,5 +1,5 @@
 from hashlib import sha512
-from cript_password import gerar_senha
+from Password.cript_password import gerar_senha
 
 def verificar_senha(senha_digitada, hash_salvo):
     novo_hash = gerar_senha(senha_digitada)
