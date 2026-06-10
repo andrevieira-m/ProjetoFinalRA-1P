@@ -1,5 +1,3 @@
-
-
 import random
 
 from banco_de_dados.banco_de_dados import conectar
@@ -7,16 +5,16 @@ from gerenciador_partidas import GerenciadorPartidas
 
 
 class Gerenciador_Torneio:
-    def     __init__(self):
+    def __init__(self):
         pass
 
     def criar_torneio(self, nome, tipo):
         try:
-            if not nome or not nome.strip.lower():
+            if not nome or not nome.strip().lower():
                 print("Erro: O nome do torneio não pode ser vazio")
                 return None
 
-            if not tipo or not tipo.strip.lower():
+            if not tipo or not tipo.strip().lower():
                 print("Erro: O tipo do torneio não pode ser vazio")
                 return None
 
@@ -26,7 +24,7 @@ class Gerenciador_Torneio:
             cursor.execute("""
                 INSERT INTO torneios (nome, tipo_torneio, status)
                 VALUES (?, ?, ?)
-            """, (nome.strip.lower(), tipo.strip.lower(), "criacao"))
+            """, (nome.strip().lower(), tipo.strip().lower(), "criacao"))
 
             conn.commit()
             torneio_id = cursor.lastrowid
@@ -41,19 +39,18 @@ class Gerenciador_Torneio:
 
 
     def listar_torneios(self):
-
         try:
             conn = conectar()
             cursor = conn.cursor()
 
-            cursor.execute("""SELECT id, nome, tipo_torneio, status FROM torneios ORDER BY id""")
+            cursor.execute("SELECT id, nome, tipo_torneio, status FROM torneios ORDER BY id")
 
             rows = cursor.fetchall()
             conn.close()
 
             torneios = []
             for row in rows:
-                torneios.append({'id': row[0],'nome': row[1],'tipo_torneio': row[2],'status': row[3]})
+                torneios.append({'id': row[0], 'nome': row[1], 'tipo_torneio': row[2], 'status': row[3]})
 
             if not torneios:
                 print("Nenhum torneio cadastrado.")
@@ -70,7 +67,6 @@ class Gerenciador_Torneio:
         except Exception as e:
             print(f"Erro ao listar torneios: {e}")
             return []
-
 
 
     def adicionar_jogador(self, torneio_id, nome):
@@ -95,8 +91,11 @@ class Gerenciador_Torneio:
                 conn.close()
                 return None
 
-            cursor.execute("""
-                INSERT INTO jogadores (torneio_id, nome, status) VALUES (?, ?, ?)""" (torneio_id, nome.strip(), "ativo"))
+            # CORRIGIDO: faltava vírgula entre a string SQL e a tupla de parâmetros
+            cursor.execute(
+                "INSERT INTO jogadores (torneio_id, nome, status) VALUES (?, ?, ?)",
+                (torneio_id, nome.strip(), "ativo")
+            )
 
             conn.commit()
             jogador_id = cursor.lastrowid
@@ -110,8 +109,7 @@ class Gerenciador_Torneio:
             return None
 
 
-
-    def listar_jogadores(self,torneio_id):
+    def listar_jogadores(self, torneio_id):
         try:
             conn = conectar()
             cursor = conn.cursor()
@@ -124,14 +122,17 @@ class Gerenciador_Torneio:
                 conn.close()
                 return []
 
-            cursor.execute(""" SELECT id, nome, status FROM jogadores WHERE torneio_id = ? ORDER BY id""", (torneio_id,))
+            cursor.execute(
+                "SELECT id, nome, status FROM jogadores WHERE torneio_id = ? ORDER BY id",
+                (torneio_id,)
+            )
 
             rows = cursor.fetchall()
             conn.close()
 
             jogadores = []
             for row in rows:
-                jogadores.append({'id': row[0],'nome': row[1],'status': row[2]})
+                jogadores.append({'id': row[0], 'nome': row[1], 'status': row[2]})
 
             if not jogadores:
                 print(f"Nenhum jogador cadastrado no torneio '{torneio[1]}'.")
@@ -147,13 +148,12 @@ class Gerenciador_Torneio:
             return []
 
 
-
-    def gerar_bracket(self,torneio_id):
+    def gerar_bracket(self, torneio_id):
         try:
             conn = conectar()
             cursor = conn.cursor()
 
-            cursor.execute("SELECT id, nome, status FROM torneios WHERE id = ?",(torneio_id,))
+            cursor.execute("SELECT id, nome, status FROM torneios WHERE id = ?", (torneio_id,))
             torneio = cursor.fetchone()
 
             if not torneio:
@@ -166,13 +166,16 @@ class Gerenciador_Torneio:
                 conn.close()
                 return False
 
-            cursor.execute("SELECT id FROM partidas WHERE torneio_id = ?",(torneio_id,))
+            cursor.execute("SELECT id FROM partidas WHERE torneio_id = ?", (torneio_id,))
             if cursor.fetchone():
                 print("Erro: Este torneio já possui um bracket gerado")
                 conn.close()
                 return False
 
-            cursor.execute("""SELECT id, nome FROM jogadores WHERE torneio_id = ? AND status = 'ativo' """, (torneio_id,))
+            cursor.execute(
+                "SELECT id, nome FROM jogadores WHERE torneio_id = ? AND status = 'ativo'",
+                (torneio_id,)
+            )
             jogadores = list(cursor.fetchall())
 
             if len(jogadores) < 2:
@@ -186,7 +189,10 @@ class Gerenciador_Torneio:
                 conn.close()
                 return False
 
-            cursor.execute(""" INSERT INTO fases (torneio_id, numero_fase, nome_fase, status) VALUES (?, ?, ?, ?)""", (torneio_id, 1, "Fase 1", "em_andamento"))
+            cursor.execute(
+                "INSERT INTO fases (torneio_id, numero_fase, nome_fase, status) VALUES (?, ?, ?, ?)",
+                (torneio_id, 1, "Fase 1", "em_andamento")
+            )
             conn.commit()
             fase_id = cursor.lastrowid
 
@@ -199,14 +205,10 @@ class Gerenciador_Torneio:
                 j1 = jogadores[i]
                 j2 = jogadores[i + 1]
                 numero = (i // 2) + 1
-            
-                gp.criar_partida(
-                    torneio_id, j1[0], j2[0],
-                    rodada=1, fase_id=fase_id
-                )
+                gp.criar_partida(torneio_id, j1[0], j2[0], rodada=1, fase_id=fase_id)
                 print(f"  Partida {numero}: {j1[1]}  ×  {j2[1]}")
 
-            cursor.execute("UPDATE torneios SET status = 'em_andamento' WHERE id = ?",(torneio_id,))
+            cursor.execute("UPDATE torneios SET status = 'em_andamento' WHERE id = ?", (torneio_id,))
             conn.commit()
             conn.close()
 
@@ -218,15 +220,12 @@ class Gerenciador_Torneio:
             return False
 
 
-
-    def avancar_fase(self,torneio_id):
+    def avancar_fase(self, torneio_id):
         try:
             conn = conectar()
             cursor = conn.cursor()
 
-            # Verifica se o torneio existe e está em andamento
-            cursor.execute(
-                "SELECT id, nome, status FROM torneios WHERE id = ?",(torneio_id,))
+            cursor.execute("SELECT id, nome, status FROM torneios WHERE id = ?", (torneio_id,))
             torneio = cursor.fetchone()
 
             if not torneio:
@@ -239,7 +238,11 @@ class Gerenciador_Torneio:
                 conn.close()
                 return False
 
-            cursor.execute("""SELECT id, numero_fase, nome_fase, status FROM fases WHERE torneio_id = ? ORDER BY numero_fase DESC LIMIT 1""", (torneio_id,))
+            cursor.execute(
+                "SELECT id, numero_fase, nome_fase, status FROM fases "
+                "WHERE torneio_id = ? ORDER BY numero_fase DESC LIMIT 1",
+                (torneio_id,)
+            )
             fase_atual = cursor.fetchone()
 
             if not fase_atual:
@@ -264,21 +267,17 @@ class Gerenciador_Torneio:
                 conn.close()
                 return False
 
-            nova_lista = []
-            for v in vencedores:
-                nova_lista.append(int(v))
-            vencedores = nova_lista
+            vencedores = [int(v) for v in vencedores]
 
-
-            cursor.execute("UPDATE fases SET status = 'concluida' WHERE id = ?",(fase_id_atual,))
+            cursor.execute("UPDATE fases SET status = 'concluida' WHERE id = ?", (fase_id_atual,))
             conn.commit()
 
             if len(vencedores) == 1:
-                cursor.execute("SELECT nome FROM jogadores WHERE id = ?",(vencedores[0],))
+                cursor.execute("SELECT nome FROM jogadores WHERE id = ?", (vencedores[0],))
                 row = cursor.fetchone()
                 campeao = row[0] if row else f"Jogador {vencedores[0]}"
 
-                cursor.execute("UPDATE torneios SET status = 'finalizado' WHERE id = ?",(torneio_id,))
+                cursor.execute("UPDATE torneios SET status = 'finalizado' WHERE id = ?", (torneio_id,))
                 conn.commit()
                 conn.close()
 
@@ -295,7 +294,10 @@ class Gerenciador_Torneio:
             numero_proxima_fase = numero_fase_atual + 1
             nome_proxima_fase = f"Fase {numero_proxima_fase}"
 
-            cursor.execute("""INSERT INTO fases (torneio_id, numero_fase, nome_fase, status) VALUES (?, ?, ?, ?)""", (torneio_id, numero_proxima_fase, nome_proxima_fase, "em_andamento"))
+            cursor.execute(
+                "INSERT INTO fases (torneio_id, numero_fase, nome_fase, status) VALUES (?, ?, ?, ?)",
+                (torneio_id, numero_proxima_fase, nome_proxima_fase, "em_andamento")
+            )
             conn.commit()
             fase_id_nova = cursor.lastrowid
 
@@ -303,20 +305,16 @@ class Gerenciador_Torneio:
 
             nomes_vencedores = {}
             for v_id in vencedores:
-
                 cursor.execute("SELECT nome FROM jogadores WHERE id = ?", (v_id,))
                 row = cursor.fetchone()
-                if row:
-                    nomes_vencedores[v_id] = row[0]
-                else:
-                    nomes_vencedores[v_id] = f"Jogador {v_id}"
+                nomes_vencedores[v_id] = row[0] if row else f"Jogador {v_id}"
 
             print(f"\n=== {nome_proxima_fase.upper()} — {torneio[1]} ===")
             for i in range(0, len(vencedores), 2):
                 j1_id = vencedores[i]
                 j2_id = vencedores[i + 1]
                 numero = (i // 2) + 1
-                gp.criar_partida(torneio_id, j1_id, j2_id,rodada=numero_proxima_fase,fase_id=fase_id_nova)
+                gp.criar_partida(torneio_id, j1_id, j2_id, rodada=numero_proxima_fase, fase_id=fase_id_nova)
                 print(f"  Partida {numero}: {nomes_vencedores[j1_id]}  ×  {nomes_vencedores[j2_id]}")
 
             conn.close()
@@ -328,13 +326,12 @@ class Gerenciador_Torneio:
             return False
 
 
-
-    def encerrar_torneio(self,torneio_id): 
+    def encerrar_torneio(self, torneio_id):
         try:
             conn = conectar()
             cursor = conn.cursor()
 
-            cursor.execute("SELECT id, nome, status FROM torneios WHERE id = ?",(torneio_id,))
+            cursor.execute("SELECT id, nome, status FROM torneios WHERE id = ?", (torneio_id,))
             torneio = cursor.fetchone()
 
             if not torneio:
@@ -347,7 +344,7 @@ class Gerenciador_Torneio:
                 conn.close()
                 return False
 
-            cursor.execute("UPDATE torneios SET status = 'finalizado' WHERE id = ?",(torneio_id,))
+            cursor.execute("UPDATE torneios SET status = 'finalizado' WHERE id = ?", (torneio_id,))
             conn.commit()
             conn.close()
 
@@ -359,8 +356,7 @@ class Gerenciador_Torneio:
             return False
 
 
-    def _torneio_existe(self,cursor, torneio_id):
-
+    def _torneio_existe(self, cursor, torneio_id):
         try:
             cursor.execute("SELECT id FROM torneios WHERE id = ?", (torneio_id,))
             return cursor.fetchone() is not None
