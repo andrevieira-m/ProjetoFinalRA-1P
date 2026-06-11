@@ -9,8 +9,8 @@ from banco_de_dados.banco_de_dados import conectar, criar_tabelas
 
 app = Flask(__name__)
 
-# Tabela fixa de confrontos do Super 8 (índices 0-7 na ordem de cadastro)
-JOGOS_SUPER8 = [
+# Tabela fixa de confrontos do Olympus Arena (índices 0-7 na ordem de cadastro)
+JOGOS_OLYMPUS = [
     ([0, 7], [6, 4]),
     ([3, 1], [2, 5]),
     ([0, 6], [1, 2]),
@@ -33,14 +33,14 @@ def cadastro_jogadores():
     return render_template("cadastro_jogadores.html")
 
 
-@app.route("/sup8", methods=["POST"])
-def super8():
+@app.route("/olympus", methods=["POST"])
+def olympus():
     conn = conectar()
     cursor = conn.cursor()
 
     cursor.execute(
         "INSERT INTO torneios (nome, tipo_torneio, status) VALUES (?, ?, ?)",
-        ("Super 8", "pontos_corridos", "em_andamento")
+        ("Olympus Arena", "pontos_corridos", "em_andamento")
     )
     conn.commit()
     torneio_id = cursor.lastrowid
@@ -114,7 +114,7 @@ def salvar_resultados():
     derrotas = {j["id"]: 0 for j in jogadores}
     empates  = {j["id"]: 0 for j in jogadores}
 
-    for num, (time1_idx, time2_idx) in enumerate(JOGOS_SUPER8, 1):
+    for num, (time1_idx, time2_idx) in enumerate(JOGOS_OLYMPUS, 1):
         p1_raw = request.form.get(f"placar1_{num}", "").strip()
         p2_raw = request.form.get(f"placar2_{num}", "").strip()
 
