@@ -7,18 +7,15 @@ CAMINHO_BANCO = os.path.join(PASTA_ATUAL, "database.db")
 
 
 def conectar():
-    """Conecta ao banco de dados SQLite"""
     conn = sqlite3.connect(CAMINHO_BANCO)
     conn.row_factory = sqlite3.Row
     return conn
 
 
 def criar_tabelas():
-    """Cria todas as tabelas necessárias"""
     conn = conectar()
     cursor = conn.cursor()
 
-    # Tabela de torneios
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS torneios (
             id              INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -32,7 +29,6 @@ def criar_tabelas():
         )
     """)
 
-    # Tabela de jogadores
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS jogadores (
             id              INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -46,7 +42,6 @@ def criar_tabelas():
         )
     """)
 
-    # Tabela de fases do torneio
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS fases (
             id              INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -59,7 +54,6 @@ def criar_tabelas():
         )
     """)
 
-    # Tabela de partidas (completamente reformulada)
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS partidas (
             id              INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -81,7 +75,6 @@ def criar_tabelas():
         )
     """)
 
-    # Tabela de ranking
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS ranking (
             id              INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -97,7 +90,6 @@ def criar_tabelas():
         )
     """)
 
-    # Índices para melhorar performance
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_jogadores_torneio ON jogadores(torneio_id)")
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_partidas_torneio ON partidas(torneio_id)")
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_partidas_fase ON partidas(fase_id)")
@@ -109,7 +101,6 @@ def criar_tabelas():
 
 
 def limpar_database():
-    """Remove todas as tabelas (para reset/desenvolvimento)"""
     conn = conectar()
     cursor = conn.cursor()
 

@@ -1,8 +1,6 @@
-
 class GerenciadorPartidas:
 
     def __init__(self, db_connection):
-
         self.db = db_connection
         self.cursor = db_connection.cursor()
 
@@ -10,21 +8,19 @@ class GerenciadorPartidas:
         if self.db:
             self.db.close()
 
-
-
     def criar_partida(self, torneio_id, jogador1_id, jogador2_id,
                       rodada=1, fase_id=None, data_agendada=None):
         try:
             if not self._validar_jogadores_existem(jogador1_id, jogador2_id):
-                print(" Erro: Um ou ambos os jogadores não existem")
+                print("❌ Erro: Um ou ambos os jogadores não existem")
                 return None
 
             if jogador1_id == jogador2_id:
-                print(" Erro: Um jogador não pode jogar contra si mesmo")
+                print("❌ Erro: Um jogador não pode jogar contra si mesmo")
                 return None
 
             if not self._torneio_existe(torneio_id):
-                print(" Erro: Torneio não existe")
+                print("❌ Erro: Torneio não existe")
                 return None
 
             self.cursor.execute("""
@@ -38,41 +34,38 @@ class GerenciadorPartidas:
             self.db.commit()
             partida_id = self.cursor.lastrowid
 
-            print(f" Partida criada (ID: {partida_id})")
+            print(f"✅ Partida criada (ID: {partida_id})")
             return partida_id
 
         except Exception as e:
-            print(f" Erro ao criar partida: {e}")
+            print(f"❌ Erro ao criar partida: {e}")
             self.db.rollback()
             return None
-
-
 
     def registrar_resultado(self, partida_id, vencedor_id=None,
                            placar1=None, placar2=None, empate=False):
         try:
             partida = self._obter_partida(partida_id)
             if not partida:
-                print(f" Erro: Partida {partida_id} não existe")
+                print(f"❌ Erro: Partida {partida_id} não existe")
                 return False
 
             if partida['status'] == "concluida":
-                print(" Erro: Esta partida já tem resultado registrado")
+                print("❌ Erro: Esta partida já tem resultado registrado")
                 return False
 
             if empate:
                 if vencedor_id is not None:
-                    print(" Erro: Não pode especificar vencedor em empate")
+                    print("❌ Erro: Não pode especificar vencedor em empate")
                     return False
                 resultado = "empate"
             else:
                 if vencedor_id is None:
-                    print(" Erro: Especifique quem ganhou")
+                    print("❌ Erro: Especifique quem ganhou")
                     return False
 
-                
                 if vencedor_id not in [partida['jogador1_id'], partida['jogador2_id']]:
-                    print(" Erro: Vencedor não está nesta partida")
+                    print("❌ Erro: Vencedor não está nesta partida")
                     return False
 
                 resultado = vencedor_id
@@ -84,18 +77,15 @@ class GerenciadorPartidas:
             """, (resultado, placar1, placar2, partida_id))
 
             self.db.commit()
-
             self._atualizar_ranking_partida(partida_id, vencedor_id, empate)
 
-            print(f" Resultado registrado na partida {partida_id}")
+            print(f"✅ Resultado registrado na partida {partida_id}")
             return True
 
         except Exception as e:
-            print(f" Erro ao registrar resultado: {e}")
+            print(f"❌ Erro ao registrar resultado: {e}")
             self.db.rollback()
             return False
-
-
 
     def _atualizar_ranking_partida(self, partida_id, vencedor_id, empate):
         try:
@@ -122,9 +112,8 @@ class GerenciadorPartidas:
                                               vitorias=0, derrotas=1, empates=0)
 
         except Exception as e:
-            print(f" Erro ao atualizar ranking: {e}")
+            print(f"❌ Erro ao atualizar ranking: {e}")
             self.db.rollback()
-
 
     def _adicionar_pontos_ranking(self, torneio_id, jogador_id, pontos,
                                   vitorias=0, derrotas=0, empates=0):
@@ -158,10 +147,8 @@ class GerenciadorPartidas:
             self.db.commit()
 
         except Exception as e:
-            print(f" Erro ao adicionar pontos: {e}")
+            print(f"❌ Erro ao adicionar pontos: {e}")
             self.db.rollback()
-
-
 
     def obter_partidas_pendentes(self, torneio_id, fase_id=None):
         try:
@@ -200,12 +187,10 @@ class GerenciadorPartidas:
             return partidas
 
         except Exception as e:
-            print(f" Erro ao buscar partidas pendentes: {e}")
+            print(f"❌ Erro ao buscar partidas pendentes: {e}")
             return []
 
-
     def obter_partidas_completadas(self, torneio_id, fase_id=None):
-       
         try:
             if fase_id is not None:
                 self.cursor.execute("""
@@ -242,12 +227,10 @@ class GerenciadorPartidas:
             return partidas
 
         except Exception as e:
-            print(f" Erro ao buscar partidas completadas: {e}")
+            print(f"❌ Erro ao buscar partidas completadas: {e}")
             return []
 
-
     def obter_proximas_partidas(self, torneio_id, limite=5):
-        
         try:
             self.cursor.execute("""
                 SELECT id, torneio_id, fase_id, rodada, jogador1_id,
@@ -276,12 +259,10 @@ class GerenciadorPartidas:
             return partidas
 
         except Exception as e:
-            print(f" Erro ao buscar próximas partidas: {e}")
+            print(f"❌ Erro ao buscar próximas partidas: {e}")
             return []
 
-
     def obter_detalhes_partida(self, partida_id):
-        
         try:
             partida = self._obter_partida(partida_id)
 
@@ -312,13 +293,10 @@ class GerenciadorPartidas:
             }
 
         except Exception as e:
-            print(f" Erro ao obter detalhes da partida: {e}")
+            print(f"❌ Erro ao obter detalhes da partida: {e}")
             return None
 
-
-
     def fase_completa(self, fase_id):
-        
         try:
             self.cursor.execute("""
                 SELECT COUNT(*) FROM partidas
@@ -330,12 +308,10 @@ class GerenciadorPartidas:
             return pendentes == 0
 
         except Exception as e:
-            print(f" Erro ao verificar se fase está completa: {e}")
+            print(f"❌ Erro ao verificar se fase está completa: {e}")
             return False
 
-
     def obter_vencedores_fase(self, fase_id):
-        
         try:
             self.cursor.execute("""
                 SELECT resultado FROM partidas
@@ -351,13 +327,10 @@ class GerenciadorPartidas:
             return vencedores
 
         except Exception as e:
-            print(f" Erro ao obter vencedores: {e}")
+            print(f"❌ Erro ao obter vencedores: {e}")
             return []
 
-
-
     def _obter_partida(self, partida_id):
-        
         try:
             self.cursor.execute("""
                 SELECT id, torneio_id, fase_id, rodada, jogador1_id,
@@ -381,9 +354,8 @@ class GerenciadorPartidas:
                 }
             return None
         except Exception as e:
-            print(f" Erro ao buscar partida: {e}")
+            print(f"❌ Erro ao buscar partida: {e}")
             return None
-
 
     def _validar_jogadores_existem(self, jogador1_id, jogador2_id):
         try:
@@ -397,21 +369,18 @@ class GerenciadorPartidas:
 
             return True
         except Exception as e:
-            print(f" Erro ao validar jogadores: {e}")
+            print(f"❌ Erro ao validar jogadores: {e}")
             return False
-
 
     def _torneio_existe(self, torneio_id):
         try:
             self.cursor.execute("SELECT id FROM torneios WHERE id = ?", (torneio_id,))
             return self.cursor.fetchone() is not None
         except Exception as e:
-            print(f" Erro ao validar torneio: {e}")
+            print(f"❌ Erro ao validar torneio: {e}")
             return False
 
-
     def obter_ranking_torneio(self, torneio_id):
-        
         try:
             self.cursor.execute("""
                 SELECT r.jogador_id, j.nome, r.pontos, r.vitorias,
@@ -437,16 +406,14 @@ class GerenciadorPartidas:
             return ranking
 
         except Exception as e:
-            print(f" Erro ao obter ranking: {e}")
+            print(f"❌ Erro ao obter ranking: {e}")
             return []
 
-
     def exibir_ranking_torneio(self, torneio_id):
-        
         ranking = self.obter_ranking_torneio(torneio_id)
 
         if not ranking:
-            print(" Nenhum ranking encontrado para este torneio")
+            print("❌ Nenhum ranking encontrado para este torneio")
             return
 
         print("\n" + "="*70)
@@ -461,7 +428,6 @@ class GerenciadorPartidas:
 
         print("="*70 + "\n")
 
-
     def cancelar_partida(self, partida_id):
         try:
             self.cursor.execute("""
@@ -469,10 +435,10 @@ class GerenciadorPartidas:
             """, (partida_id,))
 
             self.db.commit()
-            print(f" Partida {partida_id} cancelada")
+            print(f"✅ Partida {partida_id} cancelada")
             return True
 
         except Exception as e:
-            print(f" Erro ao cancelar partida: {e}")
+            print(f"❌ Erro ao cancelar partida: {e}")
             self.db.rollback()
             return False

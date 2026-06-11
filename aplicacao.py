@@ -9,7 +9,7 @@ from banco_de_dados.banco_de_dados import conectar, criar_tabelas
 
 app = Flask(__name__)
 
-# Tabela fixa de confrontos do Olympus Arena (índices 0-7 na ordem de cadastro)
+# pares de índices (0-7) que definem cada jogo do torneio Olympus
 JOGOS_OLYMPUS = [
     ([0, 7], [6, 4]),
     ([3, 1], [2, 5]),
