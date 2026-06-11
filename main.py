@@ -5,13 +5,13 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, BASE_DIR)
 
 from banco_de_dados.banco_de_dados import criar_tabelas
-from gerenciador_torneio import Gerenciador_Torneio
+from gerenciador_torneio import GerenciadorTorneio
 from gerenciador_partidas import GerenciadorPartidas
 from banco_de_dados.banco_de_dados import conectar
 
 criar_tabelas()
 
-gt = Gerenciador_Torneio()
+gt = GerenciadorTorneio()
 
 
 

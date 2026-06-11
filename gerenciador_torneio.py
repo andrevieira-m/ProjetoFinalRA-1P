@@ -4,17 +4,17 @@ from banco_de_dados.banco_de_dados import conectar
 from gerenciador_partidas import GerenciadorPartidas
 
 
-class Gerenciador_Torneio:
+class GerenciadorTorneio:
     def __init__(self):
         pass
 
     def criar_torneio(self, nome, tipo):
         try:
-            if not nome or not nome.strip().lower():
+            if not nome or not nome.strip():
                 print("Erro: O nome do torneio não pode ser vazio")
                 return None
 
-            if not tipo or not tipo.strip().lower():
+            if not tipo or not tipo.strip():
                 print("Erro: O tipo do torneio não pode ser vazio")
                 return None
 
@@ -24,7 +24,7 @@ class Gerenciador_Torneio:
             cursor.execute("""
                 INSERT INTO torneios (nome, tipo_torneio, status)
                 VALUES (?, ?, ?)
-            """, (nome.strip().lower(), tipo.strip().lower(), "criacao"))
+            """, (nome.strip(), tipo.strip().lower(), "criacao"))
 
             conn.commit()
             torneio_id = cursor.lastrowid
@@ -91,7 +91,6 @@ class Gerenciador_Torneio:
                 conn.close()
                 return None
 
-            # CORRIGIDO: faltava vírgula entre a string SQL e a tupla de parâmetros
             cursor.execute(
                 "INSERT INTO jogadores (torneio_id, nome, status) VALUES (?, ?, ?)",
                 (torneio_id, nome.strip(), "ativo")

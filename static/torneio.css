@@ -150,8 +150,39 @@ input[type="number"]::-webkit-inner-spin-button {
     box-shadow: 0 0 8px rgba(0, 0, 0, 0.25);
 }
 
+.container-acoes {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    margin-top: 10px;
+    margin-bottom: 20px;
+}
+
+.button-salvar {
+    cursor: pointer;
+    color: rgb(255, 255, 255);
+    background-color: rgb(0, 90, 0);
+    border: none;
+    border-radius: 7px;
+    height: 30px;
+    width: 200px;
+    font-family: "Poppins", sans-serif;
+    font-size: 14px;
+    font-weight: bold;
+    box-shadow: 0 0 8px rgba(0, 0, 0, 0.25);
+    transition: 0.2s;
+}
+
+.button-salvar:hover {
+    box-shadow: 0 0 12px rgba(0, 0, 0, 0.4);
+}
+
 .button-end {
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
     color: rgb(255, 255, 255);
     background-color: rgb(94, 0, 0);
     border: none;
@@ -161,7 +192,10 @@ input[type="number"]::-webkit-inner-spin-button {
     font-family: "Poppins", sans-serif;
     font-size: 14px;
     font-weight: bold;
-    margin-bottom: 20px;
-    margin-top: 10px;
     box-shadow: 0 0 8px rgba(0, 0, 0, 0.25);
+    transition: 0.2s;
+}
+
+.button-end:hover {
+    box-shadow: 0 0 12px rgba(0, 0, 0, 0.4);
 }

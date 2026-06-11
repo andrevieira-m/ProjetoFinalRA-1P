@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 
 <head>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -18,7 +18,7 @@
     <header>
         <div class="container-elementosheader">
             <div class="container-textosheader">
-                <a href="">Home</a>
+                <a href="/">Home</a>
                 <a href="">Apoie</a>
                 <a href="">Sobre</a>
                 <a href="">Contato</a>
@@ -29,107 +29,183 @@
     <main>
         <div>
             <div class="container-button-top">
-                <button class="button-jogos">JOGOS</button>
-                <button class="button-rank">RANKING</button>
+                <button type="button" class="button-jogos" id="btn-jogos" onclick="mostrarJogos()">JOGOS</button>
+                <button type="button" class="button-rank" id="btn-rank" onclick="mostrarRanking()">RANKING</button>
             </div>
-            <table>
-                <tr>
-                    <th class="border-radiusUL">Jogo</th>
-                    <th>Equipe 1</th>
-                    <th>Resultado</th>
-                    <th class="border-radiusUR">Equipe 2</th>
-                </tr>
-                <tr>
-                    <td>01</td>
-                    <td>{{player[0][0]}} & {{player[7][0]}}</td>
-                    <td><input type="number"> X <input type="number"></td>
-                    <td>{{player[6][0]}} & {{player[4][0]}}</td>
-                </tr>
-                <tr>
-                    <td>02</td>
-                    <td>{{player[3][0]}} & {{player[1][0]}}</td>
-                    <td><input type="number"> X <input type="number"></td>
-                    <td>{{player[2][0]}} & {{player[5][0]}}</td>
-                </tr>
-                <tr>
-                    <td>03</td>
-                    <td>{{player[0][0]}} & {{player[6][0]}}</td>
-                    <td><input type="number"> X <input type="number"></td>
-                    <td>{{player[1][0]}} & {{player[2][0]}}</td>
-                </tr>
-                <tr>
-                    <td>04</td>
-                    <td>{{player[7][0]}} & {{player[4][0]}}</td>
-                    <td><input type="number"> X <input type="number"></td>
-                    <td>{{player[3][0]}} & {{player[5][0]}}</td>
-                </tr>
-                <tr>
-                    <td>05</td>
-                    <td>{{player[0][0]}} & {{player[2][0]}}</td>
-                    <td><input type="number"> X <input type="number"></td>
-                    <td>{{player[7][0]}} & {{player[5][0]}}</td>
-                </tr>
-                <tr>
-                    <td>06</td>
-                    <td>{{player[6][0]}} & {{player[1][0]}}</td>
-                    <td><input type="number"> X <input type="number"></td>
-                    <td>{{player[4][0]}} & {{player[3][0]}}</td>
-                </tr>
-                <tr>
-                    <td>07</td>
-                    <td>{{player[0][0]}} & {{player[4][0]}}</td>
-                    <td><input type="number"> X <input type="number"></td>
-                    <td>{{player[3][0]}} & {{player[2][0]}}</td>
-                </tr>
-                <tr>
-                    <td>08</td>
-                    <td>{{player[7][0]}} & {{player[6][0]}}</td>
-                    <td><input type="number"> X <input type="number"></td>
-                    <td>{{player[1][0]}} & {{player[5][0]}}</td>
-                </tr>
-                <tr>
-                    <td>09</td>
-                    <td>{{player[0][0]}} & {{player[1][0]}}</td>
-                    <td><input type="number"> X <input type="number"></td>
-                    <td>{{player[7][0]}} & {{player[3][0]}}</td>
-                </tr>
-                <tr>
-                    <td>10</td>
-                    <td>{{player[6][0]}} & {{player[2][0]}}</td>
-                    <td><input type="number"> X <input type="number"></td>
-                    <td>{{player[4][0]}} & {{player[5][0]}}</td>
-                </tr>
-                <tr>
-                    <td>11</td>
-                    <td>{{player[0][0]}} & {{player[3][0]}}</td>
-                    <td><input type="number"> X <input type="number"></td>
-                    <td>{{player[6][0]}} & {{player[5][0]}}</td>
-                </tr>
-                <tr>
-                    <td>12</td>
-                    <td>{{player[7][0]}} & {{player[1][0]}}</td>
-                    <td><input type="number"> X <input type="number"></td>
-                    <td>{{player[4][0]}} & {{player[2][0]}}</td>
-                </tr>
-                <tr>
-                    <td>13</td>
-                    <td>{{player[7][0]}} & {{player[2][0]}}</td>
-                    <td><input type="number"> X <input type="number"></td>
-                    <td>{{player[6][0]}} & {{player[3][0]}}</td>
-                </tr>
-                <tr>
-                    <td class="border-radiusDL">14</td>
-                    <td>{{player[0][0]}} & {{player[5][0]}}</td>
-                    <td><input type="number"> X <input type="number"></td>
-                    <td class="border-radiusDR">{{player[4][0]}} & {{player[1][0]}}</td>
-                </tr>
-            </table>
-            <form action="/encerrar" method="get">
-                <input type="hidden" name="torneio_id" value="{{ torneio_id }}">
-                <button type="submit" class="button-end">Encerrar super 8!</button>
-            </form>
+
+            <!-- SEÇÃO: JOGOS -->
+            <div id="secao-jogos">
+                <form action="/salvar_resultados" method="post">
+                    <input type="hidden" name="torneio_id" value="{{ torneio_id }}">
+                    <table>
+                        <tr>
+                            <th class="border-radiusUL">Jogo</th>
+                            <th>Equipe 1</th>
+                            <th>Resultado</th>
+                            <th class="border-radiusUR">Equipe 2</th>
+                        </tr>
+                        <tr>
+                            <td>01</td>
+                            <td>{{player[0][0]}} &amp; {{player[7][0]}}</td>
+                            <td><input type="number" name="placar1_1" min="0"> X <input type="number" name="placar2_1" min="0"></td>
+                            <td>{{player[6][0]}} &amp; {{player[4][0]}}</td>
+                        </tr>
+                        <tr>
+                            <td>02</td>
+                            <td>{{player[3][0]}} &amp; {{player[1][0]}}</td>
+                            <td><input type="number" name="placar1_2" min="0"> X <input type="number" name="placar2_2" min="0"></td>
+                            <td>{{player[2][0]}} &amp; {{player[5][0]}}</td>
+                        </tr>
+                        <tr>
+                            <td>03</td>
+                            <td>{{player[0][0]}} &amp; {{player[6][0]}}</td>
+                            <td><input type="number" name="placar1_3" min="0"> X <input type="number" name="placar2_3" min="0"></td>
+                            <td>{{player[1][0]}} &amp; {{player[2][0]}}</td>
+                        </tr>
+                        <tr>
+                            <td>04</td>
+                            <td>{{player[7][0]}} &amp; {{player[4][0]}}</td>
+                            <td><input type="number" name="placar1_4" min="0"> X <input type="number" name="placar2_4" min="0"></td>
+                            <td>{{player[3][0]}} &amp; {{player[5][0]}}</td>
+                        </tr>
+                        <tr>
+                            <td>05</td>
+                            <td>{{player[0][0]}} &amp; {{player[2][0]}}</td>
+                            <td><input type="number" name="placar1_5" min="0"> X <input type="number" name="placar2_5" min="0"></td>
+                            <td>{{player[7][0]}} &amp; {{player[5][0]}}</td>
+                        </tr>
+                        <tr>
+                            <td>06</td>
+                            <td>{{player[6][0]}} &amp; {{player[1][0]}}</td>
+                            <td><input type="number" name="placar1_6" min="0"> X <input type="number" name="placar2_6" min="0"></td>
+                            <td>{{player[4][0]}} &amp; {{player[3][0]}}</td>
+                        </tr>
+                        <tr>
+                            <td>07</td>
+                            <td>{{player[0][0]}} &amp; {{player[4][0]}}</td>
+                            <td><input type="number" name="placar1_7" min="0"> X <input type="number" name="placar2_7" min="0"></td>
+                            <td>{{player[3][0]}} &amp; {{player[2][0]}}</td>
+                        </tr>
+                        <tr>
+                            <td>08</td>
+                            <td>{{player[7][0]}} &amp; {{player[6][0]}}</td>
+                            <td><input type="number" name="placar1_8" min="0"> X <input type="number" name="placar2_8" min="0"></td>
+                            <td>{{player[1][0]}} &amp; {{player[5][0]}}</td>
+                        </tr>
+                        <tr>
+                            <td>09</td>
+                            <td>{{player[0][0]}} &amp; {{player[1][0]}}</td>
+                            <td><input type="number" name="placar1_9" min="0"> X <input type="number" name="placar2_9" min="0"></td>
+                            <td>{{player[7][0]}} &amp; {{player[3][0]}}</td>
+                        </tr>
+                        <tr>
+                            <td>10</td>
+                            <td>{{player[6][0]}} &amp; {{player[2][0]}}</td>
+                            <td><input type="number" name="placar1_10" min="0"> X <input type="number" name="placar2_10" min="0"></td>
+                            <td>{{player[4][0]}} &amp; {{player[5][0]}}</td>
+                        </tr>
+                        <tr>
+                            <td>11</td>
+                            <td>{{player[0][0]}} &amp; {{player[3][0]}}</td>
+                            <td><input type="number" name="placar1_11" min="0"> X <input type="number" name="placar2_11" min="0"></td>
+                            <td>{{player[6][0]}} &amp; {{player[5][0]}}</td>
+                        </tr>
+                        <tr>
+                            <td>12</td>
+                            <td>{{player[7][0]}} &amp; {{player[1][0]}}</td>
+                            <td><input type="number" name="placar1_12" min="0"> X <input type="number" name="placar2_12" min="0"></td>
+                            <td>{{player[4][0]}} &amp; {{player[2][0]}}</td>
+                        </tr>
+                        <tr>
+                            <td>13</td>
+                            <td>{{player[7][0]}} &amp; {{player[2][0]}}</td>
+                            <td><input type="number" name="placar1_13" min="0"> X <input type="number" name="placar2_13" min="0"></td>
+                            <td>{{player[6][0]}} &amp; {{player[3][0]}}</td>
+                        </tr>
+                        <tr>
+                            <td class="border-radiusDL">14</td>
+                            <td>{{player[0][0]}} &amp; {{player[5][0]}}</td>
+                            <td><input type="number" name="placar1_14" min="0"> X <input type="number" name="placar2_14" min="0"></td>
+                            <td class="border-radiusDR">{{player[4][0]}} &amp; {{player[1][0]}}</td>
+                        </tr>
+                    </table>
+                    <div class="container-acoes">
+                        <button type="submit" class="button-salvar">Salvar Resultados</button>
+                        <a href="/encerrar?torneio_id={{ torneio_id }}" class="button-end" onclick="return confirm('Encerrar e apagar este torneio?')">Encerrar Super 8</a>
+                    </div>
+                </form>
+            </div>
+
+            <!-- SEÇÃO: RANKING -->
+            <div id="secao-ranking" style="display:none;">
+                <table id="tabela-ranking">
+                    <tr>
+                        <th class="border-radiusUL">Pos</th>
+                        <th>Jogador</th>
+                        <th>Pts</th>
+                        <th>V</th>
+                        <th>E</th>
+                        <th class="border-radiusUR">D</th>
+                    </tr>
+                    <tr id="ranking-vazio">
+                        <td colspan="6">Nenhum resultado registrado ainda.</td>
+                    </tr>
+                </table>
+            </div>
         </div>
     </main>
+
+    <script>
+        const torneioId = {{ torneio_id }};
+
+        function mostrarJogos() {
+            document.getElementById('secao-jogos').style.display = 'block';
+            document.getElementById('secao-ranking').style.display = 'none';
+            document.getElementById('btn-jogos').className = 'button-jogos';
+            document.getElementById('btn-rank').className = 'button-rank';
+        }
+
+        function mostrarRanking() {
+            document.getElementById('secao-jogos').style.display = 'none';
+            document.getElementById('secao-ranking').style.display = 'block';
+            document.getElementById('btn-jogos').className = 'button-rank';
+            document.getElementById('btn-rank').className = 'button-jogos';
+            carregarRanking();
+        }
+
+        function carregarRanking() {
+            fetch('/ranking/' + torneioId)
+                .then(r => r.json())
+                .then(dados => {
+                    const tabela = document.getElementById('tabela-ranking');
+                    const linhasAntigas = tabela.querySelectorAll('tr.linha-ranking');
+                    linhasAntigas.forEach(l => l.remove());
+
+                    const vazio = document.getElementById('ranking-vazio');
+
+                    if (!dados || dados.length === 0) {
+                        vazio.style.display = '';
+                        return;
+                    }
+
+                    vazio.style.display = 'none';
+                    dados.forEach(item => {
+                        const tr = document.createElement('tr');
+                        tr.className = 'linha-ranking';
+                        tr.innerHTML = `
+                            <td>${item.posicao}</td>
+                            <td>${item.nome}</td>
+                            <td><strong>${item.pontos}</strong></td>
+                            <td>${item.vitorias}</td>
+                            <td>${item.empates}</td>
+                            <td>${item.derrotas}</td>
+                        `;
+                        tabela.appendChild(tr);
+                    });
+                })
+                .catch(() => {});
+        }
+    </script>
 </body>
 
 </html>
