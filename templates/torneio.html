@@ -27,7 +27,7 @@
         </div>
     </header>
     <main>
-        <div>
+        <div data-torneio-id="{{ torneio_id }}">
             <div class="container-button-top">
                 <button type="button" class="button-jogos" id="btn-jogos" onclick="mostrarJogos()">JOGOS</button>
                 <button type="button" class="button-rank" id="btn-rank" onclick="mostrarRanking()">RANKING</button>
@@ -154,7 +154,7 @@
     </main>
 
     <script>
-        const torneioId = {{ torneio_id | tojson }};
+        const torneioId = parseInt(document.querySelector('[data-torneio-id]').dataset.torneioId);
 
         function mostrarJogos() {
             document.getElementById('secao-jogos').style.display = 'block';
