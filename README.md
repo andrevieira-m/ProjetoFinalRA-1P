@@ -1,16 +1,16 @@
-# 🏆 Olympus Arena
+﻿# Olympus Arena
 
 > Sistema completo para geração e gerenciamento de torneios e campeonatos esportivos e digitais — tudo em um só lugar.
 
 ---
 
-## 📋 Descrição
+## Descrição
 
 O **Olympus Arena** é uma plataforma web para organizar e gerenciar competições de qualquer tipo, sejam esportes presenciais ou jogos digitais. O sistema centraliza cadastro de participantes, geração de chaves, acompanhamento de resultados e ranking em tempo real, eliminando a necessidade de usar Excel, WhatsApp e outras ferramentas dispersas.
 
 ---
 
-## 🌐 Visão Geral do Projeto
+## Visão Geral do Projeto
 
 Hoje, organizar um torneio exige coordenar diversas ferramentas ao mesmo tempo: planilhas para o chaveamento, grupos de mensagens para comunicar resultados, anotações manuais para atualizar o ranking. Esse processo é trabalhoso, propenso a erros e pouco profissional.
 
@@ -18,7 +18,7 @@ O **Olympus Arena** foi desenvolvido para resolver esse problema. A plataforma r
 
 ---
 
-## ⚙️ Funcionalidades Principais
+## Funcionalidades Principais
 
 - **Criação de torneios** — configure o formato, regras e número de participantes
 - **Registro de jogadores e times** — cadastre participantes individualmente ou em equipes
@@ -30,7 +30,7 @@ O **Olympus Arena** foi desenvolvido para resolver esse problema. A plataforma r
 
 ---
 
-## 🧩 Módulos do Sistema
+## Módulos do Sistema
 
 O projeto é dividido em quatro módulos principais:
 
@@ -48,7 +48,7 @@ Responsável pelo cadastro e login de usuários com criptografia de senha, e pel
 
 ---
 
-## 🎮 Exemplo de Uso
+## Exemplo de Uso
 
 1. O organizador acessa a plataforma e **cria um novo torneio** (ex: Campeonato de Xadrez — 8 jogadores, eliminatória simples)
 2. Os jogadores são **cadastrados** com nome e informações de contato
@@ -59,7 +59,7 @@ Responsável pelo cadastro e login de usuários com criptografia de senha, e pel
 
 ---
 
-## 🔮 Melhorias Futuras (Roadmap)
+## Melhorias Futuras (Roadmap)
 
 - [ ] Suporte a múltiplos formatos de torneio (mata-mata, pontos corridos, grupos + mata-mata)
 - [ ] Notificações automáticas para participantes via e-mail
@@ -69,7 +69,7 @@ Responsável pelo cadastro e login de usuários com criptografia de senha, e pel
 
 ---
 
-## 👥 Equipe
+## Equipe
 
 | Nome | Função |
 |---|---|
@@ -80,7 +80,7 @@ Responsável pelo cadastro e login de usuários com criptografia de senha, e pel
 
 ---
 
-## 📄 Licença
+## Licença
 
 Este projeto foi desenvolvido para fins acadêmicos na **PUCPR — Pontifícia Universidade Católica do Paraná**.
 
