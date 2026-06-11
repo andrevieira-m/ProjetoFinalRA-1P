@@ -154,7 +154,7 @@
     </main>
 
     <script>
-        const torneioId = {{ torneio_id }};
+        const torneioId = {{ torneio_id | tojson }};
 
         function mostrarJogos() {
             document.getElementById('secao-jogos').style.display = 'block';

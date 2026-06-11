@@ -193,7 +193,12 @@ def ranking(torneio_id):
 
 @app.route("/encerrar", methods=["GET"])
 def encerrar():
-    torneio_id = request.args.get("torneio_id")
+    torneio_id_raw = request.args.get("torneio_id")
+    try:
+        torneio_id = int(torneio_id_raw) if torneio_id_raw else None
+    except ValueError:
+        torneio_id = None
+
     conn = conectar()
     cursor = conn.cursor()
 

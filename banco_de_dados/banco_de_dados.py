@@ -1,6 +1,5 @@
 import sqlite3
 import os
-from datetime import datetime
 
 PASTA_ATUAL = os.path.dirname(os.path.abspath(__file__))
 CAMINHO_BANCO = os.path.join(PASTA_ATUAL, "database.db")
