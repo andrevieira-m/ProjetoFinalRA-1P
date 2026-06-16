@@ -29,16 +29,16 @@
 <div class="page-torneio" data-torneio-id="{{ torneio_id }}">
 
     <div class="torneio-topo">
-        <h2>🏆 Olympus Arena</h2>
+        <h2>Olympus Arena</h2>
         <p>Pontos corridos — 8 jogadores &middot; 14 rodadas</p>
     </div>
 
     <div class="torneio-tabs">
         <button class="tab-ativo" id="btn-jogos" onclick="mostrarJogos()">
-            🎮 JOGOS
+            JOGOS
         </button>
         <button class="tab-inativo" id="btn-rank" onclick="mostrarRanking()">
-            ⭐ RANKING
+            RANKING
         </button>
     </div>
 
@@ -230,12 +230,12 @@
 
             <div class="acoes-torneio">
                 <button type="submit" class="btn-salvar">
-                    💾 Salvar Resultados
+                    Salvar Resultados
                 </button>
                 <a href="/encerrar?torneio_id={{ torneio_id }}"
                    class="btn-encerrar"
                    onclick="return confirm('Encerrar e apagar este torneio permanentemente?')">
-                    ⏻ Encerrar Torneio
+                    Encerrar Torneio
                 </a>
             </div>
         </form>
@@ -300,15 +300,13 @@
 
                 vazio.style.display = 'none';
 
-                const medalhas = ['🥇', '🥈', '🥉'];
                 const posClasses = ['pos-1', 'pos-2', 'pos-3'];
 
                 dados.forEach((item, idx) => {
                     const tr = document.createElement('tr');
                     tr.className = 'linha-ranking' + (posClasses[idx] ? ' ' + posClasses[idx] : '');
-                    const posLabel = medalhas[idx] || item.posicao;
                     tr.innerHTML = `
-                        <td>${posLabel}</td>
+                        <td>${item.posicao}</td>
                         <td style="text-align:left;padding-left:20px;font-weight:600;">${item.nome}</td>
                         <td>${item.pontos}</td>
                         <td>${item.vitorias}</td>
