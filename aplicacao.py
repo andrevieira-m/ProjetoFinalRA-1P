@@ -7,7 +7,7 @@ sys.path.insert(0, BASE_DIR)
 from flask import Flask, render_template, request, url_for, redirect, jsonify
 from banco_de_dados.banco_de_dados import conectar, criar_tabelas
 
-app = Flask(__name__)
+app = Flask(__name__, template_folder='olympus_arena_site')
 
 # pares de índices (0-7) que definem cada jogo do torneio Olympus
 JOGOS_OLYMPUS = [
