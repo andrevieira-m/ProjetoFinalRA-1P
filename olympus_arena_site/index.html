@@ -235,6 +235,68 @@
     document.querySelectorAll('nav a').forEach(link => {
         link.addEventListener('click', () => nav.classList.remove('open'));
     });
+
+    // Scroll reveal em cascata para os cards de cada secao
+    const gruposReveal = document.querySelectorAll(
+        '.cards, .recursos-grid, .depoimentos-grid, .torneios-grid, .passos, .stats, .numeros-grid'
+    );
+    gruposReveal.forEach(grupo => {
+        Array.from(grupo.children).forEach((item, indice) => {
+            item.classList.add('reveal');
+            item.style.transitionDelay = (indice * 70) + 'ms';
+        });
+    });
+
+    // Contadores animados para os numeros de Stats e Numeros
+    function formatarNumero(valor, decimal) {
+        if (decimal) return valor.toFixed(1).replace('.', ',');
+        return Math.round(valor).toLocaleString('pt-BR');
+    }
+
+    function animarContador(elemento) {
+        const original = elemento.textContent.trim();
+        const partes = original.match(/^([\d.,]+)(.*)$/);
+        if (!partes) return;
+
+        const numeroTexto = partes[1];
+        const sufixo = partes[2];
+        const decimal = numeroTexto.includes(',');
+        const valorFinal = decimal
+            ? parseFloat(numeroTexto.replace(/\./g, '').replace(',', '.'))
+            : parseInt(numeroTexto.replace(/\./g, ''), 10);
+
+        const duracao = 1100;
+        const inicio = performance.now();
+
+        function quadro(agora) {
+            const progresso = Math.min((agora - inicio) / duracao, 1);
+            const suavizado = 1 - Math.pow(1 - progresso, 3);
+            elemento.textContent = formatarNumero(valorFinal * suavizado, decimal) + sufixo;
+            if (progresso < 1) {
+                requestAnimationFrame(quadro);
+            } else {
+                elemento.textContent = original;
+            }
+        }
+        requestAnimationFrame(quadro);
+    }
+
+    const observador = new IntersectionObserver((entradas) => {
+        entradas.forEach(entrada => {
+            if (entrada.isIntersecting) {
+                entrada.target.classList.add('visible');
+
+                const contador = entrada.target.querySelector(':scope > h3');
+                if (contador && entrada.target.closest('.stats, .numeros-grid')) {
+                    animarContador(contador);
+                }
+
+                observador.unobserve(entrada.target);
+            }
+        });
+    }, { threshold: 0.2 });
+
+    document.querySelectorAll('.reveal').forEach(el => observador.observe(el));
 </script>
 
 </body>
