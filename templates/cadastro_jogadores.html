@@ -1,87 +1,91 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="pt-BR">
 <head>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-        href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
-        rel="stylesheet" />
-    <script src="https://kit.fontawesome.com/973a8ca623.js" crossorigin="anonymous"></script>
-    <link rel="stylesheet" href="/static/cadastro_jogadores.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Olympus Arena</title>
+    <title>Olympus Arena — Cadastro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://kit.fontawesome.com/973a8ca623.js" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='main.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='cadastro_jogadores.css') }}">
 </head>
-
 <body>
-    <header>
-        <div class="container-elementosheader">
-            <div class="container-textosheader">
-                <a href="">Home</a>
-                <a href="">Apoie</a>
-                <a href="">Sobre</a>
-                <a href="">Contato</a>
-            </div>
-            <div class="container-icone"><i class="fa-solid fa-code"></i></div>
-        </div>
-    </header>
-    <main>
 
-        <div class="container-main-centro">
-            <div class="container-h1">
-                <i class="fa-regular fa-trophy"></i>
-                <h1>OLYMPUS ARENA</h1>
-            </div>
-            <code>Insira o nome dos 8 jogadores</code>
-            <form action="/olympus" method="post">
-                <div class="container-jogadores">
-                    <div class="container-jogadores1">
-                        <div class="container-input">
-                            <div class="span"><span>1</span></div>
-                            <input type="text" name="jogador1" placeholder="Nome do participante" required>
-                        </div>
-                        <div class="container-input">
-                            <div class="span"><span>2</span></div>
-                            <input type="text" name="jogador2" placeholder="Nome do participante" required>
-                        </div>
-                        <div class="container-input">
-                            <div class="span"><span>3</span></div>
-                            <input type="text" name="jogador3" placeholder="Nome do participante" required>
-                        </div>
-                        <div class="container-input">
-                            <div class="span"><span>4</span></div>
-                            <input type="text" name="jogador4" placeholder="Nome do participante" required>
-                        </div>
-                    </div>
-                    <hr>
-                    <div class="container-jogadores2">
-                        <div class="container-input">
-                            <div class="span"><span>5</span></div>
-                            <input type="text" name="jogador5" placeholder="Nome do participante" required>
-                        </div>
-                        <div class="container-input">
-                            <div class="span"><span>6</span></div>
-                            <input type="text" name="jogador6" placeholder="Nome do participante" required>
-                        </div>
-                        <div class="container-input">
-                            <div class="span"><span>7</span></div>
-                            <input type="text" name="jogador7" placeholder="Nome do participante" required>
-                        </div>
-                        <div class="container-input">
-                            <div class="span"><span>8</span></div>
-                            <input type="text" name="jogador8" placeholder="Nome do participante" required>
-                        </div>
-                    </div>
-                </div>
-                <div class="container-form">
-                    <i class="fa-regular fa-crosshairs"></i>
-                    <button type="submit">GERAR JOGOS</button>
-                </div>
-            </form>
+<header>
+    <div class="logo">
+        <a href="/"><h1>Olympus Arena</h1></a>
+    </div>
+    <nav id="mainNav">
+        <a href="/">Home</a>
+        <a href="/#sobre">Sobre</a>
+        <a href="/#torneios">Torneios</a>
+        <a href="/#contato">Contato</a>
+        <a href="/cadastro" class="btn-header">Criar Torneio</a>
+    </nav>
+    <button class="menu-mobile" id="menuMobile" aria-label="Abrir menu">&#9776;</button>
+</header>
+
+<div class="page-cadastro">
+    <div class="card-form">
+
+        <div class="card-form-header">
+            <span class="icone"><i class="fa-regular fa-trophy"></i></span>
+            <h1>OLYMPUS ARENA</h1>
+            <p>Insira o nome dos 8 participantes para gerar o torneio</p>
         </div>
 
-    </main>
+        <form action="/olympus" method="post">
+            <div class="jogadores-grid">
+                <div class="input-wrapper">
+                    <div class="input-num">1</div>
+                    <input type="text" name="jogador1" placeholder="Nome do participante" required autocomplete="off">
+                </div>
+                <div class="input-wrapper">
+                    <div class="input-num">2</div>
+                    <input type="text" name="jogador2" placeholder="Nome do participante" required autocomplete="off">
+                </div>
+                <div class="input-wrapper">
+                    <div class="input-num">3</div>
+                    <input type="text" name="jogador3" placeholder="Nome do participante" required autocomplete="off">
+                </div>
+                <div class="input-wrapper">
+                    <div class="input-num">4</div>
+                    <input type="text" name="jogador4" placeholder="Nome do participante" required autocomplete="off">
+                </div>
+                <div class="input-wrapper">
+                    <div class="input-num">5</div>
+                    <input type="text" name="jogador5" placeholder="Nome do participante" required autocomplete="off">
+                </div>
+                <div class="input-wrapper">
+                    <div class="input-num">6</div>
+                    <input type="text" name="jogador6" placeholder="Nome do participante" required autocomplete="off">
+                </div>
+                <div class="input-wrapper">
+                    <div class="input-num">7</div>
+                    <input type="text" name="jogador7" placeholder="Nome do participante" required autocomplete="off">
+                </div>
+                <div class="input-wrapper">
+                    <div class="input-num">8</div>
+                    <input type="text" name="jogador8" placeholder="Nome do participante" required autocomplete="off">
+                </div>
+            </div>
+
+            <button type="submit" class="btn-gerar">
+                <i class="fa-solid fa-crosshairs"></i>
+                GERAR TORNEIO
+            </button>
+        </form>
+
+    </div>
+</div>
+
+<script>
+    const menuBtn = document.getElementById('menuMobile');
+    const nav = document.getElementById('mainNav');
+    menuBtn.addEventListener('click', () => nav.classList.toggle('open'));
+</script>
+
 </body>
-
 </html>

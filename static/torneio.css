@@ -1,201 +1,320 @@
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+/* ============================
+   TORNEIO — PAGE STYLES
+   ============================ */
+
+.page-torneio {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 50px 5%;
 }
 
-html {
-    font-size: 62.5%;
+.torneio-topo {
+    text-align: center;
+    margin-bottom: 36px;
 }
 
-main {
-    display: flex;
-    height: 100vh;
-    justify-content: center;
-    align-items: center;
-}
-
-body {
-    background-color: rgb(229, 229, 229);
-}
-
-.container-elementosheader {
-    display: flex;
-    justify-content: center;
-    gap: 2rem;
-    background-color: rgb(0, 0, 0);
-    padding: 1rem;
-}
-
-.container-textosheader {
-    font-family: "Poppins", sans-serif;
-    font-weight: 500;
-    display: flex;
-    align-items: center;
-    gap: 4rem;
-    color: rgb(255, 255, 255);
-    font-size: 1.5rem;
-}
-
-.container-textosheader a {
-    text-decoration: none;
-    color: rgb(255, 255, 255);
-}
-
-.container-textosheader a:hover {
+.torneio-topo h2 {
     font-size: 1.6rem;
-    transition: 0.5s;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.419);
+    font-weight: 800;
+    color: #f5c542;
+    letter-spacing: 3px;
+    text-transform: uppercase;
 }
 
-.container-icone {
-    color: rgb(0, 0, 0);
-    background-color: rgb(255, 255, 255);
+.torneio-topo p {
+    color: #6b7280;
+    font-size: 0.88rem;
+    margin-top: 6px;
+}
+
+/* Tabs JOGOS / RANKING */
+.torneio-tabs {
     display: flex;
-    align-items: center;
-    font-size: 2.5rem;
-    padding: 0.5rem;
+    gap: 10px;
+    margin-bottom: 28px;
 }
 
-table {
+.tab-ativo {
+    padding: 10px 32px;
+    background: #f5c542;
+    color: #000;
+    border: 2px solid #f5c542;
+    border-radius: 8px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+}
+
+.tab-inativo {
+    padding: 10px 32px;
+    background: transparent;
+    color: #6b7280;
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+}
+
+.tab-ativo:hover,
+.tab-inativo:hover {
+    border-color: #f5c542;
+    color: #f5c542;
+    background: rgba(245, 197, 66, 0.08);
+}
+
+.tab-ativo:hover {
+    background: #f5c542;
+    color: #000;
+}
+
+/* Tabela de Jogos */
+.tabela-jogos {
+    width: 100%;
     border-collapse: separate;
     border-spacing: 0;
-    -webkit-box-shadow: 0px 0px 37px -11px #000000;
-    box-shadow: 0px 0px 37px -11px #000000;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.45);
 }
 
-.border-radiusUL { border-radius: 10px 0 0 0; }
-.border-radiusUR { border-radius: 0 10px 0 0; }
-.border-radiusDL { border-radius: 0 0 0 10px; }
-.border-radiusDR { border-radius: 0 0 10px 0; }
+.tabela-jogos thead th {
+    background: #f5c542;
+    color: #000;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 700;
+    font-size: 0.78rem;
+    padding: 14px 18px;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+}
 
-table th {
+.tabela-jogos tbody tr:nth-child(odd) td {
+    background: #161b22;
+}
+
+.tabela-jogos tbody tr:nth-child(even) td {
+    background: #1a2030;
+}
+
+.tabela-jogos tbody tr:hover td {
+    background: #1f2b3e;
+    transition: background 0.15s;
+}
+
+.tabela-jogos td {
+    padding: 12px 18px;
+    text-align: center;
+    color: #d1d5db;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.88rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+.tabela-jogos td:first-child {
+    color: #f5c542;
+    font-weight: 700;
+    font-size: 0.8rem;
+    width: 54px;
+}
+
+/* Placar inputs dentro da tabela */
+.placar-cell {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.placar-cell input[type="number"] {
+    width: 54px;
+    height: 36px;
+    background: #0d1117;
+    border: 1px solid rgba(245, 197, 66, 0.25);
+    border-radius: 6px;
     color: white;
-    background-color: black;
-    border: none;
-    font-family: 'Poppins', sans-serif;
-    padding: 10px;
-    font-size: 12px;
-}
-
-td, th {
-    background-color: white;
-}
-
-table td {
-    border: .5px solid rgb(202, 202, 202);
     text-align: center;
-    font-size: 15px;
+    font-size: 0.95rem;
     font-family: 'Poppins', sans-serif;
-    padding: 5px 35px 5px 35px;
-}
-
-input {
-    height: 30px;
-    width: 50px;
-    text-align: center;
+    font-weight: 600;
     outline: none;
-    font-size: 13px;
-    background-color: rgb(255, 255, 255);
-    border: 0.5px solid rgb(202, 202, 202);
-    border-radius: 10%;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -moz-appearance: textfield;
 }
 
-input:focus {
-    transition: 0.2s;
-    box-shadow: 0 0 8px rgba(0, 0, 0, 0.25);
+.placar-cell input[type="number"]:focus {
+    border-color: #f5c542;
+    box-shadow: 0 0 0 2px rgba(245, 197, 66, 0.15);
 }
 
-input[type="number"]::-webkit-outer-spin-button,
-input[type="number"]::-webkit-inner-spin-button {
+.placar-cell input[type="number"]::-webkit-outer-spin-button,
+.placar-cell input[type="number"]::-webkit-inner-spin-button {
     -webkit-appearance: none;
     margin: 0;
 }
 
-.container-button-top {
-    gap: 20px;
-    display: flex;
-    align-items: start;
-    padding-bottom: 10px;
+.placar-sep {
+    color: #4b5563;
+    font-weight: 700;
+    font-size: 0.9rem;
 }
 
-.button-jogos {
-    background-color: black;
+/* Ações do torneio */
+.acoes-torneio {
+    display: flex;
+    gap: 14px;
+    margin-top: 22px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.btn-salvar {
+    padding: 12px 32px;
+    background: #22c55e;
     color: white;
     border: none;
-    border-radius: 7px;
-    height: 30px;
-    width: 100px;
-    font-family: "Poppins", sans-serif;
-    font-size: 14px;
-    font-weight: bold;
-}
-
-.button-rank {
-    color: rgb(0, 0, 0);
-    background-color: white;
-    border: none;
-    border-radius: 7px;
-    height: 30px;
-    width: 100px;
-    font-family: "Poppins", sans-serif;
-    font-size: 14px;
-    font-weight: bold;
-}
-
-.button-rank:hover,
-.button-jogos:hover {
+    border-radius: 8px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
     cursor: pointer;
-    transition: 0.2s;
-    box-shadow: 0 0 8px rgba(0, 0, 0, 0.25);
+    letter-spacing: 1px;
+    transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
 }
 
-.container-acoes {
-    display: flex;
-    gap: 15px;
-    align-items: center;
-    margin-top: 10px;
-    margin-bottom: 20px;
+.btn-salvar:hover {
+    background: #16a34a;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(34, 197, 94, 0.3);
 }
 
-.button-salvar {
+.btn-encerrar {
+    padding: 12px 32px;
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    border-radius: 8px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
     cursor: pointer;
-    color: rgb(255, 255, 255);
-    background-color: rgb(0, 90, 0);
-    border: none;
-    border-radius: 7px;
-    height: 30px;
-    width: 200px;
-    font-family: "Poppins", sans-serif;
-    font-size: 14px;
-    font-weight: bold;
-    box-shadow: 0 0 8px rgba(0, 0, 0, 0.25);
-    transition: 0.2s;
-}
-
-.button-salvar:hover {
-    box-shadow: 0 0 12px rgba(0, 0, 0, 0.4);
-}
-
-.button-end {
-    cursor: pointer;
+    letter-spacing: 1px;
+    text-decoration: none;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    text-decoration: none;
-    color: rgb(255, 255, 255);
-    background-color: rgb(94, 0, 0);
-    border: none;
-    border-radius: 7px;
-    height: 30px;
-    width: 200px;
-    font-family: "Poppins", sans-serif;
-    font-size: 14px;
-    font-weight: bold;
-    box-shadow: 0 0 8px rgba(0, 0, 0, 0.25);
-    transition: 0.2s;
+    transition: background 0.2s, border-color 0.2s;
 }
 
-.button-end:hover {
-    box-shadow: 0 0 12px rgba(0, 0, 0, 0.4);
+.btn-encerrar:hover {
+    background: rgba(239, 68, 68, 0.2);
+    border-color: rgba(239, 68, 68, 0.5);
+}
+
+/* Tabela de Ranking */
+.tabela-ranking {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.45);
+}
+
+.tabela-ranking thead th {
+    background: #f5c542;
+    color: #000;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 700;
+    font-size: 0.78rem;
+    padding: 14px 18px;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+}
+
+.tabela-ranking tbody tr:nth-child(odd) td {
+    background: #161b22;
+}
+
+.tabela-ranking tbody tr:nth-child(even) td {
+    background: #1a2030;
+}
+
+.tabela-ranking tbody tr:hover td {
+    background: #1f2b3e;
+    transition: background 0.15s;
+}
+
+.tabela-ranking td {
+    padding: 14px 18px;
+    text-align: center;
+    color: #d1d5db;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.88rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+.tabela-ranking td:first-child {
+    font-weight: 800;
+    font-size: 1rem;
+    width: 60px;
+}
+
+.tabela-ranking td:nth-child(3) {
+    color: #f5c542;
+    font-weight: 700;
+    font-size: 1rem;
+}
+
+/* Posições especiais */
+.pos-1 td:first-child { color: #f5c542; }
+.pos-2 td:first-child { color: #9ca3af; }
+.pos-3 td:first-child { color: #b45309; }
+
+/* Vazio */
+.ranking-vazio td {
+    color: #4b5563;
+    padding: 32px;
+    font-style: italic;
+    background: #161b22 !important;
+}
+
+/* Responsivo */
+@media (max-width: 768px) {
+    .page-torneio {
+        padding: 30px 4%;
+    }
+
+    .tabela-jogos td,
+    .tabela-jogos thead th,
+    .tabela-ranking td,
+    .tabela-ranking thead th {
+        padding: 10px 10px;
+        font-size: 0.78rem;
+    }
+
+    .placar-cell input[type="number"] {
+        width: 44px;
+        height: 32px;
+        font-size: 0.85rem;
+    }
+
+    .acoes-torneio {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .btn-salvar,
+    .btn-encerrar {
+        width: 100%;
+        justify-content: center;
+    }
 }

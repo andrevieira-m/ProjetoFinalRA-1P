@@ -29,6 +29,11 @@ JOGOS_OLYMPUS = [
 
 
 @app.route("/")
+def index():
+    return render_template("index.html")
+
+
+@app.route("/cadastro")
 def cadastro_jogadores():
     return render_template("cadastro_jogadores.html")
 
