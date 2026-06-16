@@ -7,7 +7,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://kit.fontawesome.com/973a8ca623.js" crossorigin="anonymous"></script>
     <link rel="stylesheet" href="{{ url_for('static', filename='main.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='torneio.css') }}">
 </head>
@@ -30,16 +29,16 @@
 <div class="page-torneio" data-torneio-id="{{ torneio_id }}">
 
     <div class="torneio-topo">
-        <h2><i class="fa-regular fa-trophy"></i>&nbsp; Olympus Arena</h2>
+        <h2>🏆 Olympus Arena</h2>
         <p>Pontos corridos — 8 jogadores &middot; 14 rodadas</p>
     </div>
 
     <div class="torneio-tabs">
         <button class="tab-ativo" id="btn-jogos" onclick="mostrarJogos()">
-            <i class="fa-solid fa-gamepad"></i> JOGOS
+            🎮 JOGOS
         </button>
         <button class="tab-inativo" id="btn-rank" onclick="mostrarRanking()">
-            <i class="fa-solid fa-ranking-star"></i> RANKING
+            ⭐ RANKING
         </button>
     </div>
 
@@ -231,12 +230,12 @@
 
             <div class="acoes-torneio">
                 <button type="submit" class="btn-salvar">
-                    <i class="fa-solid fa-floppy-disk"></i>&nbsp; Salvar Resultados
+                    💾 Salvar Resultados
                 </button>
                 <a href="/encerrar?torneio_id={{ torneio_id }}"
                    class="btn-encerrar"
                    onclick="return confirm('Encerrar e apagar este torneio permanentemente?')">
-                    <i class="fa-solid fa-power-off"></i>&nbsp; Encerrar Torneio
+                    ⏻ Encerrar Torneio
                 </a>
             </div>
         </form>
