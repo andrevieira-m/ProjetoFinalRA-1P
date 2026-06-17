@@ -9,6 +9,121 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='main.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='cadastro_jogadores.css') }}">
+    <style>
+        /* ── Seletor de quantidade ── */
+        .step-numero {
+            text-align: center;
+        }
+
+        .step-numero p {
+            color: #6b7280;
+            font-size: 0.92rem;
+            margin-bottom: 36px;
+        }
+
+        .picker {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            margin-bottom: 20px;
+        }
+
+        .picker-btn {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            border: 2px solid rgba(245, 197, 66, 0.4);
+            background: transparent;
+            color: #f5c542;
+            font-size: 1.6rem;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .picker-btn:hover {
+            background: rgba(245, 197, 66, 0.12);
+            border-color: #f5c542;
+        }
+
+        .picker-numero {
+            font-size: 4rem;
+            font-weight: 800;
+            color: #f5c542;
+            min-width: 90px;
+            text-align: center;
+            line-height: 1;
+        }
+
+        .picker-info {
+            color: #4b5563;
+            font-size: 0.85rem;
+            margin-bottom: 40px;
+        }
+
+        /* ── Cabeçalho do step 2 ── */
+        .step-nomes-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .step-nomes-header span {
+            color: #9ca3af;
+            font-size: 0.88rem;
+        }
+
+        .btn-voltar {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 8px;
+            color: #9ca3af;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 600;
+            padding: 8px 16px;
+            cursor: pointer;
+            transition: border-color 0.2s, color 0.2s;
+        }
+
+        .btn-voltar:hover {
+            border-color: #f5c542;
+            color: #f5c542;
+        }
+
+        /* Grade cresce para N jogadores sem quebrar o layout */
+        #campos-jogadores {
+            max-height: 420px;
+            overflow-y: auto;
+            padding-right: 4px;
+            margin-bottom: 28px;
+        }
+
+        #campos-jogadores::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        #campos-jogadores::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        #campos-jogadores::-webkit-scrollbar-thumb {
+            background: rgba(245, 197, 66, 0.25);
+            border-radius: 4px;
+        }
+
+        #campos-jogadores .jogadores-grid {
+            margin-bottom: 0;
+        }
+    </style>
 </head>
 <body>
 
@@ -31,57 +146,103 @@
 
         <div class="card-form-header">
             <h1>OLYMPUS ARENA</h1>
-            <p>Insira os nomes dos participantes (mínimo 2, máximo 8)</p>
+            <p id="header-sub">Quantos jogadores vão participar?</p>
         </div>
 
-        <form action="/olympus" method="post">
-            <div class="jogadores-grid">
-                <div class="input-wrapper">
-                    <div class="input-num">1</div>
-                    <input type="text" name="jogador1" placeholder="Nome do participante" required autocomplete="off">
-                </div>
-                <div class="input-wrapper">
-                    <div class="input-num">2</div>
-                    <input type="text" name="jogador2" placeholder="Nome do participante" required autocomplete="off">
-                </div>
-                <div class="input-wrapper">
-                    <div class="input-num">3</div>
-                    <input type="text" name="jogador3" placeholder="Opcional" autocomplete="off">
-                </div>
-                <div class="input-wrapper">
-                    <div class="input-num">4</div>
-                    <input type="text" name="jogador4" placeholder="Opcional" autocomplete="off">
-                </div>
-                <div class="input-wrapper">
-                    <div class="input-num">5</div>
-                    <input type="text" name="jogador5" placeholder="Opcional" autocomplete="off">
-                </div>
-                <div class="input-wrapper">
-                    <div class="input-num">6</div>
-                    <input type="text" name="jogador6" placeholder="Opcional" autocomplete="off">
-                </div>
-                <div class="input-wrapper">
-                    <div class="input-num">7</div>
-                    <input type="text" name="jogador7" placeholder="Opcional" autocomplete="off">
-                </div>
-                <div class="input-wrapper">
-                    <div class="input-num">8</div>
-                    <input type="text" name="jogador8" placeholder="Opcional" autocomplete="off">
-                </div>
+        <!-- STEP 1: escolher número de jogadores -->
+        <div id="step-1" class="step-numero">
+            <div class="picker">
+                <button class="picker-btn" type="button" onclick="alterar(-1)">&#8722;</button>
+                <span class="picker-numero" id="display-n">4</span>
+                <button class="picker-btn" type="button" onclick="alterar(+1)">&#43;</button>
+            </div>
+            <p class="picker-info" id="info-partidas">Serão geradas 6 partidas</p>
+            <button class="btn-gerar" type="button" onclick="irParaNomes()">CONTINUAR</button>
+        </div>
+
+        <!-- STEP 2: preencher nomes -->
+        <div id="step-2" style="display:none;">
+            <div class="step-nomes-header">
+                <span id="label-jogadores"></span>
+                <button class="btn-voltar" type="button" onclick="voltarParaNumero()">&#8592; Alterar</button>
             </div>
 
-            <button type="submit" class="btn-gerar">
-                GERAR TORNEIO
-            </button>
-        </form>
+            <form action="/olympus" method="post">
+                <input type="hidden" name="n_jogadores" id="n_jogadores_hidden">
+                <div id="campos-jogadores"></div>
+                <button type="submit" class="btn-gerar">GERAR TORNEIO</button>
+            </form>
+        </div>
 
     </div>
 </div>
 
 <script>
+    let n = 4;
+    const MIN = 2;
+    const MAX = 50;
+
+    const displayN      = document.getElementById('display-n');
+    const infoPartidas  = document.getElementById('info-partidas');
+    const headerSub     = document.getElementById('header-sub');
+    const labelJog      = document.getElementById('label-jogadores');
+    const camposDiv     = document.getElementById('campos-jogadores');
+    const hiddenN       = document.getElementById('n_jogadores_hidden');
+
+    function partidas(x) { return (x * (x - 1)) / 2; }
+
+    function atualizarDisplay() {
+        displayN.textContent = n;
+        const p = partidas(n);
+        infoPartidas.textContent = `Serão geradas ${p} partida${p !== 1 ? 's' : ''}`;
+    }
+
+    function alterar(delta) {
+        const novo = n + delta;
+        if (novo < MIN || novo > MAX) return;
+        n = novo;
+        atualizarDisplay();
+    }
+
+    function irParaNomes() {
+        hiddenN.value = n;
+        camposDiv.innerHTML = '';
+
+        const grid = document.createElement('div');
+        grid.className = 'jogadores-grid';
+
+        for (let i = 1; i <= n; i++) {
+            grid.innerHTML += `
+                <div class="input-wrapper">
+                    <div class="input-num">${i}</div>
+                    <input type="text" name="jogador${i}"
+                           placeholder="Nome do participante"
+                           required autocomplete="off">
+                </div>`;
+        }
+
+        camposDiv.appendChild(grid);
+
+        const p = partidas(n);
+        labelJog.textContent = `${n} jogadores · ${p} partida${p !== 1 ? 's' : ''}`;
+        headerSub.textContent = 'Insira os nomes dos participantes';
+
+        document.getElementById('step-1').style.display = 'none';
+        document.getElementById('step-2').style.display = 'block';
+    }
+
+    function voltarParaNumero() {
+        headerSub.textContent = 'Quantos jogadores vão participar?';
+        document.getElementById('step-2').style.display = 'none';
+        document.getElementById('step-1').style.display = 'block';
+    }
+
+    // Menu mobile
     const menuBtn = document.getElementById('menuMobile');
     const nav = document.getElementById('mainNav');
     menuBtn.addEventListener('click', () => nav.classList.toggle('open'));
+
+    atualizarDisplay();
 </script>
 
 </body>

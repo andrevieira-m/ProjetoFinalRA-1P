@@ -29,8 +29,12 @@ def cadastro_jogadores():
 
 @app.route("/olympus", methods=["POST"])
 def olympus():
-    nomes = [request.form.get(f"jogador{i}", "").strip() for i in range(1, 9)]
-    nomes = [n for n in nomes if n]
+    try:
+        n = int(request.form.get("n_jogadores", "0"))
+    except ValueError:
+        n = 0
+    nomes = [request.form.get(f"jogador{i}", "").strip() for i in range(1, n + 1)]
+    nomes = [nome for nome in nomes if nome]
 
     if len(nomes) < 2:
         return redirect(url_for("cadastro_jogadores"))
