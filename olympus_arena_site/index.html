@@ -18,7 +18,7 @@
     <nav id="mainNav">
         <a href="#home">Home</a>
         <a href="#sobre">Sobre</a>
-        <a href="#torneios">Torneios</a>
+        <a href="/cadastro">Torneios</a>
         <a href="#contato">Contato</a>
         <a href="/cadastro" class="btn-header">Criar Torneio</a>
         <button class="login-btn" onclick="window.location.href='/cadastro'">Entrar</button>
@@ -37,31 +37,11 @@
         </p>
         <div class="botoes">
             <a href="/cadastro" class="btn-principal">Criar Torneio Grátis</a>
-            <a href="#torneios" class="btn-secundario">Explorar Eventos</a>
+            <a href="#sobre" class="btn-secundario">Saiba Mais</a>
         </div>
         <div class="hero-imagem">
             <img src="{{ url_for('static', filename='imagens/dev2.png') }}" alt="Equipe Olympus Arena">
         </div>
-    </div>
-</section>
-
-<!-- STATS -->
-<section class="stats">
-    <div class="stat">
-        <h3>120+</h3>
-        <p>Torneios Criados</p>
-    </div>
-    <div class="stat">
-        <h3>3.000+</h3>
-        <p>Jogadores Ativos</p>
-    </div>
-    <div class="stat">
-        <h3>25+</h3>
-        <p>Jogos Suportados</p>
-    </div>
-    <div class="stat">
-        <h3>1.500+</h3>
-        <p>Partidas Realizadas</p>
     </div>
 </section>
 
@@ -147,73 +127,6 @@
         <div class="recurso">
             <h3>Painel Administrativo</h3>
             <p>Controle total da competição em uma única tela.</p>
-        </div>
-    </div>
-</section>
-
-<!-- TORNEIOS EM DESTAQUE -->
-<section class="destaque" id="torneios">
-    <h2>Torneios em Destaque</h2>
-    <div class="torneios-grid">
-        <div class="card-destaque">
-            <h3>Olympus Championship</h3>
-            <p>E-Sports</p>
-            <p class="status-aberto">Inscrições abertas</p>
-            <button onclick="window.location.href='/cadastro'">Participar</button>
-        </div>
-        <div class="card-destaque">
-            <h3>Counter Strike 2 IEM</h3>
-            <p>FPS Competitivo</p>
-            <p class="status-urgente">Últimas vagas</p>
-            <button onclick="window.location.href='/cadastro'">Participar</button>
-        </div>
-        <div class="card-destaque">
-            <h3>League Arena Cup</h3>
-            <p>MOBA</p>
-            <p class="status-andamento">Em andamento</p>
-            <button>Visualizar</button>
-        </div>
-    </div>
-</section>
-
-<!-- NÚMEROS -->
-<section class="numeros">
-    <h2>Números da Olympus Arena</h2>
-    <div class="numeros-grid">
-        <div>
-            <h3>10.000+</h3>
-            <p>Jogadores</p>
-        </div>
-        <div>
-            <h3>500+</h3>
-            <p>Torneios</p>
-        </div>
-        <div>
-            <h3>50.000+</h3>
-            <p>Partidas</p>
-        </div>
-        <div>
-            <h3>99,9%</h3>
-            <p>Disponibilidade</p>
-        </div>
-    </div>
-</section>
-
-<!-- DEPOIMENTOS -->
-<section class="depoimentos">
-    <h2>O que nossos usuários dizem</h2>
-    <div class="depoimentos-grid">
-        <div class="depoimento">
-            <p>"Conseguimos organizar um campeonato inteiro em menos de 15 minutos."</p>
-            <span>Organizador de E-Sports</span>
-        </div>
-        <div class="depoimento">
-            <p>"Muito mais simples do que planilhas. Recomendo para qualquer torneio."</p>
-            <span>Professor de Educação Física</span>
-        </div>
-        <div class="depoimento">
-            <p>"O chaveamento automático economizou horas de trabalho manual."</p>
-            <span>Administrador de Liga</span>
         </div>
     </div>
 </section>

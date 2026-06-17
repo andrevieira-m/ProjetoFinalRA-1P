@@ -279,6 +279,20 @@
 .pos-2 td:first-child { color: #9ca3af; }
 .pos-3 td:first-child { color: #b45309; }
 
+/* Partida já registrada */
+.partida-concluida td {
+    opacity: 0.55;
+}
+
+.placar-fixo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 1rem;
+    color: #f5c542;
+}
+
 /* Vazio */
 .ranking-vazio td {
     color: #4b5563;

@@ -6,6 +6,8 @@ sys.path.insert(0, BASE_DIR)
 
 from flask import Flask, render_template, request, url_for, redirect, jsonify
 from banco_de_dados.banco_de_dados import conectar, criar_tabelas
+from gerenciador_torneio import GerenciadorTorneio
+from gerenciador_partidas import GerenciadorPartidas
 
 app = Flask(
     __name__,
@@ -13,24 +15,6 @@ app = Flask(
     static_folder='olympus_arena_site',
     static_url_path='/static'
 )
-
-# pares de índices (0-7) que definem cada jogo do torneio Olympus
-JOGOS_OLYMPUS = [
-    ([0, 7], [6, 4]),
-    ([3, 1], [2, 5]),
-    ([0, 6], [1, 2]),
-    ([7, 4], [3, 5]),
-    ([0, 2], [7, 5]),
-    ([6, 1], [4, 3]),
-    ([0, 4], [3, 2]),
-    ([7, 6], [1, 5]),
-    ([0, 1], [7, 3]),
-    ([6, 2], [4, 5]),
-    ([0, 3], [6, 5]),
-    ([7, 1], [4, 2]),
-    ([7, 2], [6, 3]),
-    ([0, 5], [4, 1]),
-]
 
 
 @app.route("/")
@@ -45,51 +29,55 @@ def cadastro_jogadores():
 
 @app.route("/olympus", methods=["POST"])
 def olympus():
+    nomes = [request.form.get(f"jogador{i}", "").strip() for i in range(1, 9)]
+    nomes = [n for n in nomes if n]
+
+    if len(nomes) < 2:
+        return redirect(url_for("cadastro_jogadores"))
+
+    gt = GerenciadorTorneio()
+    torneio_id = gt.criar_torneio("Olympus Arena", "pontos_corridos")
+    if not torneio_id:
+        return redirect(url_for("cadastro_jogadores"))
+
+    jogador_ids = []
+    for nome in nomes:
+        jid = gt.adicionar_jogador(torneio_id, nome)
+        if jid:
+            jogador_ids.append(jid)
+
     conn = conectar()
-    cursor = conn.cursor()
-
-    cursor.execute(
-        "INSERT INTO torneios (nome, tipo_torneio, status) VALUES (?, ?, ?)",
-        ("Olympus Arena", "pontos_corridos", "em_andamento")
-    )
-    conn.commit()
-    torneio_id = cursor.lastrowid
-
-    for i in range(1, 9):
-        nome = request.form.get(f"jogador{i}", "").strip()
-        if nome:
-            cursor.execute(
-                "INSERT INTO jogadores (torneio_id, nome, status) VALUES (?, ?, ?)",
-                (torneio_id, nome, "ativo")
-            )
-    conn.commit()
-
-    cursor.execute(
-        "SELECT nome FROM jogadores WHERE torneio_id = ? ORDER BY id ASC",
-        (torneio_id,)
-    )
-    players = cursor.fetchall()
+    gp = GerenciadorPartidas(conn)
+    for i in range(len(jogador_ids)):
+        for j in range(i + 1, len(jogador_ids)):
+            gp.criar_partida(torneio_id, jogador_ids[i], jogador_ids[j], rodada=1)
     conn.close()
 
-    return render_template("torneio.html", player=players, torneio_id=torneio_id)
+    return redirect(url_for("ver_torneio", torneio_id=torneio_id))
 
 
 @app.route("/torneio/<int:torneio_id>")
 def ver_torneio(torneio_id):
     conn = conectar()
-    cursor = conn.cursor()
+    gp = GerenciadorPartidas(conn)
 
-    cursor.execute(
-        "SELECT nome FROM jogadores WHERE torneio_id = ? ORDER BY id ASC",
-        (torneio_id,)
-    )
-    players = cursor.fetchall()
+    pendentes = gp.obter_partidas_pendentes(torneio_id)
+    concluidas = gp.obter_partidas_completadas(torneio_id)
+
+    partidas = []
+    for p in pendentes + concluidas:
+        det = gp.obter_detalhes_partida(p['id'])
+        if det:
+            partidas.append(det)
+
     conn.close()
 
-    if not players:
+    if not partidas:
         return redirect(url_for("cadastro_jogadores"))
 
-    return render_template("torneio.html", player=players, torneio_id=torneio_id)
+    partidas.sort(key=lambda p: (0 if p['status'] == 'pendente' else 1, p['id']))
+
+    return render_template("torneio.html", partidas=partidas, torneio_id=torneio_id)
 
 
 @app.route("/salvar_resultados", methods=["POST"])
@@ -104,29 +92,13 @@ def salvar_resultados():
         return redirect(url_for("cadastro_jogadores"))
 
     conn = conectar()
-    cursor = conn.cursor()
+    gp = GerenciadorPartidas(conn)
+    pendentes = gp.obter_partidas_pendentes(torneio_id)
 
-    cursor.execute(
-        "SELECT id, nome FROM jogadores WHERE torneio_id = ? ORDER BY id ASC",
-        (torneio_id,)
-    )
-    jogadores = cursor.fetchall()
-
-    if len(jogadores) != 8:
-        conn.close()
-        return redirect(url_for("cadastro_jogadores"))
-
-    cursor.execute("DELETE FROM ranking WHERE torneio_id = ?", (torneio_id,))
-    conn.commit()
-
-    pontos   = {j["id"]: 0 for j in jogadores}
-    vitorias = {j["id"]: 0 for j in jogadores}
-    derrotas = {j["id"]: 0 for j in jogadores}
-    empates  = {j["id"]: 0 for j in jogadores}
-
-    for num, (time1_idx, time2_idx) in enumerate(JOGOS_OLYMPUS, 1):
-        p1_raw = request.form.get(f"placar1_{num}", "").strip()
-        p2_raw = request.form.get(f"placar2_{num}", "").strip()
+    for partida in pendentes:
+        pid = partida['id']
+        p1_raw = request.form.get(f"placar1_{pid}", "").strip()
+        p2_raw = request.form.get(f"placar2_{pid}", "").strip()
 
         if not p1_raw or not p2_raw:
             continue
@@ -137,67 +109,35 @@ def salvar_resultados():
         except ValueError:
             continue
 
-        ids_time1 = [jogadores[idx]["id"] for idx in time1_idx]
-        ids_time2 = [jogadores[idx]["id"] for idx in time2_idx]
-
         if p1 > p2:
-            for jid in ids_time1:
-                pontos[jid] += 3
-                vitorias[jid] += 1
-            for jid in ids_time2:
-                derrotas[jid] += 1
+            gp.registrar_resultado(pid, vencedor_id=partida['jogador1_id'], placar1=p1, placar2=p2)
         elif p2 > p1:
-            for jid in ids_time2:
-                pontos[jid] += 3
-                vitorias[jid] += 1
-            for jid in ids_time1:
-                derrotas[jid] += 1
+            gp.registrar_resultado(pid, vencedor_id=partida['jogador2_id'], placar1=p1, placar2=p2)
         else:
-            for jid in ids_time1 + ids_time2:
-                pontos[jid]  += 1
-                empates[jid] += 1
+            gp.registrar_resultado(pid, empate=True, placar1=p1, placar2=p2)
 
-    for jid in pontos:
-        cursor.execute(
-            """INSERT INTO ranking (torneio_id, jogador_id, pontos, vitorias, derrotas, empates)
-               VALUES (?, ?, ?, ?, ?, ?)""",
-            (torneio_id, jid, pontos[jid], vitorias[jid], derrotas[jid], empates[jid])
-        )
-
-    conn.commit()
     conn.close()
-
     return redirect(url_for("ver_torneio", torneio_id=torneio_id))
 
 
 @app.route("/ranking/<int:torneio_id>")
 def ranking(torneio_id):
     conn = conectar()
-    cursor = conn.cursor()
-
-    cursor.execute("""
-        SELECT j.nome, r.pontos, r.vitorias, r.empates, r.derrotas
-        FROM ranking r
-        JOIN jogadores j ON r.jogador_id = j.id
-        WHERE r.torneio_id = ?
-        ORDER BY r.pontos DESC, r.vitorias DESC
-    """, (torneio_id,))
-
-    rows = cursor.fetchall()
+    gp = GerenciadorPartidas(conn)
+    ranking_data = gp.obter_ranking_torneio(torneio_id)
     conn.close()
 
     resultado = [
         {
-            "posicao":  i + 1,
-            "nome":     row["nome"],
-            "pontos":   row["pontos"],
-            "vitorias": row["vitorias"],
-            "empates":  row["empates"],
-            "derrotas": row["derrotas"],
+            "posicao":  r["posicao"],
+            "nome":     r["nome"],
+            "pontos":   r["pontos"],
+            "vitorias": r["vitorias"],
+            "empates":  r["empates"],
+            "derrotas": r["derrotas"],
         }
-        for i, row in enumerate(rows)
+        for r in ranking_data
     ]
-
     return jsonify(resultado)
 
 

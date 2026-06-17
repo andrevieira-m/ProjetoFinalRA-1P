@@ -19,7 +19,7 @@
     <nav id="mainNav">
         <a href="/">Home</a>
         <a href="/#sobre">Sobre</a>
-        <a href="/#torneios">Torneios</a>
+        <a href="/cadastro">Torneios</a>
         <a href="/#contato">Contato</a>
         <a href="/cadastro" class="btn-header">Criar Torneio</a>
     </nav>
@@ -30,7 +30,7 @@
 
     <div class="torneio-topo">
         <h2>Olympus Arena</h2>
-        <p>Pontos corridos — 8 jogadores &middot; 14 rodadas</p>
+        <p>Pontos corridos &mdash; {{ partidas|length }} partida{% if partidas|length != 1 %}s{% endif %}</p>
     </div>
 
     <div class="torneio-tabs">
@@ -51,180 +51,34 @@
                 <thead>
                     <tr>
                         <th>#</th>
-                        <th>Dupla 1</th>
+                        <th>Jogador 1</th>
                         <th>Resultado</th>
-                        <th>Dupla 2</th>
+                        <th>Jogador 2</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr>
-                        <td>01</td>
-                        <td>{{ player[0][0] }} &amp; {{ player[7][0] }}</td>
+                    {% for partida in partidas %}
+                    <tr{% if partida.status == 'concluida' %} class="partida-concluida"{% endif %}>
+                        <td>{{ '%02d' % loop.index }}</td>
+                        <td>{{ partida.jogador1_nome }}</td>
                         <td>
-                            <div class="placar-cell">
-                                <input type="number" name="placar1_1" min="0">
+                            {% if partida.status == 'concluida' %}
+                            <div class="placar-cell placar-fixo">
+                                <span>{{ partida.placar1 if partida.placar1 != None else '—' }}</span>
                                 <span class="placar-sep">×</span>
-                                <input type="number" name="placar2_1" min="0">
+                                <span>{{ partida.placar2 if partida.placar2 != None else '—' }}</span>
                             </div>
-                        </td>
-                        <td>{{ player[6][0] }} &amp; {{ player[4][0] }}</td>
-                    </tr>
-                    <tr>
-                        <td>02</td>
-                        <td>{{ player[3][0] }} &amp; {{ player[1][0] }}</td>
-                        <td>
+                            {% else %}
                             <div class="placar-cell">
-                                <input type="number" name="placar1_2" min="0">
+                                <input type="number" name="placar1_{{ partida.id }}" min="0">
                                 <span class="placar-sep">×</span>
-                                <input type="number" name="placar2_2" min="0">
+                                <input type="number" name="placar2_{{ partida.id }}" min="0">
                             </div>
+                            {% endif %}
                         </td>
-                        <td>{{ player[2][0] }} &amp; {{ player[5][0] }}</td>
+                        <td>{{ partida.jogador2_nome }}</td>
                     </tr>
-                    <tr>
-                        <td>03</td>
-                        <td>{{ player[0][0] }} &amp; {{ player[6][0] }}</td>
-                        <td>
-                            <div class="placar-cell">
-                                <input type="number" name="placar1_3" min="0">
-                                <span class="placar-sep">×</span>
-                                <input type="number" name="placar2_3" min="0">
-                            </div>
-                        </td>
-                        <td>{{ player[1][0] }} &amp; {{ player[2][0] }}</td>
-                    </tr>
-                    <tr>
-                        <td>04</td>
-                        <td>{{ player[7][0] }} &amp; {{ player[4][0] }}</td>
-                        <td>
-                            <div class="placar-cell">
-                                <input type="number" name="placar1_4" min="0">
-                                <span class="placar-sep">×</span>
-                                <input type="number" name="placar2_4" min="0">
-                            </div>
-                        </td>
-                        <td>{{ player[3][0] }} &amp; {{ player[5][0] }}</td>
-                    </tr>
-                    <tr>
-                        <td>05</td>
-                        <td>{{ player[0][0] }} &amp; {{ player[2][0] }}</td>
-                        <td>
-                            <div class="placar-cell">
-                                <input type="number" name="placar1_5" min="0">
-                                <span class="placar-sep">×</span>
-                                <input type="number" name="placar2_5" min="0">
-                            </div>
-                        </td>
-                        <td>{{ player[7][0] }} &amp; {{ player[5][0] }}</td>
-                    </tr>
-                    <tr>
-                        <td>06</td>
-                        <td>{{ player[6][0] }} &amp; {{ player[1][0] }}</td>
-                        <td>
-                            <div class="placar-cell">
-                                <input type="number" name="placar1_6" min="0">
-                                <span class="placar-sep">×</span>
-                                <input type="number" name="placar2_6" min="0">
-                            </div>
-                        </td>
-                        <td>{{ player[4][0] }} &amp; {{ player[3][0] }}</td>
-                    </tr>
-                    <tr>
-                        <td>07</td>
-                        <td>{{ player[0][0] }} &amp; {{ player[4][0] }}</td>
-                        <td>
-                            <div class="placar-cell">
-                                <input type="number" name="placar1_7" min="0">
-                                <span class="placar-sep">×</span>
-                                <input type="number" name="placar2_7" min="0">
-                            </div>
-                        </td>
-                        <td>{{ player[3][0] }} &amp; {{ player[2][0] }}</td>
-                    </tr>
-                    <tr>
-                        <td>08</td>
-                        <td>{{ player[7][0] }} &amp; {{ player[6][0] }}</td>
-                        <td>
-                            <div class="placar-cell">
-                                <input type="number" name="placar1_8" min="0">
-                                <span class="placar-sep">×</span>
-                                <input type="number" name="placar2_8" min="0">
-                            </div>
-                        </td>
-                        <td>{{ player[1][0] }} &amp; {{ player[5][0] }}</td>
-                    </tr>
-                    <tr>
-                        <td>09</td>
-                        <td>{{ player[0][0] }} &amp; {{ player[1][0] }}</td>
-                        <td>
-                            <div class="placar-cell">
-                                <input type="number" name="placar1_9" min="0">
-                                <span class="placar-sep">×</span>
-                                <input type="number" name="placar2_9" min="0">
-                            </div>
-                        </td>
-                        <td>{{ player[7][0] }} &amp; {{ player[3][0] }}</td>
-                    </tr>
-                    <tr>
-                        <td>10</td>
-                        <td>{{ player[6][0] }} &amp; {{ player[2][0] }}</td>
-                        <td>
-                            <div class="placar-cell">
-                                <input type="number" name="placar1_10" min="0">
-                                <span class="placar-sep">×</span>
-                                <input type="number" name="placar2_10" min="0">
-                            </div>
-                        </td>
-                        <td>{{ player[4][0] }} &amp; {{ player[5][0] }}</td>
-                    </tr>
-                    <tr>
-                        <td>11</td>
-                        <td>{{ player[0][0] }} &amp; {{ player[3][0] }}</td>
-                        <td>
-                            <div class="placar-cell">
-                                <input type="number" name="placar1_11" min="0">
-                                <span class="placar-sep">×</span>
-                                <input type="number" name="placar2_11" min="0">
-                            </div>
-                        </td>
-                        <td>{{ player[6][0] }} &amp; {{ player[5][0] }}</td>
-                    </tr>
-                    <tr>
-                        <td>12</td>
-                        <td>{{ player[7][0] }} &amp; {{ player[1][0] }}</td>
-                        <td>
-                            <div class="placar-cell">
-                                <input type="number" name="placar1_12" min="0">
-                                <span class="placar-sep">×</span>
-                                <input type="number" name="placar2_12" min="0">
-                            </div>
-                        </td>
-                        <td>{{ player[4][0] }} &amp; {{ player[2][0] }}</td>
-                    </tr>
-                    <tr>
-                        <td>13</td>
-                        <td>{{ player[7][0] }} &amp; {{ player[2][0] }}</td>
-                        <td>
-                            <div class="placar-cell">
-                                <input type="number" name="placar1_13" min="0">
-                                <span class="placar-sep">×</span>
-                                <input type="number" name="placar2_13" min="0">
-                            </div>
-                        </td>
-                        <td>{{ player[6][0] }} &amp; {{ player[3][0] }}</td>
-                    </tr>
-                    <tr>
-                        <td>14</td>
-                        <td>{{ player[0][0] }} &amp; {{ player[5][0] }}</td>
-                        <td>
-                            <div class="placar-cell">
-                                <input type="number" name="placar1_14" min="0">
-                                <span class="placar-sep">×</span>
-                                <input type="number" name="placar2_14" min="0">
-                            </div>
-                        </td>
-                        <td>{{ player[4][0] }} &amp; {{ player[1][0] }}</td>
-                    </tr>
+                    {% endfor %}
                 </tbody>
             </table>
 
@@ -319,7 +173,6 @@
             .catch(() => {});
     }
 
-    // Menu mobile
     const menuBtn = document.getElementById('menuMobile');
     const nav = document.getElementById('mainNav');
     menuBtn.addEventListener('click', () => nav.classList.toggle('open'));
