@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Olympus Arena — Login</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='main.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='cadastro_jogadores.css') }}">
+    <style>
+        .card-form {
+            max-width: 480px;
+        }
+
+        .login-field {
+            margin-bottom: 18px;
+        }
+
+        .login-field label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #9ca3af;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .login-field input {
+            width: 100%;
+            height: 52px;
+            background: #0d1117;
+            border: 1.5px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 0.95rem;
+            font-family: 'Poppins', sans-serif;
+            padding: 0 18px;
+            outline: none;
+            transition: border-color 0.25s, box-shadow 0.25s;
+            box-sizing: border-box;
+        }
+
+        .login-field input:focus {
+            border-color: #f5c542;
+            box-shadow: 0 0 0 3px rgba(245, 197, 66, 0.1);
+        }
+
+        .login-field input::placeholder {
+            color: #4b5563;
+            font-size: 0.87rem;
+        }
+
+        .login-divider {
+            border: none;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            margin: 32px 0 28px;
+        }
+
+        .login-footer {
+            text-align: center;
+            margin-top: 24px;
+            font-size: 0.88rem;
+            color: #6b7280;
+        }
+
+        .login-footer a {
+            color: #f5c542;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .login-footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">
+        <a href="/"><h1>Olympus Arena</h1></a>
+    </div>
+    <nav id="mainNav">
+        <a href="/">Home</a>
+        <a href="/#sobre">Sobre</a>
+        <a href="/#torneios">Torneios</a>
+        <a href="/#contato">Contato</a>
+        <a href="/cadastro" class="btn-header">Criar Torneio</a>
+    </nav>
+    <button class="menu-mobile" id="menuMobile" aria-label="Abrir menu">&#9776;</button>
+</header>
+
+<div class="page-cadastro">
+    <div class="card-form">
+
+        <div class="card-form-header">
+            <h1>OLYMPUS ARENA</h1>
+            <p>Entre na sua conta para continuar</p>
+        </div>
+
+        <form action="/login" method="post">
+            <div class="login-field">
+                <label for="email">E-MAIL</label>
+                <input type="email" id="email" name="email"
+                       placeholder="seu@email.com" autocomplete="email">
+            </div>
+
+            <div class="login-field">
+                <label for="senha">SENHA</label>
+                <input type="password" id="senha" name="senha"
+                       placeholder="Sua senha" autocomplete="current-password">
+            </div>
+
+            <hr class="login-divider">
+
+            <button type="submit" class="btn-gerar">ENTRAR</button>
+        </form>
+
+        <p class="login-footer">
+            Não tem conta? <a href="/cadastro">Crie um torneio grátis</a>
+        </p>
+
+    </div>
+</div>
+
+<script>
+    const menuBtn = document.getElementById('menuMobile');
+    const nav = document.getElementById('mainNav');
+    menuBtn.addEventListener('click', () => nav.classList.toggle('open'));
+</script>
+
+</body>
+</html>
