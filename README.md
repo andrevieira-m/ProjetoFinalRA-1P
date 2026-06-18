@@ -61,9 +61,8 @@ Antes de tudo, você precisa ter instalado no computador:
 
 ### Primeira vez — baixando o projeto
 
-1. Abra o **terminal** do seu computador:
-   - Windows: pressione `Win + R`, digite `cmd` e aperte Enter
-   - Mac: abra o **Terminal** pelo Spotlight (`Cmd + Espaço`, busque "Terminal")
+1. Abra o **VS Code** (ou outra IDE de sua preferência) e use o terminal integrado:
+   - No VS Code: vá em **Terminal → New Terminal** na barra de menus (ou use o atalho `` Ctrl + ` ``)
 
 2. Navegue até a pasta onde quer salvar o projeto. Por exemplo, para salvar na Área de Trabalho:
    ```bash
