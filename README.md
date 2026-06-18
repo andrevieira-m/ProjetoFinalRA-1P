@@ -48,6 +48,29 @@ Responsável pelo cadastro e login de usuários com criptografia de senha, e pel
 
 ---
 
+## Como Rodar o Projeto
+
+### Pré-requisitos
+- Python 3.10 ou superior instalado
+
+### Passo a passo
+
+```bash
+# 1. Clone o repositório
+git clone https://github.com/andremv1808-hue/ProjetoFinalRA-1P.git
+cd ProjetoFinalRA-1P
+
+# 2. Instale as dependências
+pip install -r requirements.txt
+
+# 3. Inicie o servidor
+python run.py
+```
+
+4. Abra o navegador em **http://127.0.0.1:5000**
+
+---
+
 ## Exemplo de Uso
 
 1. O organizador acessa a plataforma e **cria um novo torneio** (ex: Campeonato de Xadrez — 8 jogadores, eliminatória simples)
