@@ -26,10 +26,25 @@
             cursor: pointer;
             transition: color 0.2s, border-color 0.2s;
             z-index: 100;
+            text-decoration: none;
+            display: inline-block;
         }
         .btn-voltar-top:hover {
             color: #d1d5db;
             border-color: #4b5563;
+        }
+        .secao-titulo {
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #4b5563;
+            margin-bottom: 20px;
+        }
+        .divisor {
+            border: none;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            margin: 48px 0 40px;
         }
     </style>
 </head>
@@ -44,89 +59,84 @@
         <p>Pontos corridos &mdash; {{ partidas|length }} partida{% if partidas|length != 1 %}s{% endif %}</p>
     </div>
 
-    <div class="torneio-tabs">
-        <button class="tab-ativo" id="btn-jogos" onclick="mostrarJogos()">
-            JOGOS
-        </button>
-        <button class="tab-inativo" id="btn-rank" onclick="mostrarRanking()">
-            RANKING
-        </button>
-    </div>
+    <!-- PARTIDAS POR RODADA -->
+    <form action="/salvar_resultados" method="post">
+        <input type="hidden" name="torneio_id" value="{{ torneio_id }}">
 
-    <!-- SEÇÃO: JOGOS -->
-    <div id="secao-jogos">
-        <form action="/salvar_resultados" method="post">
-            <input type="hidden" name="torneio_id" value="{{ torneio_id }}">
+        {% set rodadas_agrupadas = {} %}
+        {% for partida in partidas %}
+            {% if partida.rodada not in rodadas_agrupadas %}
+                {% set _ = rodadas_agrupadas.update({partida.rodada: []}) %}
+            {% endif %}
+            {% set _ = rodadas_agrupadas[partida.rodada].append(partida) %}
+        {% endfor %}
 
-            {% set rodadas_agrupadas = {} %}
-            {% for partida in partidas %}
-                {% if partida.rodada not in rodadas_agrupadas %}
-                    {% set _ = rodadas_agrupadas.update({partida.rodada: []}) %}
-                {% endif %}
-                {% set _ = rodadas_agrupadas[partida.rodada].append(partida) %}
-            {% endfor %}
-
-            {% for num_rodada in rodadas_agrupadas|sort %}
-                <div style="margin-bottom: 36px;">
-                    <h3 style="font-size: 1.1rem; font-weight: 700; color: #f5c542; margin-bottom: 16px; letter-spacing: 0.5px;">
-                        RODADA {{ num_rodada }}
-                    </h3>
-                    <table class="tabela-jogos">
-                        <thead>
-                            <tr>
-                                <th>#</th>
-                                <th>Jogador 1</th>
-                                <th>Resultado</th>
-                                <th>Jogador 2</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for partida in rodadas_agrupadas[num_rodada] %}
-                            <tr{% if partida.status == 'concluida' %} class="partida-concluida"{% endif %}>
-                                <td>{{ '%02d' % loop.index }}</td>
-                                <td>{{ partida.jogador1_nome }}</td>
-                                <td>
-                                    {% if partida.status == 'concluida' %}
-                                    <div class="placar-cell placar-fixo">
-                                        <span>{{ partida.placar1 if partida.placar1 != None else '—' }}</span>
-                                        <span class="placar-sep">×</span>
-                                        <span>{{ partida.placar2 if partida.placar2 != None else '—' }}</span>
-                                    </div>
-                                    {% else %}
-                                    <div class="placar-cell" style="position: relative;">
-                                        <input type="number" name="placar1_{{ partida.id }}" min="0">
-                                        <span class="placar-sep">×</span>
-                                        <input type="number" name="placar2_{{ partida.id }}" min="0">
-                                        <button type="button" class="btn-editar-partida" onclick="abrirEdicao({{ partida.id }}, {{ partida.jogador1_id }}, {{ partida.jogador2_id }}, '{{ partida.jogador1_nome }}', '{{ partida.jogador2_nome }}')"
-                                                style="margin-left: 8px; background: none; border: none; color: #6b7280; cursor: pointer; font-size: 0.9rem; padding: 0; transition: color 0.2s;">
-                                            ✎
-                                        </button>
-                                    </div>
-                                    {% endif %}
-                                </td>
-                                <td>{{ partida.jogador2_nome }}</td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-            {% endfor %}
-
-            <div class="acoes-torneio">
-                <button type="submit" class="btn-salvar">
-                    Salvar Resultados
-                </button>
-                <a href="/encerrar?torneio_id={{ torneio_id }}"
-                   class="btn-encerrar"
-                   onclick="return confirm('Encerrar e apagar este torneio permanentemente?')">
-                    Encerrar Torneio
-                </a>
+        {% for num_rodada in rodadas_agrupadas|sort %}
+            <div style="margin-bottom: 36px;">
+                <h3 style="font-size: 1.1rem; font-weight: 700; color: #f5c542; margin-bottom: 16px; letter-spacing: 0.5px;">
+                    RODADA {{ num_rodada }}
+                </h3>
+                <table class="tabela-jogos">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Jogador 1</th>
+                            <th>Resultado</th>
+                            <th>Jogador 2</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for partida in rodadas_agrupadas[num_rodada] %}
+                        <tr{% if partida.status == 'concluida' %} class="partida-concluida"{% endif %}>
+                            <td>{{ '%02d' % loop.index }}</td>
+                            <td>{{ partida.jogador1_nome }}</td>
+                            <td>
+                                {% if partida.status == 'concluida' %}
+                                <div class="placar-cell placar-fixo">
+                                    <span>{{ partida.placar1 if partida.placar1 != None else '—' }}</span>
+                                    <span class="placar-sep">×</span>
+                                    <span>{{ partida.placar2 if partida.placar2 != None else '—' }}</span>
+                                </div>
+                                {% else %}
+                                <div class="placar-cell" style="position: relative;">
+                                    <input type="number" name="placar1_{{ partida.id }}" min="0">
+                                    <span class="placar-sep">×</span>
+                                    <input type="number" name="placar2_{{ partida.id }}" min="0">
+                                    <button type="button" class="btn-editar-partida"
+                                            onclick="abrirEdicao({{ partida.id }}, {{ partida.jogador1_id }}, {{ partida.jogador2_id }}, '{{ partida.jogador1_nome }}', '{{ partida.jogador2_nome }}')"
+                                            style="margin-left: 8px; background: none; border: none; color: #6b7280; cursor: pointer; font-size: 0.9rem; padding: 0; transition: color 0.2s;">
+                                        ✎
+                                    </button>
+                                </div>
+                                {% endif %}
+                            </td>
+                            <td>{{ partida.jogador2_nome }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
             </div>
-        </form>
-    </div>
+        {% endfor %}
 
-    <!-- SEÇÃO: RANKING -->
-    <div id="secao-ranking" style="display:none;">
+        <div class="acoes-torneio">
+            <button type="submit" class="btn-salvar">
+                Salvar Resultados
+            </button>
+            <a href="/encerrar?torneio_id={{ torneio_id }}"
+               class="btn-encerrar"
+               onclick="return confirm('Encerrar e apagar este torneio permanentemente?')">
+                Encerrar Torneio
+            </a>
+        </div>
+    </form>
+
+    <!-- DIVISOR -->
+    <hr class="divisor">
+
+    <!-- CLASSIFICAÇÃO -->
+    <div id="secao-ranking">
+        <p class="secao-titulo">Classificação</p>
+
         <div id="banner-campeao" style="display:none; margin-bottom: 40px;">
             <p style="color: #9ca3af; font-size: 0.85rem; font-weight: 500; margin: 0 0 10px 0; letter-spacing: 0.5px;">
                 O campeão desse torneio foi
@@ -190,21 +200,6 @@
         document.querySelector('[data-torneio-id]').dataset.torneioId
     );
 
-    function mostrarJogos() {
-        document.getElementById('secao-jogos').style.display = 'block';
-        document.getElementById('secao-ranking').style.display = 'none';
-        document.getElementById('btn-jogos').className = 'tab-ativo';
-        document.getElementById('btn-rank').className = 'tab-inativo';
-    }
-
-    function mostrarRanking() {
-        document.getElementById('secao-jogos').style.display = 'none';
-        document.getElementById('secao-ranking').style.display = 'block';
-        document.getElementById('btn-jogos').className = 'tab-inativo';
-        document.getElementById('btn-rank').className = 'tab-ativo';
-        carregarRanking();
-    }
-
     function carregarRanking() {
         fetch('/ranking/' + torneioId)
             .then(r => r.json())
@@ -221,6 +216,9 @@
                 if (campeao) {
                     nomeCampeao.textContent = campeao;
                     bannerCampeao.style.display = 'block';
+                    setTimeout(() => {
+                        bannerCampeao.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }, 200);
                 } else {
                     bannerCampeao.style.display = 'none';
                 }
@@ -251,24 +249,23 @@
             .catch(() => {});
     }
 
+    document.addEventListener('DOMContentLoaded', carregarRanking);
+
 
     // ── Edição de Partidas ──
-    let editandoPartida = {id: null, j1: null, j2: null};
+    let editandoPartida = {id: null};
     let todosJogadores = [];
 
     function carregarJogadores() {
-        const tabelas = document.querySelectorAll('tbody');
         const jogadores = new Set();
-        tabelas.forEach(tb => {
-            tb.querySelectorAll('tr').forEach(tr => {
-                const tds = tr.querySelectorAll('td');
-                if (tds.length >= 4) {
-                    const nomeJ1 = tds[1].textContent.trim();
-                    const nomeJ2 = tds[3].textContent.trim();
-                    if (nomeJ1) jogadores.add(nomeJ1);
-                    if (nomeJ2) jogadores.add(nomeJ2);
-                }
-            });
+        document.querySelectorAll('.tabela-jogos tbody tr').forEach(tr => {
+            const tds = tr.querySelectorAll('td');
+            if (tds.length >= 4) {
+                const nomeJ1 = tds[1].textContent.trim();
+                const nomeJ2 = tds[3].textContent.trim();
+                if (nomeJ1) jogadores.add(nomeJ1);
+                if (nomeJ2) jogadores.add(nomeJ2);
+            }
         });
         todosJogadores = Array.from(jogadores).sort();
     }
