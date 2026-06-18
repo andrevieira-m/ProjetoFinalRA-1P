@@ -82,10 +82,14 @@
                                         <span>{{ partida.placar2 if partida.placar2 != None else '—' }}</span>
                                     </div>
                                     {% else %}
-                                    <div class="placar-cell">
+                                    <div class="placar-cell" style="position: relative;">
                                         <input type="number" name="placar1_{{ partida.id }}" min="0">
                                         <span class="placar-sep">×</span>
                                         <input type="number" name="placar2_{{ partida.id }}" min="0">
+                                        <button type="button" class="btn-editar-partida" onclick="abrirEdicao({{ partida.id }}, {{ partida.jogador1_id }}, {{ partida.jogador2_id }}, '{{ partida.jogador1_nome }}', '{{ partida.jogador2_nome }}')"
+                                                style="margin-left: 8px; background: none; border: none; color: #6b7280; cursor: pointer; font-size: 0.9rem; padding: 0; transition: color 0.2s;">
+                                            ✎
+                                        </button>
                                     </div>
                                     {% endif %}
                                 </td>
@@ -138,6 +142,34 @@
                 </tr>
             </tbody>
         </table>
+    </div>
+
+    <!-- MODAL: Editar Partida -->
+    <div id="modal-editar" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; align-items: center; justify-content: center;">
+        <div style="background: #161b22; border: 1px solid rgba(245, 197, 66, 0.15); border-radius: 12px; padding: 28px; max-width: 400px; width: 90%;">
+            <h3 style="color: #f5c542; font-size: 1.1rem; font-weight: 700; margin-bottom: 20px; margin-top: 0;">Editar Confronto</h3>
+
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; font-size: 0.85rem; color: #9ca3af; margin-bottom: 8px; font-weight: 600;">Jogador 1</label>
+                <select id="sel-jogador1" style="width: 100%; padding: 12px; background: #0d1117; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; color: #fff; font-family: Poppins; font-size: 0.9rem;">
+                </select>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; font-size: 0.85rem; color: #9ca3af; margin-bottom: 8px; font-weight: 600;">Jogador 2</label>
+                <select id="sel-jogador2" style="width: 100%; padding: 12px; background: #0d1117; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; color: #fff; font-family: Poppins; font-size: 0.9rem;">
+                </select>
+            </div>
+
+            <div style="display: flex; gap: 12px;">
+                <button onclick="salvarEdicao()" style="flex: 1; padding: 12px; background: #f5c542; border: none; border-radius: 8px; color: #000; font-weight: 700; font-family: Poppins; cursor: pointer; font-size: 0.9rem;">
+                    Salvar
+                </button>
+                <button onclick="fecharEdicao()" style="flex: 1; padding: 12px; background: transparent; border: 1px solid #374151; border-radius: 8px; color: #6b7280; font-weight: 700; font-family: Poppins; cursor: pointer; font-size: 0.9rem;">
+                    Cancelar
+                </button>
+            </div>
+        </div>
     </div>
 
 </div>
@@ -211,6 +243,102 @@
     const menuBtn = document.getElementById('menuMobile');
     const nav = document.getElementById('mainNav');
     menuBtn.addEventListener('click', () => nav.classList.toggle('open'));
+
+    // ── Edição de Partidas ──
+    let editandoPartida = {id: null, j1: null, j2: null};
+    let todosJogadores = [];
+
+    function carregarJogadores() {
+        const tabelas = document.querySelectorAll('tbody');
+        const jogadores = new Set();
+        tabelas.forEach(tb => {
+            tb.querySelectorAll('tr').forEach(tr => {
+                const tds = tr.querySelectorAll('td');
+                if (tds.length >= 4) {
+                    const nomeJ1 = tds[1].textContent.trim();
+                    const nomeJ2 = tds[3].textContent.trim();
+                    if (nomeJ1) jogadores.add(nomeJ1);
+                    if (nomeJ2) jogadores.add(nomeJ2);
+                }
+            });
+        });
+        todosJogadores = Array.from(jogadores).sort();
+    }
+
+    function abrirEdicao(partidaId, j1id, j2id, nome1, nome2) {
+        editandoPartida = {id: partidaId, j1id, j2id, nome1, nome2};
+
+        carregarJogadores();
+
+        const sel1 = document.getElementById('sel-jogador1');
+        const sel2 = document.getElementById('sel-jogador2');
+        sel1.innerHTML = '';
+        sel2.innerHTML = '';
+
+        todosJogadores.forEach(nome => {
+            const opt1 = document.createElement('option');
+            opt1.value = nome;
+            opt1.textContent = nome;
+            if (nome === nome1) opt1.selected = true;
+            sel1.appendChild(opt1);
+
+            const opt2 = document.createElement('option');
+            opt2.value = nome;
+            opt2.textContent = nome;
+            if (nome === nome2) opt2.selected = true;
+            sel2.appendChild(opt2);
+        });
+
+        document.getElementById('modal-editar').style.display = 'flex';
+    }
+
+    function fecharEdicao() {
+        document.getElementById('modal-editar').style.display = 'none';
+        editandoPartida = {id: null};
+    }
+
+    function salvarEdicao() {
+        const nomeJ1 = document.getElementById('sel-jogador1').value;
+        const nomeJ2 = document.getElementById('sel-jogador2').value;
+
+        if (!nomeJ1 || !nomeJ2 || nomeJ1 === nomeJ2) {
+            alert('Selecione dois jogadores diferentes');
+            return;
+        }
+
+        fetch('/obter_id_jogador/' + torneioId + '/' + encodeURIComponent(nomeJ1) + '/' + encodeURIComponent(nomeJ2))
+            .then(r => r.json())
+            .then(ids => {
+                if (ids.erro) {
+                    alert(ids.erro);
+                    return;
+                }
+
+                const formData = new FormData();
+                formData.append('partida_id', editandoPartida.id);
+                formData.append('jogador1_id', ids.j1);
+                formData.append('jogador2_id', ids.j2);
+
+                return fetch('/editar_partida', {
+                    method: 'POST',
+                    body: formData
+                });
+            })
+            .then(r => r.json())
+            .then(resp => {
+                if (resp.sucesso) {
+                    fecharEdicao();
+                    location.reload();
+                } else {
+                    alert('Erro ao salvar: ' + resp.erro);
+                }
+            })
+            .catch(e => alert('Erro: ' + e));
+    }
+
+    document.getElementById('modal-editar').addEventListener('click', (e) => {
+        if (e.target.id === 'modal-editar') fecharEdicao();
+    });
 </script>
 
 </body>

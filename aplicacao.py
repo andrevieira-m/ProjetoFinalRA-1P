@@ -194,6 +194,62 @@ def ranking(torneio_id):
     return jsonify({"ranking": resultado, "campeao": campeao})
 
 
+@app.route("/obter_id_jogador/<int:torneio_id>/<nome1>/<nome2>")
+def obter_id_jogador(torneio_id, nome1, nome2):
+    conn = conectar()
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "SELECT id FROM jogadores WHERE torneio_id = ? AND nome = ?",
+        (torneio_id, nome1)
+    )
+    j1 = cursor.fetchone()
+
+    cursor.execute(
+        "SELECT id FROM jogadores WHERE torneio_id = ? AND nome = ?",
+        (torneio_id, nome2)
+    )
+    j2 = cursor.fetchone()
+
+    conn.close()
+
+    if not j1 or not j2:
+        return jsonify({"erro": "Jogadores não encontrados"}), 404
+
+    return jsonify({"j1": j1["id"], "j2": j2["id"]}), 200
+
+
+@app.route("/editar_partida", methods=["POST"])
+def editar_partida():
+    try:
+        partida_id = int(request.form.get("partida_id", "0"))
+        jogador1_id = int(request.form.get("jogador1_id", "0"))
+        jogador2_id = int(request.form.get("jogador2_id", "0"))
+    except ValueError:
+        return jsonify({"erro": "IDs inválidos"}), 400
+
+    if jogador1_id == jogador2_id:
+        return jsonify({"erro": "Jogadores não podem ser iguais"}), 400
+
+    conn = conectar()
+    cursor = conn.cursor()
+
+    cursor.execute("SELECT status FROM partidas WHERE id = ?", (partida_id,))
+    partida = cursor.fetchone()
+    if not partida or partida["status"] != "pendente":
+        conn.close()
+        return jsonify({"erro": "Partida não encontrada ou já foi realizada"}), 400
+
+    cursor.execute(
+        "UPDATE partidas SET jogador1_id = ?, jogador2_id = ? WHERE id = ?",
+        (jogador1_id, jogador2_id, partida_id)
+    )
+    conn.commit()
+    conn.close()
+
+    return jsonify({"sucesso": True}), 200
+
+
 @app.route("/encerrar", methods=["GET"])
 def encerrar():
     torneio_id_raw = request.args.get("torneio_id")
