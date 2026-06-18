@@ -94,12 +94,14 @@ python run.py
 
 ## Equipe
 
-| Nome | Função |
-|---|---|
-| Letícia Beatriz | A definir |
-| João Pedro Pires | A definir |
-| André Marschal | A definir |
-| Eduardo Yonegura | A definir |
+Somos quatro estudantes do primeiro semestre de Ciência da Computação da **PUCPR — Pontifícia Universidade Católica do Paraná**, desenvolvendo este projeto para a disciplina de **Raciocínio Algorítmico** com o objetivo de aprimorar nossa habilidade em Python.
+
+| Nome | Módulo | Responsabilidade |
+|---|---|---|
+| André Marschal | Módulo 1 | Banco de Dados e APIs |
+| João Pedro Pires | Módulo 2 | Lógica do Torneio e Algoritmos |
+| Letícia Beatriz | Módulo 3 | Interface e Frontend |
+| Eduardo Yonegura | Módulo 4 | Autenticação e Segurança |
 
 ---
 
