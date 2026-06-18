@@ -47,40 +47,55 @@
         <form action="/salvar_resultados" method="post">
             <input type="hidden" name="torneio_id" value="{{ torneio_id }}">
 
-            <table class="tabela-jogos">
-                <thead>
-                    <tr>
-                        <th>#</th>
-                        <th>Jogador 1</th>
-                        <th>Resultado</th>
-                        <th>Jogador 2</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for partida in partidas %}
-                    <tr{% if partida.status == 'concluida' %} class="partida-concluida"{% endif %}>
-                        <td>{{ '%02d' % loop.index }}</td>
-                        <td>{{ partida.jogador1_nome }}</td>
-                        <td>
-                            {% if partida.status == 'concluida' %}
-                            <div class="placar-cell placar-fixo">
-                                <span>{{ partida.placar1 if partida.placar1 != None else '—' }}</span>
-                                <span class="placar-sep">×</span>
-                                <span>{{ partida.placar2 if partida.placar2 != None else '—' }}</span>
-                            </div>
-                            {% else %}
-                            <div class="placar-cell">
-                                <input type="number" name="placar1_{{ partida.id }}" min="0">
-                                <span class="placar-sep">×</span>
-                                <input type="number" name="placar2_{{ partida.id }}" min="0">
-                            </div>
-                            {% endif %}
-                        </td>
-                        <td>{{ partida.jogador2_nome }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+            {% set rodadas_agrupadas = {} %}
+            {% for partida in partidas %}
+                {% if partida.rodada not in rodadas_agrupadas %}
+                    {% set _ = rodadas_agrupadas.update({partida.rodada: []}) %}
+                {% endif %}
+                {% set _ = rodadas_agrupadas[partida.rodada].append(partida) %}
+            {% endfor %}
+
+            {% for num_rodada in rodadas_agrupadas|sort %}
+                <div style="margin-bottom: 36px;">
+                    <h3 style="font-size: 1.1rem; font-weight: 700; color: #f5c542; margin-bottom: 16px; letter-spacing: 0.5px;">
+                        RODADA {{ num_rodada }}
+                    </h3>
+                    <table class="tabela-jogos">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Jogador 1</th>
+                                <th>Resultado</th>
+                                <th>Jogador 2</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for partida in rodadas_agrupadas[num_rodada] %}
+                            <tr{% if partida.status == 'concluida' %} class="partida-concluida"{% endif %}>
+                                <td>{{ '%02d' % loop.index }}</td>
+                                <td>{{ partida.jogador1_nome }}</td>
+                                <td>
+                                    {% if partida.status == 'concluida' %}
+                                    <div class="placar-cell placar-fixo">
+                                        <span>{{ partida.placar1 if partida.placar1 != None else '—' }}</span>
+                                        <span class="placar-sep">×</span>
+                                        <span>{{ partida.placar2 if partida.placar2 != None else '—' }}</span>
+                                    </div>
+                                    {% else %}
+                                    <div class="placar-cell">
+                                        <input type="number" name="placar1_{{ partida.id }}" min="0">
+                                        <span class="placar-sep">×</span>
+                                        <input type="number" name="placar2_{{ partida.id }}" min="0">
+                                    </div>
+                                    {% endif %}
+                                </td>
+                                <td>{{ partida.jogador2_nome }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endfor %}
 
             <div class="acoes-torneio">
                 <button type="submit" class="btn-salvar">

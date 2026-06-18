@@ -9,6 +9,37 @@ from banco_de_dados.banco_de_dados import conectar, criar_tabelas
 from gerenciador_torneio import GerenciadorTorneio
 from gerenciador_partidas import GerenciadorPartidas
 
+
+def gerar_rodadas_round_robin(jogador_ids):
+    """Gera rodadas de round-robin usando circle algorithm."""
+    n = len(jogador_ids)
+    jogadores = list(jogador_ids)
+    rodadas = []
+
+    if n < 2:
+        return rodadas
+
+    if n % 2 == 1:
+        jogadores.append(None)
+
+    num_rodadas = len(jogadores) - 1
+
+    for rodada_num in range(num_rodadas):
+        partidas_rodada = []
+        for i in range(len(jogadores) // 2):
+            j1 = jogadores[i]
+            j2 = jogadores[len(jogadores) - 1 - i]
+            if j1 is not None and j2 is not None:
+                partidas_rodada.append((j1, j2))
+
+        if partidas_rodada:
+            rodadas.append(partidas_rodada)
+
+        jogadores = [jogadores[0]] + jogadores[-1:] + jogadores[1:-1]
+
+    return rodadas
+
+
 app = Flask(
     __name__,
     template_folder='olympus_arena_site',
@@ -57,9 +88,10 @@ def olympus():
 
     conn = conectar()
     gp = GerenciadorPartidas(conn)
-    for i in range(len(jogador_ids)):
-        for j in range(i + 1, len(jogador_ids)):
-            gp.criar_partida(torneio_id, jogador_ids[i], jogador_ids[j], rodada=1)
+    rodadas = gerar_rodadas_round_robin(jogador_ids)
+    for num_rodada, partidas in enumerate(rodadas, 1):
+        for j1_id, j2_id in partidas:
+            gp.criar_partida(torneio_id, j1_id, j2_id, rodada=num_rodada)
     conn.close()
 
     return redirect(url_for("ver_torneio", torneio_id=torneio_id))
