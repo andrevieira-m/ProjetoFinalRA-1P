@@ -59,7 +59,7 @@ Antes de tudo, você precisa ter instalado no computador:
 
 ---
 
-### 🔽 Primeira vez — baixando o projeto
+### Primeira vez — baixando o projeto
 
 1. Abra o **terminal** do seu computador:
    - Windows: pressione `Win + R`, digite `cmd` e aperte Enter
@@ -94,7 +94,7 @@ Antes de tudo, você precisa ter instalado no computador:
 
 ---
 
-### 🔄 Atualizando — baixando as novidades do projeto
+### Atualizando — baixando as novidades do projeto
 
 Quando alguém do grupo subir uma atualização no GitHub, faça o seguinte para pegar a versão mais recente:
 
@@ -118,7 +118,7 @@ Quando alguém do grupo subir uma atualização no GitHub, faça o seguinte para
 
 ---
 
-### ⚠️ Problemas comuns
+### Problemas comuns
 
 **"python não é reconhecido como comando"**
 → O Python não foi adicionado ao PATH durante a instalação. Reinstale o Python e marque a opção **"Add Python to PATH"**. No Windows, você pode tentar usar `py run.py` no lugar de `python run.py`.
