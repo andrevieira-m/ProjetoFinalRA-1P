@@ -273,7 +273,21 @@
 }
 
 /* Posições especiais */
-.pos-1 td:first-child { color: #f5c542; }
+.pos-1 {
+    background: rgba(245, 197, 66, 0.12) !important;
+}
+
+.pos-1 td {
+    color: #f5c542;
+    font-weight: 600;
+}
+
+.pos-1 td:first-child {
+    color: #f5c542;
+    font-weight: 800;
+    font-size: 1.1rem;
+}
+
 .pos-2 td:first-child { color: #9ca3af; }
 .pos-3 td:first-child { color: #b45309; }
 
