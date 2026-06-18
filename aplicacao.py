@@ -69,6 +69,8 @@ def olympus():
         n = int(request.form.get("n_jogadores", "0"))
     except ValueError:
         n = 0
+
+    nome_torneio = request.form.get("nome_torneio", "").strip() or "Torneio"
     nomes = [request.form.get(f"jogador{i}", "").strip() for i in range(1, n + 1)]
     nomes = [nome for nome in nomes if nome]
 
@@ -76,7 +78,7 @@ def olympus():
         return redirect(url_for("cadastro_jogadores"))
 
     gt = GerenciadorTorneio()
-    torneio_id = gt.criar_torneio("Olympus Arena", "pontos_corridos")
+    torneio_id = gt.criar_torneio(nome_torneio, "pontos_corridos")
     if not torneio_id:
         return redirect(url_for("cadastro_jogadores"))
 

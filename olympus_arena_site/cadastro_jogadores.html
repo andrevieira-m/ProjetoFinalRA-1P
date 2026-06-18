@@ -130,31 +130,36 @@
 <div class="page-cadastro">
     <div class="card-form">
 
-        <div class="card-form-header">
-            <h1>OLYMPUS ARENA</h1>
-            <p id="header-sub">Quantos jogadores vão participar?</p>
-        </div>
-
-        <!-- STEP 1: escolher número de jogadores -->
+        <!-- STEP 1: número de jogadores e nome -->
         <div id="step-1" class="step-numero">
-            <p style="color: #6b7280; font-size: 0.92rem; margin-bottom: 24px;">Digite o número de participantes</p>
-            <div class="input-numero-wrapper">
-                <input type="number" id="input-numero" min="2" max="50" value="4" onchange="atualizarPartidas()" oninput="atualizarPartidas()">
+            <div style="margin-bottom: 28px;">
+                <label style="display: block; font-size: 0.85rem; color: #9ca3af; margin-bottom: 10px; font-weight: 600;">Nome do Torneio</label>
+                <input type="text" id="input-nome-torneio" placeholder="Ex: Campeonato de Verão"
+                       style="width: 100%; padding: 12px; background: #0d1117; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; color: #fff; font-family: Poppins; font-size: 0.95rem;">
             </div>
-            <p class="picker-info" id="info-partidas">Serão geradas 6 partidas</p>
+
+            <div style="margin-bottom: 28px;">
+                <label style="display: block; font-size: 0.85rem; color: #9ca3af; margin-bottom: 10px; font-weight: 600;">Quantos participantes?</label>
+                <div class="input-numero-wrapper">
+                    <input type="number" id="input-numero" min="2" max="50" value="4" onchange="atualizarPartidas()" oninput="atualizarPartidas()" style="width: 100%; padding: 12px; background: #0d1117; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; color: #fff; font-family: Poppins; font-size: 0.95rem; text-align: center;">
+                </div>
+                <p class="picker-info" id="info-partidas" style="margin-top: 10px;">Serão geradas 6 partidas</p>
+            </div>
+
             <button class="btn-gerar" type="button" onclick="irParaNomes()">CONTINUAR</button>
         </div>
 
         <!-- STEP 2: preencher nomes -->
         <div id="step-2" style="display:none;">
-            <div class="step-nomes-header">
-                <span id="label-jogadores"></span>
-                <button class="btn-voltar" type="button" onclick="voltarParaNumero()">&#8592; Alterar</button>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <span id="label-jogadores" style="font-size: 0.9rem; color: #9ca3af;"></span>
+                <button class="btn-voltar" type="button" onclick="voltarParaNumero()" style="font-size: 0.8rem; padding: 6px 12px;">← Alterar</button>
             </div>
 
             <form action="/olympus" method="post">
                 <input type="hidden" name="n_jogadores" id="n_jogadores_hidden">
-                <div id="campos-jogadores"></div>
+                <input type="hidden" name="nome_torneio" id="nome_torneio_hidden">
+                <div id="campos-jogadores" style="display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 28px;"></div>
                 <button type="submit" class="btn-gerar">GERAR TORNEIO</button>
             </form>
         </div>
@@ -167,12 +172,13 @@
     const MIN = 2;
     const MAX = 50;
 
-    const infoPartidas  = document.getElementById('info-partidas');
-    const inputNumero   = document.getElementById('input-numero');
-    const headerSub     = document.getElementById('header-sub');
-    const labelJog      = document.getElementById('label-jogadores');
-    const camposDiv     = document.getElementById('campos-jogadores');
-    const hiddenN       = document.getElementById('n_jogadores_hidden');
+    const infoPartidas      = document.getElementById('info-partidas');
+    const inputNumero       = document.getElementById('input-numero');
+    const inputNomeTorneio  = document.getElementById('input-nome-torneio');
+    const labelJog          = document.getElementById('label-jogadores');
+    const camposDiv         = document.getElementById('campos-jogadores');
+    const hiddenN           = document.getElementById('n_jogadores_hidden');
+    const hiddenNome        = document.getElementById('nome_torneio_hidden');
 
     function partidas(x) { return (x * (x - 1)) / 2; }
 
@@ -187,27 +193,29 @@
     }
 
     function irParaNomes() {
-        hiddenN.value = n;
-        camposDiv.innerHTML = '';
-
-        const grid = document.createElement('div');
-        grid.className = 'jogadores-grid';
-
-        for (let i = 1; i <= n; i++) {
-            grid.innerHTML += `
-                <div class="input-wrapper">
-                    <div class="input-num">${i}</div>
-                    <input type="text" name="jogador${i}"
-                           placeholder="Nome do participante"
-                           required autocomplete="off">
-                </div>`;
+        const nomeTorneio = inputNomeTorneio.value.trim();
+        if (!nomeTorneio) {
+            alert('Digite um nome para o torneio');
+            return;
         }
 
-        camposDiv.appendChild(grid);
+        hiddenN.value = n;
+        hiddenNome.value = nomeTorneio;
+        camposDiv.innerHTML = '';
+
+        for (let i = 1; i <= n; i++) {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'input-wrapper';
+            wrapper.innerHTML = `
+                <div class="input-num">${i}</div>
+                <input type="text" name="jogador${i}"
+                       placeholder="Nome do participante"
+                       required autocomplete="off">`;
+            camposDiv.appendChild(wrapper);
+        }
 
         const p = partidas(n);
         labelJog.textContent = `${n} jogadores · ${p} partida${p !== 1 ? 's' : ''}`;
-        headerSub.textContent = 'Insira os nomes dos participantes';
 
         document.getElementById('step-1').style.display = 'none';
         document.getElementById('step-2').style.display = 'block';
