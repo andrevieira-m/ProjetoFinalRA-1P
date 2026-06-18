@@ -164,8 +164,15 @@ def salvar_resultados():
 @app.route("/ranking/<int:torneio_id>")
 def ranking(torneio_id):
     conn = conectar()
+    cursor = conn.cursor()
     gp = GerenciadorPartidas(conn)
     ranking_data = gp.obter_ranking_torneio(torneio_id)
+
+    cursor.execute(
+        "SELECT COUNT(*) FROM partidas WHERE torneio_id = ? AND status != 'concluida'",
+        (torneio_id,)
+    )
+    pendentes = cursor.fetchone()[0]
     conn.close()
 
     resultado = [
@@ -179,7 +186,12 @@ def ranking(torneio_id):
         }
         for r in ranking_data
     ]
-    return jsonify(resultado)
+
+    campeao = None
+    if pendentes == 0 and ranking_data:
+        campeao = ranking_data[0]["nome"]
+
+    return jsonify({"ranking": resultado, "campeao": campeao})
 
 
 @app.route("/encerrar", methods=["GET"])

@@ -112,6 +112,15 @@
 
     <!-- SEÇÃO: RANKING -->
     <div id="secao-ranking" style="display:none;">
+        <div id="banner-campeao" style="display:none;">
+            <div style="background: rgba(245, 197, 66, 0.15); border: 2px solid #f5c542; border-radius: 12px; padding: 28px; text-align: center; margin-bottom: 28px;">
+                <p style="color: #f5c542; font-size: 0.9rem; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px;">
+                    🏆 Campeão
+                </p>
+                <h2 id="nome-campeao" style="color: #f5c542; font-size: 1.8rem; font-weight: 800; margin: 0;"></h2>
+            </div>
+        </div>
+
         <table class="tabela-ranking" id="tabela-ranking">
             <thead>
                 <tr>
@@ -156,11 +165,22 @@
     function carregarRanking() {
         fetch('/ranking/' + torneioId)
             .then(r => r.json())
-            .then(dados => {
+            .then(resposta => {
+                const dados = resposta.ranking;
+                const campeao = resposta.campeao;
                 const tbody = document.querySelector('#tabela-ranking tbody');
                 tbody.querySelectorAll('tr.linha-ranking').forEach(l => l.remove());
 
                 const vazio = document.getElementById('ranking-vazio');
+                const bannerCampeao = document.getElementById('banner-campeao');
+                const nomeCampeao = document.getElementById('nome-campeao');
+
+                if (campeao) {
+                    nomeCampeao.textContent = campeao;
+                    bannerCampeao.style.display = 'block';
+                } else {
+                    bannerCampeao.style.display = 'none';
+                }
 
                 if (!dados || dados.length === 0) {
                     vazio.style.display = '';
