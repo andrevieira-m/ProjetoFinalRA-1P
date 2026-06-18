@@ -94,7 +94,7 @@ python run.py
 
 ## Equipe
 
-Somos quatro estudantes do primeiro semestre de Ciência da Computação da **PUCPR — Pontifícia Universidade Católica do Paraná**, desenvolvendo este projeto para a disciplina de **Raciocínio Algorítmico** com o objetivo de aprimorar nossa habilidade em Python.
+Somos quatro estudantes do primeiro semestre de Engenharia de Software da **PUCPR — Pontifícia Universidade Católica do Paraná**, desenvolvendo este projeto para a disciplina de **Raciocínio Algorítmico** com o objetivo de aprimorar nossa habilidade em Python.
 
 | Nome | Módulo | Responsabilidade |
 |---|---|---|
