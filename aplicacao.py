@@ -160,7 +160,7 @@ def salvar_resultados():
             gp.registrar_resultado(pid, empate=True, placar1=p1, placar2=p2)
 
     conn.close()
-    return redirect(url_for("ver_torneio", torneio_id=torneio_id))
+    return redirect(url_for("ver_torneio", torneio_id=torneio_id) + "#secao-ranking")
 
 
 @app.route("/ranking/<int:torneio_id>")
