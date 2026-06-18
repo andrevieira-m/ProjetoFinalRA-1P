@@ -51,23 +51,83 @@ Responsável pelo cadastro e login de usuários com criptografia de senha, e pel
 ## Como Rodar o Projeto
 
 ### Pré-requisitos
-- Python 3.10 ou superior instalado
 
-### Passo a passo
+Antes de tudo, você precisa ter instalado no computador:
 
-```bash
-# 1. Clone o repositório
-git clone https://github.com/andremv1808-hue/ProjetoFinalRA-1P.git
-cd ProjetoFinalRA-1P
+- **Python 3.10 ou superior** → baixe em https://www.python.org/downloads/ (durante a instalação, marque a opção **"Add Python to PATH"**)
+- **Git** → baixe em https://git-scm.com/downloads (pode deixar todas as opções no padrão)
 
-# 2. Instale as dependências
-pip install -r requirements.txt
+---
 
-# 3. Inicie o servidor
-python run.py
-```
+### 🔽 Primeira vez — baixando o projeto
 
-4. Abra o navegador em **http://127.0.0.1:5000**
+1. Abra o **terminal** do seu computador:
+   - Windows: pressione `Win + R`, digite `cmd` e aperte Enter
+   - Mac: abra o **Terminal** pelo Spotlight (`Cmd + Espaço`, busque "Terminal")
+
+2. Navegue até a pasta onde quer salvar o projeto. Por exemplo, para salvar na Área de Trabalho:
+   ```bash
+   cd Desktop
+   ```
+
+3. Baixe o projeto do GitHub:
+   ```bash
+   git clone https://github.com/andremv1808-hue/ProjetoFinalRA-1P.git
+   ```
+
+4. Entre na pasta do projeto:
+   ```bash
+   cd ProjetoFinalRA-1P
+   ```
+
+5. Instale as dependências (só precisa fazer isso uma vez):
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+6. Inicie o servidor:
+   ```bash
+   python run.py
+   ```
+
+7. Abra o navegador e acesse: **http://127.0.0.1:5000**
+
+---
+
+### 🔄 Atualizando — baixando as novidades do projeto
+
+Quando alguém do grupo subir uma atualização no GitHub, faça o seguinte para pegar a versão mais recente:
+
+1. Abra o terminal e entre na pasta do projeto:
+   ```bash
+   cd Desktop/ProjetoFinalRA-1P
+   ```
+   *(ajuste o caminho se você salvou em outro lugar)*
+
+2. Baixe as atualizações:
+   ```bash
+   git pull
+   ```
+
+3. Rode o projeto normalmente:
+   ```bash
+   python run.py
+   ```
+
+4. Acesse: **http://127.0.0.1:5000**
+
+---
+
+### ⚠️ Problemas comuns
+
+**"python não é reconhecido como comando"**
+→ O Python não foi adicionado ao PATH durante a instalação. Reinstale o Python e marque a opção **"Add Python to PATH"**. No Windows, você pode tentar usar `py run.py` no lugar de `python run.py`.
+
+**"pip não é reconhecido como comando"**
+→ Mesmo problema acima. Tente `py -m pip install -r requirements.txt`.
+
+**A página não abre no navegador**
+→ Verifique se o terminal ainda está com o servidor rodando (não feche o terminal). Tente acessar http://localhost:5000 como alternativa.
 
 ---
 
