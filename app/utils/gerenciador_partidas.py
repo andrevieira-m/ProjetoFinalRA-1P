@@ -1,4 +1,4 @@
-﻿class GerenciadorPartidas:
+class GerenciadorPartidas:
 
     def __init__(self, db_connection):
         self.db = db_connection
@@ -170,21 +170,7 @@
                 """, (torneio_id,))
 
             rows = self.cursor.fetchall()
-            partidas = []
-            for row in rows:
-                partidas.append({
-                    'id': row[0],
-                    'torneio_id': row[1],
-                    'fase_id': row[2],
-                    'rodada': row[3],
-                    'jogador1_id': row[4],
-                    'jogador2_id': row[5],
-                    'status': row[6],
-                    'resultado': row[7],
-                    'placar1': row[8],
-                    'placar2': row[9]
-                })
-            return partidas
+            return [self._row_to_dict(row) for row in rows]
 
         except Exception as e:
             print(f"Erro ao buscar partidas pendentes: {e}")
@@ -210,56 +196,10 @@
                 """, (torneio_id,))
 
             rows = self.cursor.fetchall()
-            partidas = []
-            for row in rows:
-                partidas.append({
-                    'id': row[0],
-                    'torneio_id': row[1],
-                    'fase_id': row[2],
-                    'rodada': row[3],
-                    'jogador1_id': row[4],
-                    'jogador2_id': row[5],
-                    'status': row[6],
-                    'resultado': row[7],
-                    'placar1': row[8],
-                    'placar2': row[9]
-                })
-            return partidas
+            return [self._row_to_dict(row) for row in rows]
 
         except Exception as e:
             print(f"Erro ao buscar partidas completadas: {e}")
-            return []
-
-    def obter_proximas_partidas(self, torneio_id, limite=5):
-        try:
-            self.cursor.execute("""
-                SELECT id, torneio_id, fase_id, rodada, jogador1_id,
-                       jogador2_id, status, resultado, placar1, placar2
-                FROM partidas
-                WHERE torneio_id = ? AND status = 'pendente'
-                ORDER BY rodada ASC, fase_id ASC
-                LIMIT ?
-            """, (torneio_id, limite))
-
-            rows = self.cursor.fetchall()
-            partidas = []
-            for row in rows:
-                partidas.append({
-                    'id': row[0],
-                    'torneio_id': row[1],
-                    'fase_id': row[2],
-                    'rodada': row[3],
-                    'jogador1_id': row[4],
-                    'jogador2_id': row[5],
-                    'status': row[6],
-                    'resultado': row[7],
-                    'placar1': row[8],
-                    'placar2': row[9]
-                })
-            return partidas
-
-        except Exception as e:
-            print(f"Erro ao buscar próximas partidas: {e}")
             return []
 
     def obter_detalhes_partida(self, partida_id):
@@ -330,56 +270,6 @@
             print(f"Erro ao obter vencedores: {e}")
             return []
 
-    def _obter_partida(self, partida_id):
-        try:
-            self.cursor.execute("""
-                SELECT id, torneio_id, fase_id, rodada, jogador1_id,
-                       jogador2_id, status, resultado, placar1, placar2
-                FROM partidas WHERE id = ?
-            """, (partida_id,))
-            row = self.cursor.fetchone()
-
-            if row:
-                return {
-                    'id': row[0],
-                    'torneio_id': row[1],
-                    'fase_id': row[2],
-                    'rodada': row[3],
-                    'jogador1_id': row[4],
-                    'jogador2_id': row[5],
-                    'status': row[6],
-                    'resultado': row[7],
-                    'placar1': row[8],
-                    'placar2': row[9]
-                }
-            return None
-        except Exception as e:
-            print(f"Erro ao buscar partida: {e}")
-            return None
-
-    def _validar_jogadores_existem(self, jogador1_id, jogador2_id):
-        try:
-            self.cursor.execute("SELECT id FROM jogadores WHERE id = ?", (jogador1_id,))
-            if not self.cursor.fetchone():
-                return False
-
-            self.cursor.execute("SELECT id FROM jogadores WHERE id = ?", (jogador2_id,))
-            if not self.cursor.fetchone():
-                return False
-
-            return True
-        except Exception as e:
-            print(f"Erro ao validar jogadores: {e}")
-            return False
-
-    def _torneio_existe(self, torneio_id):
-        try:
-            self.cursor.execute("SELECT id FROM torneios WHERE id = ?", (torneio_id,))
-            return self.cursor.fetchone() is not None
-        except Exception as e:
-            print(f"Erro ao validar torneio: {e}")
-            return False
-
     def obter_ranking_torneio(self, torneio_id):
         try:
             self.cursor.execute("""
@@ -416,9 +306,9 @@
             print("Nenhum ranking encontrado para este torneio")
             return
 
-        print("\n" + "="*70)
+        print("\n" + "=" * 70)
         print(f"{'POS':<5} {'JOGADOR':<25} {'PONTOS':<10} {'V-E-D':<15}")
-        print("="*70)
+        print("=" * 70)
 
         for item in ranking:
             v = item['vitorias']
@@ -426,7 +316,7 @@
             d = item['derrotas']
             print(f"{item['posicao']:<5} {item['nome']:<25} {item['pontos']:<10} {v}-{e}-{d}")
 
-        print("="*70 + "\n")
+        print("=" * 70 + "\n")
 
     def cancelar_partida(self, partida_id):
         try:
@@ -441,4 +331,54 @@
         except Exception as e:
             print(f"Erro ao cancelar partida: {e}")
             self.db.rollback()
+            return False
+
+    def _row_to_dict(self, row):
+        return {
+            'id': row[0],
+            'torneio_id': row[1],
+            'fase_id': row[2],
+            'rodada': row[3],
+            'jogador1_id': row[4],
+            'jogador2_id': row[5],
+            'status': row[6],
+            'resultado': row[7],
+            'placar1': row[8],
+            'placar2': row[9]
+        }
+
+    def _obter_partida(self, partida_id):
+        try:
+            self.cursor.execute("""
+                SELECT id, torneio_id, fase_id, rodada, jogador1_id,
+                       jogador2_id, status, resultado, placar1, placar2
+                FROM partidas WHERE id = ?
+            """, (partida_id,))
+            row = self.cursor.fetchone()
+            return self._row_to_dict(row) if row else None
+        except Exception as e:
+            print(f"Erro ao buscar partida: {e}")
+            return None
+
+    def _validar_jogadores_existem(self, jogador1_id, jogador2_id):
+        try:
+            self.cursor.execute("SELECT id FROM jogadores WHERE id = ?", (jogador1_id,))
+            if not self.cursor.fetchone():
+                return False
+
+            self.cursor.execute("SELECT id FROM jogadores WHERE id = ?", (jogador2_id,))
+            if not self.cursor.fetchone():
+                return False
+
+            return True
+        except Exception as e:
+            print(f"Erro ao validar jogadores: {e}")
+            return False
+
+    def _torneio_existe(self, torneio_id):
+        try:
+            self.cursor.execute("SELECT id FROM torneios WHERE id = ?", (torneio_id,))
+            return self.cursor.fetchone() is not None
+        except Exception as e:
+            print(f"Erro ao validar torneio: {e}")
             return False

@@ -1,18 +1,10 @@
-import os
-import sys
-
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, BASE_DIR)
-
-from banco_de_dados.banco_de_dados import criar_tabelas
-from gerenciador_torneio import GerenciadorTorneio
-from gerenciador_partidas import GerenciadorPartidas
-from banco_de_dados.banco_de_dados import conectar
+from app.utils.database import criar_tabelas, conectar
+from app.utils.gerenciador_torneio import GerenciadorTorneio
+from app.utils.gerenciador_partidas import GerenciadorPartidas
 
 criar_tabelas()
 
 gt = GerenciadorTorneio()
-
 
 
 def escolher_torneio():
@@ -29,7 +21,6 @@ def escolher_torneio():
     except ValueError:
         print("Por favor, digite um número válido.")
         return None
-
 
 
 def criar_torneio():
@@ -152,7 +143,6 @@ def encerrar_torneio():
         gt.encerrar_torneio(torneio_id)
     else:
         print("Operação cancelada.")
-
 
 
 def menu():

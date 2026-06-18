@@ -1,69 +1,28 @@
-import os
-import sys
+from flask import Blueprint, render_template, request, url_for, redirect, jsonify
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, BASE_DIR)
+from app.utils.database import conectar
+from app.utils.gerenciador_torneio import GerenciadorTorneio, gerar_rodadas_round_robin
+from app.utils.gerenciador_partidas import GerenciadorPartidas
 
-from flask import Flask, render_template, request, url_for, redirect, jsonify
-from banco_de_dados.banco_de_dados import conectar, criar_tabelas
-from gerenciador_torneio import GerenciadorTorneio
-from gerenciador_partidas import GerenciadorPartidas
+bp = Blueprint('main', __name__)
 
 
-def gerar_rodadas_round_robin(jogador_ids):
-    """Gera rodadas de round-robin usando circle algorithm."""
-    n = len(jogador_ids)
-    jogadores = list(jogador_ids)
-    rodadas = []
-
-    if n < 2:
-        return rodadas
-
-    if n % 2 == 1:
-        jogadores.append(None)
-
-    num_rodadas = len(jogadores) - 1
-
-    for rodada_num in range(num_rodadas):
-        partidas_rodada = []
-        for i in range(len(jogadores) // 2):
-            j1 = jogadores[i]
-            j2 = jogadores[len(jogadores) - 1 - i]
-            if j1 is not None and j2 is not None:
-                partidas_rodada.append((j1, j2))
-
-        if partidas_rodada:
-            rodadas.append(partidas_rodada)
-
-        jogadores = [jogadores[0]] + jogadores[-1:] + jogadores[1:-1]
-
-    return rodadas
-
-
-app = Flask(
-    __name__,
-    template_folder='olympus_arena_site',
-    static_folder='olympus_arena_site',
-    static_url_path='/static'
-)
-
-
-@app.route("/")
+@bp.route("/")
 def index():
     return render_template("index.html")
 
 
-@app.route("/login")
+@bp.route("/login")
 def login():
     return render_template("login.html")
 
 
-@app.route("/cadastro")
+@bp.route("/cadastro")
 def cadastro_jogadores():
     return render_template("cadastro_jogadores.html")
 
 
-@app.route("/olympus", methods=["POST"])
+@bp.route("/olympus", methods=["POST"])
 def olympus():
     try:
         n = int(request.form.get("n_jogadores", "0"))
@@ -75,12 +34,12 @@ def olympus():
     nomes = [nome for nome in nomes if nome]
 
     if len(nomes) < 2:
-        return redirect(url_for("cadastro_jogadores"))
+        return redirect(url_for("main.cadastro_jogadores"))
 
     gt = GerenciadorTorneio()
     torneio_id = gt.criar_torneio(nome_torneio, "pontos_corridos")
     if not torneio_id:
-        return redirect(url_for("cadastro_jogadores"))
+        return redirect(url_for("main.cadastro_jogadores"))
 
     jogador_ids = []
     for nome in nomes:
@@ -96,10 +55,10 @@ def olympus():
             gp.criar_partida(torneio_id, j1_id, j2_id, rodada=num_rodada)
     conn.close()
 
-    return redirect(url_for("ver_torneio", torneio_id=torneio_id))
+    return redirect(url_for("main.ver_torneio", torneio_id=torneio_id))
 
 
-@app.route("/torneio/<int:torneio_id>")
+@bp.route("/torneio/<int:torneio_id>")
 def ver_torneio(torneio_id):
     conn = conectar()
     gp = GerenciadorPartidas(conn)
@@ -116,23 +75,23 @@ def ver_torneio(torneio_id):
     conn.close()
 
     if not partidas:
-        return redirect(url_for("cadastro_jogadores"))
+        return redirect(url_for("main.cadastro_jogadores"))
 
     partidas.sort(key=lambda p: (0 if p['status'] == 'pendente' else 1, p['id']))
 
     return render_template("torneio.html", partidas=partidas, torneio_id=torneio_id)
 
 
-@app.route("/salvar_resultados", methods=["POST"])
+@bp.route("/salvar_resultados", methods=["POST"])
 def salvar_resultados():
     torneio_id = request.form.get("torneio_id", "").strip()
     if not torneio_id:
-        return redirect(url_for("cadastro_jogadores"))
+        return redirect(url_for("main.cadastro_jogadores"))
 
     try:
         torneio_id = int(torneio_id)
     except ValueError:
-        return redirect(url_for("cadastro_jogadores"))
+        return redirect(url_for("main.cadastro_jogadores"))
 
     conn = conectar()
     gp = GerenciadorPartidas(conn)
@@ -160,10 +119,10 @@ def salvar_resultados():
             gp.registrar_resultado(pid, empate=True, placar1=p1, placar2=p2)
 
     conn.close()
-    return redirect(url_for("ver_torneio", torneio_id=torneio_id) + "#secao-ranking")
+    return redirect(url_for("main.ver_torneio", torneio_id=torneio_id) + "#secao-ranking")
 
 
-@app.route("/ranking/<int:torneio_id>")
+@bp.route("/ranking/<int:torneio_id>")
 def ranking(torneio_id):
     conn = conectar()
     cursor = conn.cursor()
@@ -196,7 +155,7 @@ def ranking(torneio_id):
     return jsonify({"ranking": resultado, "campeao": campeao})
 
 
-@app.route("/obter_id_jogador/<int:torneio_id>/<nome1>/<nome2>")
+@bp.route("/obter_id_jogador/<int:torneio_id>/<nome1>/<nome2>")
 def obter_id_jogador(torneio_id, nome1, nome2):
     conn = conectar()
     cursor = conn.cursor()
@@ -221,7 +180,7 @@ def obter_id_jogador(torneio_id, nome1, nome2):
     return jsonify({"j1": j1["id"], "j2": j2["id"]}), 200
 
 
-@app.route("/editar_partida", methods=["POST"])
+@bp.route("/editar_partida", methods=["POST"])
 def editar_partida():
     try:
         partida_id = int(request.form.get("partida_id", "0"))
@@ -252,7 +211,7 @@ def editar_partida():
     return jsonify({"sucesso": True}), 200
 
 
-@app.route("/encerrar", methods=["GET"])
+@bp.route("/encerrar", methods=["GET"])
 def encerrar():
     torneio_id_raw = request.args.get("torneio_id")
     try:
@@ -273,9 +232,4 @@ def encerrar():
 
     conn.commit()
     conn.close()
-    return redirect(url_for("cadastro_jogadores"))
-
-
-if __name__ == "__main__":
-    criar_tabelas()
-    app.run(debug=True)
+    return redirect(url_for("main.cadastro_jogadores"))

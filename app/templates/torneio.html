@@ -7,39 +7,28 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='main.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='torneio.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/torneio.css') }}">
     <style>
         body { padding-top: 0 !important; }
         .btn-voltar-top {
             position: fixed;
-            top: 20px;
-            left: 20px;
+            top: 20px; left: 20px;
             background: transparent;
             border: 1px solid #374151;
             color: #9ca3af;
             padding: 8px 16px;
             border-radius: 6px;
-            font-family: Poppins;
-            font-weight: 600;
-            font-size: 0.85rem;
+            font-family: Poppins; font-weight: 600; font-size: 0.85rem;
             cursor: pointer;
             transition: color 0.2s, border-color 0.2s;
-            z-index: 100;
-            text-decoration: none;
-            display: inline-block;
+            z-index: 100; text-decoration: none; display: inline-block;
         }
-        .btn-voltar-top:hover {
-            color: #d1d5db;
-            border-color: #4b5563;
-        }
+        .btn-voltar-top:hover { color: #d1d5db; border-color: #4b5563; }
         .secao-titulo {
-            font-size: 0.75rem;
-            font-weight: 700;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-            color: #4b5563;
-            margin-bottom: 20px;
+            font-size: 0.75rem; font-weight: 700;
+            letter-spacing: 2px; text-transform: uppercase;
+            color: #4b5563; margin-bottom: 20px;
         }
         .divisor {
             border: none;
@@ -172,14 +161,12 @@
 
             <div style="margin-bottom: 20px;">
                 <label style="display: block; font-size: 0.85rem; color: #9ca3af; margin-bottom: 8px; font-weight: 600;">Jogador 1</label>
-                <select id="sel-jogador1" style="width: 100%; padding: 12px; background: #0d1117; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; color: #fff; font-family: Poppins; font-size: 0.9rem;">
-                </select>
+                <select id="sel-jogador1" style="width: 100%; padding: 12px; background: #0d1117; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; color: #fff; font-family: Poppins; font-size: 0.9rem;"></select>
             </div>
 
             <div style="margin-bottom: 20px;">
                 <label style="display: block; font-size: 0.85rem; color: #9ca3af; margin-bottom: 8px; font-weight: 600;">Jogador 2</label>
-                <select id="sel-jogador2" style="width: 100%; padding: 12px; background: #0d1117; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; color: #fff; font-family: Poppins; font-size: 0.9rem;">
-                </select>
+                <select id="sel-jogador2" style="width: 100%; padding: 12px; background: #0d1117; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; color: #fff; font-family: Poppins; font-size: 0.9rem;"></select>
             </div>
 
             <div style="display: flex; gap: 12px;">
@@ -251,7 +238,6 @@
 
     document.addEventListener('DOMContentLoaded', carregarRanking);
 
-
     // ── Edição de Partidas ──
     let editandoPartida = {id: null};
     let todosJogadores = [];
@@ -272,7 +258,6 @@
 
     function abrirEdicao(partidaId, j1id, j2id, nome1, nome2) {
         editandoPartida = {id: partidaId, j1id, j2id, nome1, nome2};
-
         carregarJogadores();
 
         const sel1 = document.getElementById('sel-jogador1');
@@ -282,14 +267,12 @@
 
         todosJogadores.forEach(nome => {
             const opt1 = document.createElement('option');
-            opt1.value = nome;
-            opt1.textContent = nome;
+            opt1.value = nome; opt1.textContent = nome;
             if (nome === nome1) opt1.selected = true;
             sel1.appendChild(opt1);
 
             const opt2 = document.createElement('option');
-            opt2.value = nome;
-            opt2.textContent = nome;
+            opt2.value = nome; opt2.textContent = nome;
             if (nome === nome2) opt2.selected = true;
             sel2.appendChild(opt2);
         });
@@ -314,29 +297,19 @@
         fetch('/obter_id_jogador/' + torneioId + '/' + encodeURIComponent(nomeJ1) + '/' + encodeURIComponent(nomeJ2))
             .then(r => r.json())
             .then(ids => {
-                if (ids.erro) {
-                    alert(ids.erro);
-                    return;
-                }
+                if (ids.erro) { alert(ids.erro); return; }
 
                 const formData = new FormData();
                 formData.append('partida_id', editandoPartida.id);
                 formData.append('jogador1_id', ids.j1);
                 formData.append('jogador2_id', ids.j2);
 
-                return fetch('/editar_partida', {
-                    method: 'POST',
-                    body: formData
-                });
+                return fetch('/editar_partida', { method: 'POST', body: formData });
             })
             .then(r => r.json())
             .then(resp => {
-                if (resp.sucesso) {
-                    fecharEdicao();
-                    location.reload();
-                } else {
-                    alert('Erro ao salvar: ' + resp.erro);
-                }
+                if (resp.sucesso) { fecharEdicao(); location.reload(); }
+                else { alert('Erro ao salvar: ' + resp.erro); }
             })
             .catch(e => alert('Erro: ' + e));
     }

@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='main.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
 </head>
 <body>
 
@@ -236,7 +236,6 @@
         link.addEventListener('click', () => nav.classList.remove('open'));
     });
 
-    // Scroll reveal em cascata para os cards de cada secao
     const gruposReveal = document.querySelectorAll(
         '.cards, .recursos-grid, .depoimentos-grid, .torneios-grid, .passos, .stats, .numeros-grid'
     );
@@ -247,7 +246,6 @@
         });
     });
 
-    // Contadores animados para os numeros de Stats e Numeros
     function formatarNumero(valor, decimal) {
         if (decimal) return valor.toFixed(1).replace('.', ',');
         return Math.round(valor).toLocaleString('pt-BR');

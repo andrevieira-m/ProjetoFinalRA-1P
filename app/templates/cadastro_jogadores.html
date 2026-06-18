@@ -7,108 +7,59 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='main.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='cadastro_jogadores.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cadastro_jogadores.css') }}">
     <style>
-        /* ── Seletor de quantidade ── */
-        .step-numero {
-            text-align: center;
-        }
+        .step-numero { text-align: center; }
+        .step-numero p { color: #6b7280; font-size: 0.92rem; margin-bottom: 36px; }
 
-        .step-numero p {
-            color: #6b7280;
-            font-size: 0.92rem;
-            margin-bottom: 36px;
-        }
-
-        .input-numero-wrapper {
-            margin-bottom: 24px;
-            display: flex;
-            justify-content: center;
-        }
+        .input-numero-wrapper { margin-bottom: 24px; display: flex; justify-content: center; }
 
         #input-numero {
-            width: 120px;
-            height: 60px;
-            font-size: 2rem;
-            font-weight: 800;
-            text-align: center;
-            background: #0d1117;
-            border: 2px solid #f5c542;
-            border-radius: 8px;
-            color: #f5c542;
-            font-family: 'Poppins', sans-serif;
-            outline: none;
+            width: 120px; height: 60px;
+            font-size: 2rem; font-weight: 800; text-align: center;
+            background: #0d1117; border: 2px solid #f5c542;
+            border-radius: 8px; color: #f5c542;
+            font-family: 'Poppins', sans-serif; outline: none;
             transition: box-shadow 0.2s;
         }
 
-        #input-numero:focus {
-            box-shadow: 0 0 0 3px rgba(245, 197, 66, 0.2);
-        }
+        #input-numero:focus { box-shadow: 0 0 0 3px rgba(245, 197, 66, 0.2); }
 
-        .picker-info {
-            color: #4b5563;
-            font-size: 0.85rem;
-            margin-bottom: 40px;
-        }
+        .picker-info { color: #4b5563; font-size: 0.85rem; margin-bottom: 40px; }
 
-        /* ── Cabeçalho do step 2 ── */
         .step-nomes-header {
-            display: flex;
-            align-items: center;
+            display: flex; align-items: center;
             justify-content: space-between;
-            margin-bottom: 28px;
-            flex-wrap: wrap;
-            gap: 12px;
+            margin-bottom: 28px; flex-wrap: wrap; gap: 12px;
         }
 
-        .step-nomes-header span {
-            color: #9ca3af;
-            font-size: 0.88rem;
-        }
+        .step-nomes-header span { color: #9ca3af; font-size: 0.88rem; }
 
         .btn-voltar {
             background: transparent;
             border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 8px;
-            color: #9ca3af;
+            border-radius: 8px; color: #9ca3af;
             font-family: 'Poppins', sans-serif;
-            font-size: 0.82rem;
-            font-weight: 600;
-            padding: 8px 16px;
-            cursor: pointer;
+            font-size: 0.82rem; font-weight: 600;
+            padding: 8px 16px; cursor: pointer;
             transition: border-color 0.2s, color 0.2s;
         }
 
-        .btn-voltar:hover {
-            border-color: #f5c542;
-            color: #f5c542;
-        }
+        .btn-voltar:hover { border-color: #f5c542; color: #f5c542; }
 
-        /* Grade cresce para N jogadores sem quebrar o layout */
         #campos-jogadores {
-            max-height: 420px;
-            overflow-y: auto;
-            padding-right: 4px;
-            margin-bottom: 28px;
+            max-height: 420px; overflow-y: auto;
+            padding-right: 4px; margin-bottom: 28px;
         }
 
-        #campos-jogadores::-webkit-scrollbar {
-            width: 4px;
-        }
-
-        #campos-jogadores::-webkit-scrollbar-track {
-            background: transparent;
-        }
-
+        #campos-jogadores::-webkit-scrollbar { width: 4px; }
+        #campos-jogadores::-webkit-scrollbar-track { background: transparent; }
         #campos-jogadores::-webkit-scrollbar-thumb {
-            background: rgba(245, 197, 66, 0.25);
-            border-radius: 4px;
+            background: rgba(245, 197, 66, 0.25); border-radius: 4px;
         }
 
-        #campos-jogadores .jogadores-grid {
-            margin-bottom: 0;
-        }
+        #campos-jogadores .jogadores-grid { margin-bottom: 0; }
     </style>
 </head>
 <body>
@@ -172,13 +123,13 @@
     const MIN = 2;
     const MAX = 50;
 
-    const infoPartidas      = document.getElementById('info-partidas');
-    const inputNumero       = document.getElementById('input-numero');
-    const inputNomeTorneio  = document.getElementById('input-nome-torneio');
-    const labelJog          = document.getElementById('label-jogadores');
-    const camposDiv         = document.getElementById('campos-jogadores');
-    const hiddenN           = document.getElementById('n_jogadores_hidden');
-    const hiddenNome        = document.getElementById('nome_torneio_hidden');
+    const infoPartidas     = document.getElementById('info-partidas');
+    const inputNumero      = document.getElementById('input-numero');
+    const inputNomeTorneio = document.getElementById('input-nome-torneio');
+    const labelJog         = document.getElementById('label-jogadores');
+    const camposDiv        = document.getElementById('campos-jogadores');
+    const hiddenN          = document.getElementById('n_jogadores_hidden');
+    const hiddenNome       = document.getElementById('nome_torneio_hidden');
 
     function partidas(x) { return (x * (x - 1)) / 2; }
 
@@ -222,12 +173,10 @@
     }
 
     function voltarParaNumero() {
-        headerSub.textContent = 'Quantos jogadores vão participar?';
         document.getElementById('step-2').style.display = 'none';
         document.getElementById('step-1').style.display = 'block';
     }
 
-    // Menu mobile
     const menuBtn = document.getElementById('menuMobile');
     const nav = document.getElementById('mainNav');
     menuBtn.addEventListener('click', () => nav.classList.toggle('open'));

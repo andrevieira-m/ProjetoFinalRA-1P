@@ -1,8 +1,9 @@
 import sqlite3
 import os
 
-PASTA_ATUAL = os.path.dirname(os.path.abspath(__file__))
-CAMINHO_BANCO = os.path.join(PASTA_ATUAL, "database.db")
+_UTILS_DIR = os.path.dirname(os.path.abspath(__file__))
+_ROOT_DIR = os.path.dirname(os.path.dirname(_UTILS_DIR))
+CAMINHO_BANCO = os.path.join(_ROOT_DIR, "database.db")
 
 
 def conectar():
@@ -111,8 +112,3 @@ def limpar_database():
 
     conn.commit()
     conn.close()
-
-
-if __name__ == "__main__":
-    criar_tabelas()
-    print("Banco de dados criado com sucesso!")

@@ -1,7 +1,37 @@
 import random
 
-from banco_de_dados.banco_de_dados import conectar
-from gerenciador_partidas import GerenciadorPartidas
+from app.utils.database import conectar
+from app.utils.gerenciador_partidas import GerenciadorPartidas
+
+
+def gerar_rodadas_round_robin(jogador_ids):
+    """Circle algorithm — gera N-1 rodadas, cada com N/2 partidas."""
+    n = len(jogador_ids)
+    jogadores = list(jogador_ids)
+    rodadas = []
+
+    if n < 2:
+        return rodadas
+
+    if n % 2 == 1:
+        jogadores.append(None)
+
+    num_rodadas = len(jogadores) - 1
+
+    for rodada_num in range(num_rodadas):
+        partidas_rodada = []
+        for i in range(len(jogadores) // 2):
+            j1 = jogadores[i]
+            j2 = jogadores[len(jogadores) - 1 - i]
+            if j1 is not None and j2 is not None:
+                partidas_rodada.append((j1, j2))
+
+        if partidas_rodada:
+            rodadas.append(partidas_rodada)
+
+        jogadores = [jogadores[0]] + jogadores[-1:] + jogadores[1:-1]
+
+    return rodadas
 
 
 class GerenciadorTorneio:
@@ -37,20 +67,15 @@ class GerenciadorTorneio:
             print(f"Erro ao criar torneio: {e}")
             return None
 
-
     def listar_torneios(self):
         try:
             conn = conectar()
             cursor = conn.cursor()
-
             cursor.execute("SELECT id, nome, tipo_torneio, status FROM torneios ORDER BY id")
-
             rows = cursor.fetchall()
             conn.close()
 
-            torneios = []
-            for row in rows:
-                torneios.append({'id': row[0], 'nome': row[1], 'tipo_torneio': row[2], 'status': row[3]})
+            torneios = [{'id': r[0], 'nome': r[1], 'tipo_torneio': r[2], 'status': r[3]} for r in rows]
 
             if not torneios:
                 print("Nenhum torneio cadastrado.")
@@ -67,7 +92,6 @@ class GerenciadorTorneio:
         except Exception as e:
             print(f"Erro ao listar torneios: {e}")
             return []
-
 
     def adicionar_jogador(self, torneio_id, nome):
         try:
@@ -107,7 +131,6 @@ class GerenciadorTorneio:
             print(f"Erro ao adicionar jogador: {e}")
             return None
 
-
     def listar_jogadores(self, torneio_id):
         try:
             conn = conectar()
@@ -129,9 +152,7 @@ class GerenciadorTorneio:
             rows = cursor.fetchall()
             conn.close()
 
-            jogadores = []
-            for row in rows:
-                jogadores.append({'id': row[0], 'nome': row[1], 'status': row[2]})
+            jogadores = [{'id': r[0], 'nome': r[1], 'status': r[2]} for r in rows]
 
             if not jogadores:
                 print(f"Nenhum jogador cadastrado no torneio '{torneio[1]}'.")
@@ -145,7 +166,6 @@ class GerenciadorTorneio:
         except Exception as e:
             print(f"Erro ao listar jogadores: {e}")
             return []
-
 
     def gerar_bracket(self, torneio_id):
         try:
@@ -184,7 +204,6 @@ class GerenciadorTorneio:
 
             if len(jogadores) % 2 != 0:
                 print(f"Erro: Número ímpar de jogadores ({len(jogadores)}).")
-                print("Adicione mais um jogador para fechar os pares.")
                 conn.close()
                 return False
 
@@ -196,7 +215,6 @@ class GerenciadorTorneio:
             fase_id = cursor.lastrowid
 
             random.shuffle(jogadores)
-
             gp = GerenciadorPartidas(conn)
 
             print(f"\n=== BRACKET — {torneio[1]} ===")
@@ -217,7 +235,6 @@ class GerenciadorTorneio:
         except Exception as e:
             print(f"Erro ao gerar bracket: {e}")
             return False
-
 
     def avancar_fase(self, torneio_id):
         try:
@@ -255,18 +272,15 @@ class GerenciadorTorneio:
             gp = GerenciadorPartidas(conn)
             if not gp.fase_completa(fase_id_atual):
                 print("Erro: Ainda existem partidas pendentes na fase atual.")
-                print("Registre todos os resultados antes de avançar.")
                 conn.close()
                 return False
 
-            vencedores = gp.obter_vencedores_fase(fase_id_atual)
+            vencedores = [int(v) for v in gp.obter_vencedores_fase(fase_id_atual)]
 
             if not vencedores:
                 print("Erro: Nenhum vencedor encontrado na fase atual.")
                 conn.close()
                 return False
-
-            vencedores = [int(v) for v in vencedores]
 
             cursor.execute("UPDATE fases SET status = 'concluida' WHERE id = ?", (fase_id_atual,))
             conn.commit()
@@ -280,13 +294,11 @@ class GerenciadorTorneio:
                 conn.commit()
                 conn.close()
 
-                print(f"\nTorneio '{torneio[1]}' encerrado!")
-                print(f"   Campeão: {campeao}")
+                print(f"\nTorneio '{torneio[1]}' encerrado! Campeão: {campeao}")
                 return True
 
             if len(vencedores) % 2 != 0:
-                print(f"Erro: Número ímpar de vencedores ({len(vencedores)}) — não é possível"
-                      " formar confrontos para a próxima fase.")
+                print(f"Erro: Número ímpar de vencedores ({len(vencedores)}).")
                 conn.close()
                 return False
 
@@ -324,7 +336,6 @@ class GerenciadorTorneio:
             print(f"Erro ao avançar fase: {e}")
             return False
 
-
     def encerrar_torneio(self, torneio_id):
         try:
             conn = conectar()
@@ -352,13 +363,4 @@ class GerenciadorTorneio:
 
         except Exception as e:
             print(f"Erro ao encerrar torneio: {e}")
-            return False
-
-
-    def _torneio_existe(self, cursor, torneio_id):
-        try:
-            cursor.execute("SELECT id FROM torneios WHERE id = ?", (torneio_id,))
-            return cursor.fetchone() is not None
-        except Exception as e:
-            print(f"Erro ao verificar torneio: {e}")
             return False
