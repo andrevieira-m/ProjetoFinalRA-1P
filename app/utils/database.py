@@ -9,7 +9,13 @@ CAMINHO_BANCO = os.path.join(_ROOT_DIR, "database.db")
 def conectar():
     conn = sqlite3.connect(CAMINHO_BANCO)
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
     return conn
+
+
+def _coluna_existe(cursor, tabela, coluna):
+    cursor.execute(f"PRAGMA table_info({tabela})")
+    return any(row["name"] == coluna for row in cursor.fetchall())
 
 
 def criar_tabelas():
@@ -28,6 +34,26 @@ def criar_tabelas():
             data_fim        TIMESTAMP
         )
     """)
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS usuarios (
+            id              INTEGER PRIMARY KEY AUTOINCREMENT,
+            google_id       TEXT UNIQUE NOT NULL,
+            email           TEXT UNIQUE NOT NULL,
+            nome            TEXT NOT NULL,
+            role            TEXT NOT NULL DEFAULT 'visualizador'
+                            CHECK (role IN ('admin', 'organizador', 'arbitro', 'visualizador')),
+            ativo           INTEGER NOT NULL DEFAULT 1
+                            CHECK (ativo IN (0, 1)),
+            data_criacao    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            ultimo_login    TIMESTAMP
+        )
+    """)
+
+    if not _coluna_existe(cursor, "torneios", "criador_id"):
+        cursor.execute(
+            "ALTER TABLE torneios ADD COLUMN criador_id INTEGER REFERENCES usuarios(id)"
+        )
 
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS jogadores (
@@ -95,6 +121,9 @@ def criar_tabelas():
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_partidas_fase ON partidas(fase_id)")
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_ranking_torneio ON ranking(torneio_id)")
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_ranking_jogador ON ranking(jogador_id)")
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_torneios_criador ON torneios(criador_id)")
+    cursor.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_usuarios_email ON usuarios(email)")
+    cursor.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_usuarios_google_id ON usuarios(google_id)")
 
     conn.commit()
     conn.close()
@@ -109,6 +138,7 @@ def limpar_database():
     cursor.execute("DROP TABLE IF EXISTS fases")
     cursor.execute("DROP TABLE IF EXISTS jogadores")
     cursor.execute("DROP TABLE IF EXISTS torneios")
+    cursor.execute("DROP TABLE IF EXISTS usuarios")
 
     conn.commit()
     conn.close()

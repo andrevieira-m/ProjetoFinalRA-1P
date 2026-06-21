@@ -88,14 +88,18 @@
                                 </div>
                                 {% else %}
                                 <div class="placar-cell" style="position: relative;">
-                                    <input type="number" name="placar1_{{ partida.id }}" min="0">
+                                    <input type="number" name="placar1_{{ partida.id }}" min="0"
+                                           {% if not pode_editar %}disabled{% endif %}>
                                     <span class="placar-sep">×</span>
-                                    <input type="number" name="placar2_{{ partida.id }}" min="0">
+                                    <input type="number" name="placar2_{{ partida.id }}" min="0"
+                                           {% if not pode_editar %}disabled{% endif %}>
+                                    {% if pode_editar %}
                                     <button type="button" class="btn-editar-partida"
                                             onclick="abrirEdicao({{ partida.id }}, {{ partida.jogador1_id }}, {{ partida.jogador2_id }}, '{{ partida.jogador1_nome }}', '{{ partida.jogador2_nome }}')"
                                             style="margin-left: 8px; background: none; border: none; color: #6b7280; cursor: pointer; font-size: 0.9rem; padding: 0; transition: color 0.2s;">
                                         ✎
                                     </button>
+                                    {% endif %}
                                 </div>
                                 {% endif %}
                             </td>
@@ -108,14 +112,19 @@
         {% endfor %}
 
         <div class="acoes-torneio">
+            {% if pode_editar %}
             <button type="submit" class="btn-salvar">
                 Salvar Resultados
             </button>
-            <a href="/encerrar?torneio_id={{ torneio_id }}"
+            {% endif %}
+            {% if pode_excluir %}
+            <button type="submit"
+               formaction="{{ url_for('main.encerrar') }}"
                class="btn-encerrar"
                onclick="return confirm('Encerrar e apagar este torneio permanentemente?')">
                 Encerrar Torneio
-            </a>
+            </button>
+            {% endif %}
         </div>
     </form>
 

@@ -38,7 +38,7 @@ class GerenciadorTorneio:
     def __init__(self):
         pass
 
-    def criar_torneio(self, nome, tipo):
+    def criar_torneio(self, nome, tipo, criador_id=None):
         try:
             if not nome or not nome.strip():
                 print("Erro: O nome do torneio não pode ser vazio")
@@ -52,9 +52,9 @@ class GerenciadorTorneio:
             cursor = conn.cursor()
 
             cursor.execute("""
-                INSERT INTO torneios (nome, tipo_torneio, status)
-                VALUES (?, ?, ?)
-            """, (nome.strip(), tipo.strip().lower(), "criacao"))
+                INSERT INTO torneios (nome, tipo_torneio, status, criador_id)
+                VALUES (?, ?, ?, ?)
+            """, (nome.strip(), tipo.strip().lower(), "criacao", criador_id))
 
             conn.commit()
             torneio_id = cursor.lastrowid

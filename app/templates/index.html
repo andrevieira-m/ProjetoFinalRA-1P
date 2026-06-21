@@ -21,7 +21,14 @@
         <a href="#torneios">Torneios</a>
         <a href="#contato">Contato</a>
         <a href="/cadastro" class="btn-header">Criar Torneio</a>
-        <button class="login-btn" onclick="window.location.href='/login'">Entrar</button>
+        {% if g.usuario %}
+            <span>{{ g.usuario.nome }} ({{ g.usuario.role }})</span>
+            <form action="{{ url_for('auth.logout') }}" method="post" style="display:inline;">
+                <button class="login-btn" type="submit">Sair</button>
+            </form>
+        {% else %}
+            <button class="login-btn" onclick="window.location.href='{{ url_for('auth.login') }}'">Entrar</button>
+        {% endif %}
     </nav>
     <button class="menu-mobile" id="menuMobile" aria-label="Abrir menu">&#9776;</button>
 </header>

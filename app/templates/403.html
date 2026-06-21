@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acesso negado — Olympus Arena</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/erro.css') }}">
+</head>
+<body class="pagina-erro">
+
+<header>
+    <div class="logo">
+        <a href="{{ url_for('main.index') }}"><h1>Olympus Arena</h1></a>
+    </div>
+</header>
+
+<main class="erro-container">
+    <section class="erro-card" role="alert">
+        <div class="erro-icone" aria-hidden="true">!</div>
+        <p class="erro-codigo">ERRO 403</p>
+        <h1>Acesso não autorizado</h1>
+        <p class="erro-mensagem">
+            Seu nível de permissão não permite acessar esta página.
+            Entre com uma conta autorizada ou volte para a página inicial.
+        </p>
+        <a href="{{ url_for('main.index') }}" class="erro-voltar">
+            <span aria-hidden="true">←</span>
+            Voltar para a home
+        </a>
+    </section>
+</main>
+
+</body>
+</html>

@@ -1,0 +1,83 @@
+.pagina-erro {
+    min-height: 100vh;
+    background:
+        radial-gradient(circle at 50% 15%, rgba(245, 197, 66, 0.1), transparent 34%),
+        #0d1117;
+}
+
+.erro-container {
+    min-height: calc(100vh - 80px);
+    display: grid;
+    place-items: center;
+    padding: 40px 20px;
+}
+
+.erro-card {
+    width: min(100%, 620px);
+    padding: 54px 44px;
+    text-align: center;
+    background: rgba(17, 24, 39, 0.94);
+    border: 1px solid rgba(245, 197, 66, 0.2);
+    border-radius: 20px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.42);
+}
+
+.erro-icone {
+    width: 72px;
+    height: 72px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 22px;
+    color: #0d1117;
+    background: #f5c542;
+    border-radius: 50%;
+    font-size: 2.2rem;
+    font-weight: 800;
+    box-shadow: 0 0 0 9px rgba(245, 197, 66, 0.09);
+}
+
+.erro-codigo {
+    margin-bottom: 10px;
+    color: #f5c542;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.erro-card h1 {
+    margin-bottom: 16px;
+    color: #fff;
+    font-size: clamp(1.8rem, 5vw, 2.6rem);
+}
+
+.erro-mensagem {
+    max-width: 480px;
+    margin: 0 auto 32px;
+    color: #9ca3af;
+    font-size: 1rem;
+    line-height: 1.7;
+}
+
+.erro-voltar {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 24px;
+    color: #0d1117;
+    background: #f5c542;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 700;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.erro-voltar:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 9px 25px rgba(245, 197, 66, 0.3);
+}
+
+@media (max-width: 600px) {
+    .erro-card {
+        padding: 42px 24px;
+    }
+}

@@ -1,5 +1,7 @@
-from flask import Blueprint, render_template, request, url_for, redirect, jsonify
+from flask import Blueprint, abort, g, render_template, request, url_for, redirect, jsonify
 
+from app.auth import roles_required
+from app.utils.autorizacao import pode_gerenciar_torneio
 from app.utils.database import conectar
 from app.utils.gerenciador_torneio import GerenciadorTorneio, gerar_rodadas_round_robin
 from app.utils.gerenciador_partidas import GerenciadorPartidas
@@ -12,17 +14,14 @@ def index():
     return render_template("index.html")
 
 
-@bp.route("/login")
-def login():
-    return render_template("login.html")
-
-
 @bp.route("/cadastro")
+@roles_required("admin", "organizador")
 def cadastro_jogadores():
     return render_template("cadastro_jogadores.html")
 
 
 @bp.route("/olympus", methods=["POST"])
+@roles_required("admin", "organizador")
 def olympus():
     try:
         n = int(request.form.get("n_jogadores", "0"))
@@ -37,7 +36,11 @@ def olympus():
         return redirect(url_for("main.cadastro_jogadores"))
 
     gt = GerenciadorTorneio()
-    torneio_id = gt.criar_torneio(nome_torneio, "pontos_corridos")
+    torneio_id = gt.criar_torneio(
+        nome_torneio,
+        "pontos_corridos",
+        criador_id=g.usuario["id"],
+    )
     if not torneio_id:
         return redirect(url_for("main.cadastro_jogadores"))
 
@@ -79,10 +82,24 @@ def ver_torneio(torneio_id):
 
     partidas.sort(key=lambda p: (0 if p['status'] == 'pendente' else 1, p['id']))
 
-    return render_template("torneio.html", partidas=partidas, torneio_id=torneio_id)
+    pode_editar = pode_gerenciar_torneio(
+        g.usuario,
+        torneio_id,
+        permitir_arbitro=True,
+    )
+    pode_excluir = pode_gerenciar_torneio(g.usuario, torneio_id)
+
+    return render_template(
+        "torneio.html",
+        partidas=partidas,
+        torneio_id=torneio_id,
+        pode_editar=pode_editar,
+        pode_excluir=pode_excluir,
+    )
 
 
 @bp.route("/salvar_resultados", methods=["POST"])
+@roles_required("admin", "organizador", "arbitro")
 def salvar_resultados():
     torneio_id = request.form.get("torneio_id", "").strip()
     if not torneio_id:
@@ -92,6 +109,9 @@ def salvar_resultados():
         torneio_id = int(torneio_id)
     except ValueError:
         return redirect(url_for("main.cadastro_jogadores"))
+
+    if not pode_gerenciar_torneio(g.usuario, torneio_id, permitir_arbitro=True):
+        abort(403)
 
     conn = conectar()
     gp = GerenciadorPartidas(conn)
@@ -156,7 +176,11 @@ def ranking(torneio_id):
 
 
 @bp.route("/obter_id_jogador/<int:torneio_id>/<nome1>/<nome2>")
+@roles_required("admin", "organizador", "arbitro")
 def obter_id_jogador(torneio_id, nome1, nome2):
+    if not pode_gerenciar_torneio(g.usuario, torneio_id, permitir_arbitro=True):
+        abort(403)
+
     conn = conectar()
     cursor = conn.cursor()
 
@@ -181,6 +205,7 @@ def obter_id_jogador(torneio_id, nome1, nome2):
 
 
 @bp.route("/editar_partida", methods=["POST"])
+@roles_required("admin", "organizador", "arbitro")
 def editar_partida():
     try:
         partida_id = int(request.form.get("partida_id", "0"))
@@ -195,11 +220,22 @@ def editar_partida():
     conn = conectar()
     cursor = conn.cursor()
 
-    cursor.execute("SELECT status FROM partidas WHERE id = ?", (partida_id,))
+    cursor.execute(
+        "SELECT status, torneio_id FROM partidas WHERE id = ?",
+        (partida_id,),
+    )
     partida = cursor.fetchone()
     if not partida or partida["status"] != "pendente":
         conn.close()
         return jsonify({"erro": "Partida não encontrada ou já foi realizada"}), 400
+
+    if not pode_gerenciar_torneio(
+        g.usuario,
+        partida["torneio_id"],
+        permitir_arbitro=True,
+    ):
+        conn.close()
+        abort(403)
 
     cursor.execute(
         "UPDATE partidas SET jogador1_id = ?, jogador2_id = ? WHERE id = ?",
@@ -211,24 +247,24 @@ def editar_partida():
     return jsonify({"sucesso": True}), 200
 
 
-@bp.route("/encerrar", methods=["GET"])
+@bp.route("/encerrar", methods=["POST"])
+@roles_required("admin", "organizador")
 def encerrar():
-    torneio_id_raw = request.args.get("torneio_id")
+    torneio_id_raw = request.form.get("torneio_id")
     try:
-        torneio_id = int(torneio_id_raw) if torneio_id_raw else None
-    except ValueError:
-        torneio_id = None
+        torneio_id = int(torneio_id_raw)
+    except (TypeError, ValueError):
+        abort(400)
+
+    if not pode_gerenciar_torneio(g.usuario, torneio_id):
+        abort(403)
 
     conn = conectar()
     cursor = conn.cursor()
 
-    if torneio_id:
-        for tabela in ("ranking", "partidas", "fases", "jogadores"):
-            cursor.execute(f"DELETE FROM {tabela} WHERE torneio_id = ?", (torneio_id,))
-        cursor.execute("DELETE FROM torneios WHERE id = ?", (torneio_id,))
-    else:
-        for tabela in ("ranking", "partidas", "fases", "jogadores", "torneios"):
-            cursor.execute(f"DELETE FROM {tabela}")
+    for tabela in ("ranking", "partidas", "fases", "jogadores"):
+        cursor.execute(f"DELETE FROM {tabela} WHERE torneio_id = ?", (torneio_id,))
+    cursor.execute("DELETE FROM torneios WHERE id = ?", (torneio_id,))
 
     conn.commit()
     conn.close()

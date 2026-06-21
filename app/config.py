@@ -1,0 +1,28 @@
+import os
+
+from dotenv import load_dotenv
+
+
+load_dotenv()
+
+
+def _emails_configurados(nome_variavel):
+    valor = os.environ.get(nome_variavel, "")
+    return {
+        email.strip().lower()
+        for email in valor.split(",")
+        if email.strip()
+    }
+
+
+class Config:
+    SECRET_KEY = os.environ.get("SECRET_KEY", "chave-insegura-apenas-desenvolvimento")
+    GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID")
+    GOOGLE_CLIENT_SECRET = os.environ.get("GOOGLE_CLIENT_SECRET")
+
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = "Lax"
+
+    ADMIN_EMAILS = _emails_configurados("ADMIN_EMAILS")
+    ORGANIZADOR_EMAILS = _emails_configurados("ORGANIZADOR_EMAILS")
+    ARBITRO_EMAILS = _emails_configurados("ARBITRO_EMAILS")

@@ -50,6 +50,37 @@ Responsável pelo cadastro e login de usuários com criptografia de senha, e pel
 
 ## Como Rodar o Projeto
 
+### Configuração do login com Google
+
+O projeto usa Google OpenID Connect para autenticar usuários. A aplicação não
+armazena senhas.
+
+1. Copie `.env.example` para `.env`.
+2. Gere uma chave para `SECRET_KEY`:
+
+   ```bash
+   python -c "import secrets; print(secrets.token_hex(32))"
+   ```
+
+3. No Google Cloud Console, crie um cliente OAuth do tipo **Aplicativo da Web**.
+4. Cadastre esta URI de redirecionamento para o ambiente local:
+
+   ```text
+   http://127.0.0.1:5000/login/google/callback
+   ```
+
+5. Preencha `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` no arquivo `.env`.
+6. Defina os níveis por e-mail, separando vários e-mails por vírgula:
+
+   ```env
+   ADMIN_EMAILS=admin@exemplo.com
+   ORGANIZADOR_EMAILS=organizador@exemplo.com
+   ARBITRO_EMAILS=arbitro@exemplo.com
+   ```
+
+Usuários não listados recebem a role `visualizador`. O cadastro local é criado
+automaticamente no primeiro login confirmado pelo Google.
+
 ### Pré-requisitos
 
 Antes de tudo, você precisa ter instalado no computador:
