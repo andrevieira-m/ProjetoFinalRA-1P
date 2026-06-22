@@ -161,6 +161,43 @@ Quando alguém do grupo subir uma atualização no GitHub, faça o seguinte para
 
 ---
 
+<<<<<<< HEAD
+=======
+## Publicando o projeto na internet (deploy)
+
+Hoje o projeto roda só em `127.0.0.1` (seu computador) e foi propositalmente
+mantido assim (banco SQLite local, sem configuração de deploy). Pra qualquer
+pessoa acessar de fora, falta hospedar em algum serviço:
+
+1. **Escolha um serviço de hospedagem.** Pra Flask + SQLite, o mais simples é o
+   [PythonAnywhere](https://www.pythonanywhere.com) (tem plano grátis, e o
+   disco é permanente — o `database.db` não se perde a cada reinício).
+   Alternativas como Render/Railway também funcionam, mas no plano grátis
+   delas o disco costuma ser temporário: o banco SQLite pode ser apagado a
+   cada novo deploy, a menos que você configure um disco persistente.
+2. **Adicione um `Procfile`** com `web: gunicorn run:app` e inclua
+   `gunicorn` em `requirements.txt` — a maioria desses serviços espera um
+   servidor WSGI de produção em vez do servidor de desenvolvimento do Flask.
+3. **Suba o código** (conectando o GitHub ao serviço, ou via `git push`,
+   dependendo da plataforma escolhida).
+4. **Configure as variáveis de ambiente** no painel do serviço (não no
+   `.env` — esse arquivo é só local). São as mesmas chaves do `.env.example`:
+   `SECRET_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `ADMIN_EMAILS`,
+   `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET`.
+5. **Atualize a URI de redirecionamento no Google Cloud Console** (mesma
+   credencial OAuth que você já criou) adicionando a URL pública, por
+   exemplo `https://seu-app.pythonanywhere.com/login/google/callback`.
+6. **Configure o webhook do Stripe** apontando pra URL pública
+   (`https://seu-app.../webhook/stripe`) em vez de usar a Stripe CLI local.
+7. Decida se quer continuar em **modo de teste do Stripe** (recomendado pra
+   demonstração — ninguém paga de verdade, cartão `4242 4242 4242 4242`
+   continua funcionando) ou migrar pra chaves **live** (cobrança real —
+   exige verificação de identidade/negócio no Stripe e tem implicações
+   legais que valem ser pensadas antes, não é só trocar uma chave).
+
+---
+
+>>>>>>> 31385ca (Update docs after removing Procfile and deploy-prep files)
 ## Exemplo de Uso
 
 1. O organizador acessa a plataforma e **cria um novo torneio** (ex: Campeonato de Xadrez — 8 jogadores, eliminatória simples)

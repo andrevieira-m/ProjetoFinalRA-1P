@@ -2,3 +2,7 @@ flask>=3.0.0
 authlib>=1.6.0
 python-dotenv>=1.0.0
 requests>=2.32.0
+<<<<<<< HEAD
+=======
+stripe>=7.0.0
+>>>>>>> 31385ca (Update docs after removing Procfile and deploy-prep files)
