@@ -229,9 +229,11 @@
                 </ul>
             </div>
             {% if g.usuario %}
-                <a href="{{ url_for('main.plano_assinatura') }}" style="display: block; width: 100%; text-align: center; background: #f5c542; color: #000; text-decoration: none; padding: 14px 20px; border-radius: 30px; font-weight: 700; font-size: 0.95rem; transition: background 0.35s; border: none;">
-                    Assinar Agora
-                </a>
+                <form action="{{ url_for('main.iniciar_upgrade') }}" method="post" style="width: 100%; margin: 0;">
+                    <button type="submit" style="display: block; width: 100%; text-align: center; background: #f5c542; color: #000; text-decoration: none; padding: 14px 20px; border-radius: 30px; font-weight: 700; font-size: 0.95rem; transition: background 0.35s; border: none; cursor: pointer; font-family: 'Poppins', sans-serif;">
+                        Assinar Agora
+                    </button>
+                </form>
             {% else %}
                 <a href="{{ url_for('auth.login') }}" style="display: block; width: 100%; text-align: center; background: #f5c542; color: #000; text-decoration: none; padding: 14px 20px; border-radius: 30px; font-weight: 700; font-size: 0.95rem; transition: background 0.35s; border: none;">
                     Experimentar Plano Pro
