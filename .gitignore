@@ -4,3 +4,4 @@ __pycache__/
 .claude/
 .claude/**.DS_Store
 .env
+database.db
