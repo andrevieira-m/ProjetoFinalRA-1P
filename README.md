@@ -177,7 +177,7 @@ Quando alguém do grupo subir uma atualização no GitHub, faça o seguinte para
 - [x] Suporte a múltiplos formatos de torneio (mata-mata, pontos corridos, grupos + mata-mata)
 - [x] Critérios de desempate (saldo de gols, gols pró) e estatísticas por jogador
 - [x] Exportação da classificação em CSV
-- [ ] Notificações automáticas para participantes via e-mail
+- [x] Notificações automáticas para participantes via e-mail (inscrição e campeão)
 - [ ] Dashboard analítico com estatísticas de desempenho por jogador
 - [ ] App mobile para acompanhamento em tempo real
 - [ ] Integração com plataformas de jogos digitais (Discord, Steam)
@@ -200,6 +200,18 @@ pytest
 ```
 
 Os testes usam um banco SQLite temporário e isolado, sem tocar no `database.db`.
+
+## Notificações por e-mail (opcional)
+
+Os participantes podem informar um e-mail (opcional) no cadastro. Quando o SMTP
+está configurado no `.env` (`SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`),
+o sistema envia automaticamente:
+
+- um aviso de **inscrição** ao criar o torneio;
+- o **resultado final** com o campeão ao encerrar.
+
+Sem configuração de SMTP, o envio é silenciosamente ignorado (apenas registrado em
+log) e o restante do sistema funciona normalmente.
 
 ---
 

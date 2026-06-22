@@ -147,7 +147,7 @@ class GerenciadorTorneio:
             print(f"Erro ao listar torneios: {e}")
             return []
 
-    def adicionar_jogador(self, torneio_id, nome):
+    def adicionar_jogador(self, torneio_id, nome, email=None):
         try:
             if not nome or not nome.strip():
                 print("Erro: O nome do jogador não pode ser vazio")
@@ -169,9 +169,10 @@ class GerenciadorTorneio:
                 conn.close()
                 return None
 
+            email_limpo = email.strip() if email and email.strip() else None
             cursor.execute(
-                "INSERT INTO jogadores (torneio_id, nome, status) VALUES (?, ?, ?)",
-                (torneio_id, nome.strip(), "ativo")
+                "INSERT INTO jogadores (torneio_id, nome, email, status) VALUES (?, ?, ?, ?)",
+                (torneio_id, nome.strip(), email_limpo, "ativo")
             )
 
             conn.commit()

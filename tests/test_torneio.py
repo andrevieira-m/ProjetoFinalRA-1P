@@ -226,3 +226,27 @@ def test_limite_plano_pro(db):
     assert planos.obter_plano(uid) == "pro"
     assert planos.limite_jogadores(uid) == planos.LIMITE_JOGADORES_PRO
     assert planos.dentro_do_limite(uid, 50) is True
+
+
+# ─────────────────────────── Notificações ───────────────────────────
+
+def test_adicionar_jogador_com_email(db):
+    gt = GerenciadorTorneio()
+    tid = gt.criar_torneio("T", "pontos_corridos")
+    jid = gt.adicionar_jogador(tid, "Ana", email="ana@exemplo.com")
+
+    conn = conectar()
+    email = conn.execute("SELECT email FROM jogadores WHERE id = ?", (jid,)).fetchone()[0]
+    conn.close()
+    assert email == "ana@exemplo.com"
+
+
+def test_email_noop_sem_smtp(db):
+    from app import create_app
+    from app.utils import notificacoes
+
+    app = create_app()
+    with app.app_context():
+        assert notificacoes.smtp_configurado() is False
+        # Sem SMTP configurado, não lança exceção e retorna False
+        assert notificacoes.enviar_email("x@y.com", "Assunto", "Corpo") is False

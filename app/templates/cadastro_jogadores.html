@@ -201,6 +201,17 @@
                        placeholder="Nome do participante"
                        required autocomplete="off">`;
             camposDiv.appendChild(wrapper);
+
+            const emailInput = document.createElement('input');
+            emailInput.type = 'email';
+            emailInput.name = 'email' + i;
+            emailInput.placeholder = 'E-mail (opcional — para notificações)';
+            emailInput.autocomplete = 'off';
+            emailInput.setAttribute('style',
+                'width:100%;padding:9px 12px;background:#0d1117;' +
+                'border:1px solid rgba(255,255,255,0.06);border-radius:8px;color:#9ca3af;' +
+                'font-family:Poppins;font-size:0.8rem;');
+            camposDiv.appendChild(emailInput);
         }
 
         const p = partidas(n);

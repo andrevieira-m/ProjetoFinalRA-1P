@@ -15,6 +15,7 @@ from app.utils.planos import (
     stripe_configurado, obter_plano, limite_jogadores, dentro_do_limite,
     PRECO_PRO_CENTAVOS,
 )
+from app.utils.notificacoes import notificar_jogadores_inscricao, notificar_campeao
 
 bp = Blueprint('main', __name__)
 
@@ -78,13 +79,18 @@ def olympus():
     if formato not in ("pontos_corridos", "mata_mata", "grupos"):
         formato = "pontos_corridos"
 
-    nomes = [request.form.get(f"jogador{i}", "").strip() for i in range(1, n + 1)]
-    nomes = [nome for nome in nomes if nome]
+    participantes = []
+    for i in range(1, n + 1):
+        nome = request.form.get(f"jogador{i}", "").strip()
+        if not nome:
+            continue
+        email = request.form.get(f"email{i}", "").strip() or None
+        participantes.append((nome, email))
 
-    if len(nomes) < 2:
+    if len(participantes) < 2:
         return redirect(url_for("main.cadastro_jogadores"))
 
-    if not dentro_do_limite(g.usuario["id"], len(nomes)):
+    if not dentro_do_limite(g.usuario["id"], len(participantes)):
         flash(
             f"Seu plano permite até {limite_jogadores(g.usuario['id'])} jogadores por "
             f"torneio. Faça upgrade para o Pro para liberar mais participantes.",
@@ -100,8 +106,8 @@ def olympus():
         return redirect(url_for("main.cadastro_jogadores"))
 
     jogador_ids = []
-    for nome in nomes:
-        jid = gt.adicionar_jogador(torneio_id, nome)
+    for nome, email in participantes:
+        jid = gt.adicionar_jogador(torneio_id, nome, email=email)
         if jid:
             jogador_ids.append(jid)
 
@@ -122,6 +128,8 @@ def olympus():
             for j1_id, j2_id in partidas:
                 gp.criar_partida(torneio_id, j1_id, j2_id, rodada=num_rodada)
         conn.close()
+
+    notificar_jogadores_inscricao(torneio_id, nome_torneio)
 
     return redirect(url_for("main.ver_torneio", torneio_id=torneio_id))
 
@@ -285,6 +293,9 @@ def salvar_resultados():
             gp.registrar_resultado(pid, empate=True, placar1=p1, placar2=p2)
 
     conn.close()
+
+    _talvez_notificar_campeao(torneio_id)
+
     return redirect(url_for("main.ver_torneio", torneio_id=torneio_id) + "#secao-ranking")
 
 
@@ -308,6 +319,46 @@ def _campeao_eliminatoria(cursor, torneio_id):
     cursor.execute("SELECT nome FROM jogadores WHERE id = ?", (linha[0],))
     nome = cursor.fetchone()
     return nome[0] if nome else None
+
+
+def _talvez_notificar_campeao(torneio_id):
+    """Se o torneio acabou de encerrar, avisa os participantes (uma vez só)."""
+    conn = conectar()
+    cursor = conn.cursor()
+    torneio = cursor.execute(
+        "SELECT nome, tipo_torneio, COALESCE(campeao_notificado, 0) AS notificado "
+        "FROM torneios WHERE id = ?",
+        (torneio_id,),
+    ).fetchone()
+
+    if not torneio or torneio["notificado"]:
+        conn.close()
+        return
+
+    pendentes = cursor.execute(
+        "SELECT COUNT(*) FROM partidas WHERE torneio_id = ? AND status != 'concluida'",
+        (torneio_id,),
+    ).fetchone()[0]
+    if pendentes > 0:
+        conn.close()
+        return
+
+    if torneio["tipo_torneio"] in ("eliminacao", "grupos"):
+        campeao = _campeao_eliminatoria(cursor, torneio_id)
+    else:
+        gp = GerenciadorPartidas(conn)
+        ranking_data = gp.obter_ranking_torneio(torneio_id)
+        campeao = ranking_data[0]["nome"] if ranking_data else None
+
+    if campeao:
+        cursor.execute(
+            "UPDATE torneios SET campeao_notificado = 1 WHERE id = ?", (torneio_id,)
+        )
+        conn.commit()
+    conn.close()
+
+    if campeao:
+        notificar_campeao(torneio_id, torneio["nome"], campeao)
 
 
 @bp.route("/ranking/<int:torneio_id>")
@@ -369,6 +420,8 @@ def avancar_fase():
     gt = GerenciadorTorneio()
     if not gt.avancar_fase(torneio_id):
         flash("Não foi possível avançar a fase. Conclua as partidas pendentes.", "erro")
+    else:
+        _talvez_notificar_campeao(torneio_id)
 
     return redirect(url_for("main.ver_torneio", torneio_id=torneio_id))
 

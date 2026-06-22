@@ -60,6 +60,11 @@ def criar_tabelas():
             "ALTER TABLE torneios ADD COLUMN classificados_por_grupo INTEGER DEFAULT 2"
         )
 
+    if not _coluna_existe(cursor, "torneios", "campeao_notificado"):
+        cursor.execute(
+            "ALTER TABLE torneios ADD COLUMN campeao_notificado INTEGER DEFAULT 0"
+        )
+
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS jogadores (
             id              INTEGER PRIMARY KEY AUTOINCREMENT,

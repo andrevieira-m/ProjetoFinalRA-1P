@@ -26,3 +26,11 @@ class Config:
     ADMIN_EMAILS = _emails_configurados("ADMIN_EMAILS")
     ORGANIZADOR_EMAILS = _emails_configurados("ORGANIZADOR_EMAILS")
     ARBITRO_EMAILS = _emails_configurados("ARBITRO_EMAILS")
+
+    # Notificações por e-mail (SMTP). Se não configurado, o envio vira no-op.
+    SMTP_HOST = os.environ.get("SMTP_HOST")
+    SMTP_PORT = int(os.environ.get("SMTP_PORT", "587"))
+    SMTP_USER = os.environ.get("SMTP_USER")
+    SMTP_PASSWORD = os.environ.get("SMTP_PASSWORD")
+    SMTP_FROM = os.environ.get("SMTP_FROM") or os.environ.get("SMTP_USER")
+    SMTP_USE_TLS = os.environ.get("SMTP_USE_TLS", "true").strip().lower() != "false"
