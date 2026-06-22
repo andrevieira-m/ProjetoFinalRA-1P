@@ -85,7 +85,8 @@ def callback_google():
 
     try:
         token = oauth.google.authorize_access_token()
-    except OAuthError:
+    except OAuthError as e:
+        current_app.logger.error(f"OAuth error: {e}")
         flash("Não foi possível concluir o login com Google.", "erro")
         return redirect(url_for("auth.login"))
 
@@ -98,8 +99,14 @@ def callback_google():
         flash("O Google não retornou um e-mail confirmado.", "erro")
         return redirect(url_for("auth.login"))
 
-    usuario = criar_ou_atualizar_usuario(google_id, email, nome)
-    if not usuario["ativo"]:
+    try:
+        usuario = criar_ou_atualizar_usuario(google_id, email, nome)
+    except Exception as e:
+        current_app.logger.error(f"Error creating user: {e}")
+        flash("Erro ao criar conta. Tente novamente.", "erro")
+        return redirect(url_for("auth.login"))
+
+    if not usuario or not usuario.get("ativo"):
         abort(403)
 
     session.clear()
