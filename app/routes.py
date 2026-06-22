@@ -1,11 +1,20 @@
-from flask import Blueprint, abort, g, render_template, request, url_for, redirect, jsonify
+import csv
+import io
+
+from flask import (
+    Blueprint, abort, flash, g, render_template, request, url_for,
+    redirect, jsonify, Response,
+)
 
 from app.auth import login_required, roles_required
 from app.utils.autorizacao import pode_gerenciar_torneio
 from app.utils.database import conectar
 from app.utils.gerenciador_torneio import GerenciadorTorneio, gerar_rodadas_round_robin
 from app.utils.gerenciador_partidas import GerenciadorPartidas
-from app.utils.planos import stripe_configurado, obter_plano, limite_jogadores, PRECO_PRO_CENTAVOS
+from app.utils.planos import (
+    stripe_configurado, obter_plano, limite_jogadores, dentro_do_limite,
+    PRECO_PRO_CENTAVOS,
+)
 
 bp = Blueprint('main', __name__)
 
@@ -65,18 +74,28 @@ def olympus():
         n = 0
 
     nome_torneio = request.form.get("nome_torneio", "").strip() or "Torneio"
+    formato = request.form.get("formato", "pontos_corridos").strip()
+    if formato not in ("pontos_corridos", "mata_mata", "grupos"):
+        formato = "pontos_corridos"
+
     nomes = [request.form.get(f"jogador{i}", "").strip() for i in range(1, n + 1)]
     nomes = [nome for nome in nomes if nome]
 
     if len(nomes) < 2:
         return redirect(url_for("main.cadastro_jogadores"))
 
+    if not dentro_do_limite(g.usuario["id"], len(nomes)):
+        flash(
+            f"Seu plano permite até {limite_jogadores(g.usuario['id'])} jogadores por "
+            f"torneio. Faça upgrade para o Pro para liberar mais participantes.",
+            "erro",
+        )
+        return redirect(url_for("main.cadastro_jogadores"))
+
+    tipo = {"pontos_corridos": "pontos_corridos", "mata_mata": "eliminacao", "grupos": "grupos"}[formato]
+
     gt = GerenciadorTorneio()
-    torneio_id = gt.criar_torneio(
-        nome_torneio,
-        "pontos_corridos",
-        criador_id=g.usuario["id"],
-    )
+    torneio_id = gt.criar_torneio(nome_torneio, tipo, criador_id=g.usuario["id"])
     if not torneio_id:
         return redirect(url_for("main.cadastro_jogadores"))
 
@@ -86,51 +105,142 @@ def olympus():
         if jid:
             jogador_ids.append(jid)
 
-    conn = conectar()
-    gp = GerenciadorPartidas(conn)
-    rodadas = gerar_rodadas_round_robin(jogador_ids)
-    for num_rodada, partidas in enumerate(rodadas, 1):
-        for j1_id, j2_id in partidas:
-            gp.criar_partida(torneio_id, j1_id, j2_id, rodada=num_rodada)
-    conn.close()
+    if formato == "mata_mata":
+        gt.gerar_bracket(torneio_id)
+    elif formato == "grupos":
+        try:
+            num_grupos = int(request.form.get("num_grupos", "2"))
+        except ValueError:
+            num_grupos = 2
+        num_grupos = max(2, min(num_grupos, len(jogador_ids) // 2))
+        gt.gerar_grupos(torneio_id, num_grupos)
+    else:
+        conn = conectar()
+        gp = GerenciadorPartidas(conn)
+        rodadas = gerar_rodadas_round_robin(jogador_ids)
+        for num_rodada, partidas in enumerate(rodadas, 1):
+            for j1_id, j2_id in partidas:
+                gp.criar_partida(torneio_id, j1_id, j2_id, rodada=num_rodada)
+        conn.close()
 
     return redirect(url_for("main.ver_torneio", torneio_id=torneio_id))
+
+
+def _carregar_partidas(conn, torneio_id):
+    """Carrega todas as partidas com nomes, grupo e fase em uma só query."""
+    cursor = conn.cursor()
+    cursor.execute(
+        """
+        SELECT p.id, p.rodada, p.fase_id, p.status, p.placar1, p.placar2,
+               p.jogador1_id, p.jogador2_id, j1.nome, j2.nome, j1.grupo,
+               f.nome_fase, f.numero_fase
+        FROM partidas p
+        JOIN jogadores j1 ON p.jogador1_id = j1.id
+        JOIN jogadores j2 ON p.jogador2_id = j2.id
+        LEFT JOIN fases f ON p.fase_id = f.id
+        WHERE p.torneio_id = ?
+        ORDER BY COALESCE(f.numero_fase, 0), p.rodada, p.id
+        """,
+        (torneio_id,),
+    )
+    partidas = []
+    for r in cursor.fetchall():
+        partidas.append({
+            "id": r[0], "rodada": r[1], "fase_id": r[2], "status": r[3],
+            "placar1": r[4], "placar2": r[5],
+            "jogador1_id": r[6], "jogador2_id": r[7],
+            "jogador1_nome": r[8], "jogador2_nome": r[9],
+            "grupo": r[10], "fase_nome": r[11], "numero_fase": r[12],
+        })
+    return partidas
+
+
+def _montar_secoes(tipo, partidas):
+    """Agrupa as partidas em seções ordenadas conforme o formato do torneio."""
+    secoes = []
+    indice = {}
+
+    def secao(titulo):
+        if titulo not in indice:
+            indice[titulo] = {"titulo": titulo, "partidas": []}
+            secoes.append(indice[titulo])
+        return indice[titulo]
+
+    for p in partidas:
+        if tipo == "pontos_corridos":
+            titulo = f"Rodada {p['rodada']}"
+        elif tipo == "eliminacao":
+            titulo = p["fase_nome"] or f"Fase {p['numero_fase']}"
+        else:  # grupos
+            if p["numero_fase"] == 1:
+                titulo = f"Grupo {p['grupo']}" if p["grupo"] else "Fase de Grupos"
+            else:
+                titulo = p["fase_nome"] or f"Fase {p['numero_fase']}"
+        secao(titulo)["partidas"].append(p)
+
+    return secoes
 
 
 @bp.route("/torneio/<int:torneio_id>")
 def ver_torneio(torneio_id):
     conn = conectar()
-    gp = GerenciadorPartidas(conn)
+    cursor = conn.cursor()
+    cursor.execute(
+        "SELECT tipo_torneio, status FROM torneios WHERE id = ?", (torneio_id,)
+    )
+    torneio = cursor.fetchone()
+    if not torneio:
+        conn.close()
+        return redirect(url_for("main.cadastro_jogadores"))
 
-    pendentes = gp.obter_partidas_pendentes(torneio_id)
-    concluidas = gp.obter_partidas_completadas(torneio_id)
+    tipo = torneio["tipo_torneio"]
+    status_torneio = torneio["status"]
 
-    partidas = []
-    for p in pendentes + concluidas:
-        det = gp.obter_detalhes_partida(p['id'])
-        if det:
-            partidas.append(det)
-
+    partidas = _carregar_partidas(conn, torneio_id)
     conn.close()
 
     if not partidas:
         return redirect(url_for("main.cadastro_jogadores"))
 
-    partidas.sort(key=lambda p: (0 if p['status'] == 'pendente' else 1, p['id']))
+    secoes = _montar_secoes(tipo, partidas)
 
-    pode_editar = pode_gerenciar_torneio(
-        g.usuario,
-        torneio_id,
-        permitir_arbitro=True,
-    )
+    pode_editar = pode_gerenciar_torneio(g.usuario, torneio_id, permitir_arbitro=True)
     pode_excluir = pode_gerenciar_torneio(g.usuario, torneio_id)
+    pode_gerenciar = pode_gerenciar_torneio(g.usuario, torneio_id)
+
+    gt = GerenciadorTorneio()
+
+    # Mata-mata: pode avançar quando a última fase (maior número) está completa
+    pode_avancar = False
+    if tipo == "eliminacao" and status_torneio != "finalizado" and pode_gerenciar:
+        ultima_fase = max(partidas, key=lambda p: p["numero_fase"] or 0)["fase_id"]
+        pendentes_ultima = [p for p in partidas if p["fase_id"] == ultima_fase and p["status"] == "pendente"]
+        pode_avancar = not pendentes_ultima
+
+    # Grupos: pode gerar eliminatória quando os grupos terminaram e ela ainda não existe
+    pode_gerar_eliminatoria = False
+    if tipo == "grupos" and pode_gerenciar:
+        pode_gerar_eliminatoria = (
+            gt.grupos_completos(torneio_id) and not gt.eliminatoria_ja_gerada(torneio_id)
+        )
+
+    nome_formato = {
+        "pontos_corridos": "Pontos corridos",
+        "eliminacao": "Mata-mata",
+        "grupos": "Grupos + mata-mata",
+    }.get(tipo, "Pontos corridos")
 
     return render_template(
         "torneio.html",
+        secoes=secoes,
         partidas=partidas,
         torneio_id=torneio_id,
+        tipo=tipo,
+        nome_formato=nome_formato,
         pode_editar=pode_editar,
         pode_excluir=pode_excluir,
+        pode_avancar=pode_avancar,
+        pode_gerar_eliminatoria=pode_gerar_eliminatoria,
     )
 
 
@@ -178,19 +288,46 @@ def salvar_resultados():
     return redirect(url_for("main.ver_torneio", torneio_id=torneio_id) + "#secao-ranking")
 
 
+def _campeao_eliminatoria(cursor, torneio_id):
+    """Campeão do mata-mata = vencedor da partida da fase mais avançada."""
+    cursor.execute(
+        """
+        SELECT p.resultado
+        FROM partidas p
+        JOIN fases f ON p.fase_id = f.id
+        WHERE p.torneio_id = ? AND p.status = 'concluida'
+              AND p.resultado IS NOT NULL AND p.resultado != 'empate'
+        ORDER BY f.numero_fase DESC, p.id DESC
+        LIMIT 1
+        """,
+        (torneio_id,),
+    )
+    linha = cursor.fetchone()
+    if not linha:
+        return None
+    cursor.execute("SELECT nome FROM jogadores WHERE id = ?", (linha[0],))
+    nome = cursor.fetchone()
+    return nome[0] if nome else None
+
+
 @bp.route("/ranking/<int:torneio_id>")
 def ranking(torneio_id):
+    grupo = request.args.get("grupo")
+
     conn = conectar()
     cursor = conn.cursor()
     gp = GerenciadorPartidas(conn)
-    ranking_data = gp.obter_ranking_torneio(torneio_id)
+    ranking_data = gp.obter_ranking_torneio(torneio_id, grupo=grupo)
+
+    cursor.execute("SELECT tipo_torneio FROM torneios WHERE id = ?", (torneio_id,))
+    linha_tipo = cursor.fetchone()
+    tipo = linha_tipo["tipo_torneio"] if linha_tipo else "pontos_corridos"
 
     cursor.execute(
         "SELECT COUNT(*) FROM partidas WHERE torneio_id = ? AND status != 'concluida'",
-        (torneio_id,)
+        (torneio_id,),
     )
     pendentes = cursor.fetchone()[0]
-    conn.close()
 
     resultado = [
         {
@@ -200,15 +337,97 @@ def ranking(torneio_id):
             "vitorias": r["vitorias"],
             "empates":  r["empates"],
             "derrotas": r["derrotas"],
+            "saldo":    r["saldo"],
+            "gols_pro": r["gols_pro"],
+            "aproveitamento": r["aproveitamento"],
         }
         for r in ranking_data
     ]
 
     campeao = None
-    if pendentes == 0 and ranking_data:
-        campeao = ranking_data[0]["nome"]
+    if pendentes == 0:
+        if tipo in ("eliminacao", "grupos"):
+            campeao = _campeao_eliminatoria(cursor, torneio_id)
+        elif ranking_data:
+            campeao = ranking_data[0]["nome"]
 
+    conn.close()
     return jsonify({"ranking": resultado, "campeao": campeao})
+
+
+@bp.route("/avancar_fase", methods=["POST"])
+@roles_required("admin", "organizador")
+def avancar_fase():
+    try:
+        torneio_id = int(request.form.get("torneio_id", "0"))
+    except ValueError:
+        abort(400)
+
+    if not pode_gerenciar_torneio(g.usuario, torneio_id):
+        abort(403)
+
+    gt = GerenciadorTorneio()
+    if not gt.avancar_fase(torneio_id):
+        flash("Não foi possível avançar a fase. Conclua as partidas pendentes.", "erro")
+
+    return redirect(url_for("main.ver_torneio", torneio_id=torneio_id))
+
+
+@bp.route("/gerar_eliminatoria", methods=["POST"])
+@roles_required("admin", "organizador")
+def gerar_eliminatoria():
+    try:
+        torneio_id = int(request.form.get("torneio_id", "0"))
+    except ValueError:
+        abort(400)
+
+    if not pode_gerenciar_torneio(g.usuario, torneio_id):
+        abort(403)
+
+    conn = conectar()
+    linha = conn.execute(
+        "SELECT classificados_por_grupo FROM torneios WHERE id = ?", (torneio_id,)
+    ).fetchone()
+    conn.close()
+    classificados = linha["classificados_por_grupo"] if linha and linha["classificados_por_grupo"] else 2
+
+    gt = GerenciadorTorneio()
+    if not gt.gerar_eliminatoria_dos_grupos(torneio_id, classificados_por_grupo=classificados):
+        flash("Não foi possível gerar a fase eliminatória.", "erro")
+
+    return redirect(url_for("main.ver_torneio", torneio_id=torneio_id))
+
+
+@bp.route("/exportar/<int:torneio_id>.csv")
+def exportar_csv(torneio_id):
+    conn = conectar()
+    gp = GerenciadorPartidas(conn)
+    cursor = conn.cursor()
+    cursor.execute("SELECT nome FROM torneios WHERE id = ?", (torneio_id,))
+    torneio = cursor.fetchone()
+    if not torneio:
+        conn.close()
+        abort(404)
+
+    ranking_data = gp.obter_ranking_torneio(torneio_id)
+    conn.close()
+
+    buffer = io.StringIO()
+    escritor = csv.writer(buffer)
+    escritor.writerow(["Posicao", "Jogador", "Pontos", "Vitorias", "Empates",
+                       "Derrotas", "Gols Pro", "Gols Contra", "Saldo", "Aproveitamento %"])
+    for r in ranking_data:
+        escritor.writerow([
+            r["posicao"], r["nome"], r["pontos"], r["vitorias"], r["empates"],
+            r["derrotas"], r["gols_pro"], r["gols_contra"], r["saldo"], r["aproveitamento"],
+        ])
+
+    nome_arquivo = f"ranking_torneio_{torneio_id}.csv"
+    return Response(
+        buffer.getvalue(),
+        mimetype="text/csv",
+        headers={"Content-Disposition": f"attachment; filename={nome_arquivo}"},
+    )
 
 
 @bp.route("/obter_id_jogador/<int:torneio_id>/<nome1>/<nome2>")

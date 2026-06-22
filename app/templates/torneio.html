@@ -45,25 +45,23 @@
 
     <div class="torneio-topo">
         <h2>Olympus Arena</h2>
-        <p>Pontos corridos &mdash; {{ partidas|length }} partida{% if partidas|length != 1 %}s{% endif %}</p>
+        <p>{{ nome_formato }} &mdash; {{ partidas|length }} partida{% if partidas|length != 1 %}s{% endif %}</p>
     </div>
 
-    <!-- PARTIDAS POR RODADA -->
+    {% with mensagens = get_flashed_messages(with_categories=true) %}
+        {% for categoria, mensagem in mensagens %}
+            <p style="color: {% if categoria == 'erro' %}#ef4444{% else %}#f5c542{% endif %}; margin-bottom: 16px; text-align: center; font-size: 0.88rem;">{{ mensagem }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <!-- PARTIDAS POR SEÇÃO (rodada / fase / grupo) -->
     <form action="/salvar_resultados" method="post">
         <input type="hidden" name="torneio_id" value="{{ torneio_id }}">
 
-        {% set rodadas_agrupadas = {} %}
-        {% for partida in partidas %}
-            {% if partida.rodada not in rodadas_agrupadas %}
-                {% set _ = rodadas_agrupadas.update({partida.rodada: []}) %}
-            {% endif %}
-            {% set _ = rodadas_agrupadas[partida.rodada].append(partida) %}
-        {% endfor %}
-
-        {% for num_rodada in rodadas_agrupadas|sort %}
+        {% for secao in secoes %}
             <div style="margin-bottom: 36px;">
-                <h3 style="font-size: 1.1rem; font-weight: 700; color: #f5c542; margin-bottom: 16px; letter-spacing: 0.5px;">
-                    RODADA {{ num_rodada }}
+                <h3 style="font-size: 1.1rem; font-weight: 700; color: #f5c542; margin-bottom: 16px; letter-spacing: 0.5px; text-transform: uppercase;">
+                    {{ secao.titulo }}
                 </h3>
                 <table class="tabela-jogos">
                     <thead>
@@ -75,7 +73,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        {% for partida in rodadas_agrupadas[num_rodada] %}
+                        {% for partida in secao.partidas %}
                         <tr{% if partida.status == 'concluida' %} class="partida-concluida"{% endif %}>
                             <td>{{ '%02d' % loop.index }}</td>
                             <td>{{ partida.jogador1_nome }}</td>
@@ -128,12 +126,36 @@
         </div>
     </form>
 
+    {% if pode_avancar or pode_gerar_eliminatoria %}
+    <div class="acoes-torneio" style="margin-top: 16px;">
+        {% if pode_avancar %}
+        <form action="{{ url_for('main.avancar_fase') }}" method="post" style="display:inline;">
+            <input type="hidden" name="torneio_id" value="{{ torneio_id }}">
+            <button type="submit" class="btn-salvar">Avançar para a próxima fase →</button>
+        </form>
+        {% endif %}
+        {% if pode_gerar_eliminatoria %}
+        <form action="{{ url_for('main.gerar_eliminatoria') }}" method="post" style="display:inline;">
+            <input type="hidden" name="torneio_id" value="{{ torneio_id }}">
+            <button type="submit" class="btn-salvar">Gerar fase eliminatória →</button>
+        </form>
+        {% endif %}
+    </div>
+    {% endif %}
+
     <!-- DIVISOR -->
     <hr class="divisor">
 
     <!-- CLASSIFICAÇÃO -->
     <div id="secao-ranking">
-        <p class="secao-titulo">Classificação</p>
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+            <p class="secao-titulo" style="margin-bottom:0;">Classificação</p>
+            <a href="{{ url_for('main.exportar_csv', torneio_id=torneio_id) }}"
+               style="font-size:0.78rem; font-weight:600; color:#9ca3af; text-decoration:none; border:1px solid rgba(255,255,255,0.12); padding:6px 12px; border-radius:6px;">
+                ↓ Exportar CSV
+            </a>
+        </div>
+        <div style="height:16px;"></div>
 
         <div id="banner-campeao" style="display:none; margin-bottom: 40px;">
             <p style="color: #9ca3af; font-size: 0.85rem; font-weight: 500; margin: 0 0 10px 0; letter-spacing: 0.5px;">
@@ -153,11 +175,12 @@
                     <th>V</th>
                     <th>E</th>
                     <th>D</th>
+                    <th>SG</th>
                 </tr>
             </thead>
             <tbody>
                 <tr id="ranking-vazio" class="ranking-vazio">
-                    <td colspan="6">Nenhum resultado registrado ainda.</td>
+                    <td colspan="7">Nenhum resultado registrado ainda.</td>
                 </tr>
             </tbody>
         </table>
@@ -238,6 +261,7 @@
                         <td>${item.vitorias}</td>
                         <td>${item.empates}</td>
                         <td>${item.derrotas}</td>
+                        <td>${item.saldo > 0 ? '+' + item.saldo : item.saldo}</td>
                     `;
                     tbody.appendChild(tr);
                 });

@@ -87,6 +87,25 @@ class GerenciadorPartidas:
             self.db.rollback()
             return False
 
+    def registrar_walkover(self, partida_id, vencedor_id):
+        """Marca a partida como concluída sem alterar o ranking.
+
+        Usado para byes em mata-mata: o jogador avança sem que a
+        'vitória' contra o jogador fantasma conte pontos no ranking.
+        """
+        try:
+            self.cursor.execute("""
+                UPDATE partidas
+                SET resultado = ?, status = 'concluida'
+                WHERE id = ? AND status = 'pendente'
+            """, (vencedor_id, partida_id))
+            self.db.commit()
+            return True
+        except Exception as e:
+            print(f"Erro ao registrar walkover: {e}")
+            self.db.rollback()
+            return False
+
     def _atualizar_ranking_partida(self, partida_id, vencedor_id, empate):
         try:
             partida = self._obter_partida(partida_id)
@@ -270,34 +289,82 @@ class GerenciadorPartidas:
             print(f"Erro ao obter vencedores: {e}")
             return []
 
-    def obter_ranking_torneio(self, torneio_id):
+    def obter_ranking_torneio(self, torneio_id, grupo=None):
         try:
-            self.cursor.execute("""
-                SELECT r.jogador_id, j.nome, r.pontos, r.vitorias,
-                       r.derrotas, r.empates
-                FROM ranking r
-                JOIN jogadores j ON r.jogador_id = j.id
-                WHERE r.torneio_id = ?
-                ORDER BY r.pontos DESC, r.vitorias DESC
-            """, (torneio_id,))
+            if grupo is not None:
+                self.cursor.execute("""
+                    SELECT r.jogador_id, j.nome, r.pontos, r.vitorias,
+                           r.derrotas, r.empates, j.grupo
+                    FROM ranking r
+                    JOIN jogadores j ON r.jogador_id = j.id
+                    WHERE r.torneio_id = ? AND j.grupo = ?
+                """, (torneio_id, grupo))
+            else:
+                self.cursor.execute("""
+                    SELECT r.jogador_id, j.nome, r.pontos, r.vitorias,
+                           r.derrotas, r.empates, j.grupo
+                    FROM ranking r
+                    JOIN jogadores j ON r.jogador_id = j.id
+                    WHERE r.torneio_id = ?
+                """, (torneio_id,))
 
             rows = self.cursor.fetchall()
+
+            gols = self._gols_por_jogador(torneio_id)
+
             ranking = []
-            for i, row in enumerate(rows, 1):
+            for row in rows:
+                jid = row[0]
+                gp_, gc_ = gols.get(jid, (0, 0))
+                jogos = row[3] + row[4] + row[5]  # V + D + E
+                aproveitamento = round(row[2] / (jogos * 3) * 100, 1) if jogos else 0.0
                 ranking.append({
-                    'posicao': i,
-                    'jogador_id': row[0],
+                    'jogador_id': jid,
                     'nome': row[1],
                     'pontos': row[2],
                     'vitorias': row[3],
                     'derrotas': row[4],
-                    'empates': row[5]
+                    'empates': row[5],
+                    'grupo': row[6],
+                    'jogos': jogos,
+                    'gols_pro': gp_,
+                    'gols_contra': gc_,
+                    'saldo': gp_ - gc_,
+                    'aproveitamento': aproveitamento,
                 })
+
+            # Desempate: pontos > saldo de gols > gols pró > vitórias > nome
+            ranking.sort(key=lambda r: (
+                -r['pontos'], -r['saldo'], -r['gols_pro'],
+                -r['vitorias'], r['nome'].lower()
+            ))
+
+            for i, item in enumerate(ranking, 1):
+                item['posicao'] = i
+
             return ranking
 
         except Exception as e:
             print(f"Erro ao obter ranking: {e}")
             return []
+
+    def _gols_por_jogador(self, torneio_id):
+        """Soma de gols/pontos marcados e sofridos por jogador (partidas concluídas)."""
+        gols = {}
+        self.cursor.execute("""
+            SELECT jogador1_id, jogador2_id, placar1, placar2
+            FROM partidas
+            WHERE torneio_id = ? AND status = 'concluida'
+              AND placar1 IS NOT NULL AND placar2 IS NOT NULL
+        """, (torneio_id,))
+
+        for j1, j2, p1, p2 in self.cursor.fetchall():
+            pro1, con1 = gols.get(j1, (0, 0))
+            gols[j1] = (pro1 + p1, con1 + p2)
+            pro2, con2 = gols.get(j2, (0, 0))
+            gols[j2] = (pro2 + p2, con2 + p1)
+
+        return gols
 
     def exibir_ranking_torneio(self, torneio_id):
         ranking = self.obter_ranking_torneio(torneio_id)

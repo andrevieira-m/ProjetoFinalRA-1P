@@ -81,12 +81,37 @@
 <div class="page-cadastro">
     <div class="card-form">
 
+        {% with mensagens = get_flashed_messages(with_categories=true) %}
+            {% for categoria, mensagem in mensagens %}
+                <p style="color: {% if categoria == 'erro' %}#ef4444{% else %}#f5c542{% endif %}; margin-bottom: 18px; font-size: 0.88rem; text-align: center;">
+                    {{ mensagem }}
+                </p>
+            {% endfor %}
+        {% endwith %}
+
         <!-- STEP 1: número de jogadores e nome -->
         <div id="step-1" class="step-numero">
             <div style="margin-bottom: 28px;">
                 <label style="display: block; font-size: 0.85rem; color: #9ca3af; margin-bottom: 10px; font-weight: 600;">Nome do Torneio</label>
                 <input type="text" id="input-nome-torneio" placeholder="Ex: Campeonato de Verão"
                        style="width: 100%; padding: 12px; background: #0d1117; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; color: #fff; font-family: Poppins; font-size: 0.95rem;">
+            </div>
+
+            <div style="margin-bottom: 28px; text-align: left;">
+                <label style="display: block; font-size: 0.85rem; color: #9ca3af; margin-bottom: 10px; font-weight: 600;">Formato do torneio</label>
+                <select id="input-formato" onchange="atualizarFormato()"
+                        style="width: 100%; padding: 12px; background: #0d1117; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; color: #fff; font-family: Poppins; font-size: 0.95rem;">
+                    <option value="pontos_corridos">Pontos corridos (todos contra todos)</option>
+                    <option value="mata_mata">Mata-mata (eliminação direta)</option>
+                    <option value="grupos">Grupos + mata-mata</option>
+                </select>
+            </div>
+
+            <div id="bloco-grupos" style="margin-bottom: 28px; text-align: left; display: none;">
+                <label style="display: block; font-size: 0.85rem; color: #9ca3af; margin-bottom: 10px; font-weight: 600;">Quantidade de grupos</label>
+                <input type="number" id="input-num-grupos" min="2" max="8" value="2"
+                       style="width: 100%; padding: 12px; background: #0d1117; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; color: #fff; font-family: Poppins; font-size: 0.95rem; text-align: center;">
+                <p class="picker-info" style="margin-top: 8px;">Os 2 melhores de cada grupo avançam para o mata-mata.</p>
             </div>
 
             <div style="margin-bottom: 28px;">
@@ -110,6 +135,8 @@
             <form action="/olympus" method="post">
                 <input type="hidden" name="n_jogadores" id="n_jogadores_hidden">
                 <input type="hidden" name="nome_torneio" id="nome_torneio_hidden">
+                <input type="hidden" name="formato" id="formato_hidden">
+                <input type="hidden" name="num_grupos" id="num_grupos_hidden">
                 <div id="campos-jogadores" style="display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 28px;"></div>
                 <button type="submit" class="btn-gerar">GERAR TORNEIO</button>
             </form>
@@ -130,6 +157,15 @@
     const camposDiv        = document.getElementById('campos-jogadores');
     const hiddenN          = document.getElementById('n_jogadores_hidden');
     const hiddenNome       = document.getElementById('nome_torneio_hidden');
+    const inputFormato     = document.getElementById('input-formato');
+    const inputNumGrupos   = document.getElementById('input-num-grupos');
+    const blocoGrupos      = document.getElementById('bloco-grupos');
+    const hiddenFormato    = document.getElementById('formato_hidden');
+    const hiddenNumGrupos  = document.getElementById('num_grupos_hidden');
+
+    function atualizarFormato() {
+        blocoGrupos.style.display = inputFormato.value === 'grupos' ? 'block' : 'none';
+    }
 
     function partidas(x) { return (x * (x - 1)) / 2; }
 
@@ -152,6 +188,8 @@
 
         hiddenN.value = n;
         hiddenNome.value = nomeTorneio;
+        hiddenFormato.value = inputFormato.value;
+        hiddenNumGrupos.value = inputNumGrupos.value;
         camposDiv.innerHTML = '';
 
         for (let i = 1; i <= n; i++) {

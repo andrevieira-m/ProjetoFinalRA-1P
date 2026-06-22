@@ -174,11 +174,32 @@ Quando alguém do grupo subir uma atualização no GitHub, faça o seguinte para
 
 ## Melhorias Futuras (Roadmap)
 
-- [ ] Suporte a múltiplos formatos de torneio (mata-mata, pontos corridos, grupos + mata-mata)
+- [x] Suporte a múltiplos formatos de torneio (mata-mata, pontos corridos, grupos + mata-mata)
+- [x] Critérios de desempate (saldo de gols, gols pró) e estatísticas por jogador
+- [x] Exportação da classificação em CSV
 - [ ] Notificações automáticas para participantes via e-mail
 - [ ] Dashboard analítico com estatísticas de desempenho por jogador
 - [ ] App mobile para acompanhamento em tempo real
 - [ ] Integração com plataformas de jogos digitais (Discord, Steam)
+
+## Formatos de torneio suportados
+
+- **Pontos corridos** — todos contra todos (round-robin), ranking por pontos.
+- **Mata-mata** — eliminação direta com fases (Oitavas → Final). Número ímpar de
+  participantes recebe *bye* automático.
+- **Grupos + mata-mata** — fase de grupos (round-robin) e os melhores de cada grupo
+  avançam para uma fase eliminatória com chaveamento cruzado.
+
+## Rodando os testes
+
+A lógica do torneio é coberta por uma suíte de testes automatizados (`pytest`):
+
+```bash
+pip install -r requirements.txt
+pytest
+```
+
+Os testes usam um banco SQLite temporário e isolado, sem tocar no `database.db`.
 
 ---
 

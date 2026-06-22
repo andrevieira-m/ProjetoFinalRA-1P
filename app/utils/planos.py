@@ -17,26 +17,40 @@ def obter_plano(usuario_id):
         return "free"
 
     conn = conectar()
-    linha = conn.execute(
-        "SELECT plano FROM assinaturas WHERE usuario_id = ? AND status = 'ativo'",
-        (usuario_id,),
-    ).fetchone()
-    conn.close()
+    try:
+        linha = conn.execute(
+            "SELECT plano FROM assinaturas WHERE usuario_id = ? AND status = 'ativo'",
+            (usuario_id,),
+        ).fetchone()
+    except Exception:
+        linha = None
+    finally:
+        conn.close()
     return linha["plano"] if linha else "free"
 
 
 def eh_pro(usuario_id):
-    # MVP: todos os usuários têm acesso Pro
-    return True
+    return obter_plano(usuario_id) == "pro"
 
 
 def limite_jogadores(usuario_id):
     return LIMITE_JOGADORES_PRO if eh_pro(usuario_id) else LIMITE_JOGADORES_FREE
 
 
+def dentro_do_limite(usuario_id, quantidade):
+    """True se a quantidade de jogadores cabe no plano do usuário."""
+    return quantidade <= limite_jogadores(usuario_id)
+
+
 def torneio_eh_pro(torneio_id):
-    # MVP: todos os torneios têm acesso Pro
-    return True
+    conn = conectar()
+    linha = conn.execute(
+        "SELECT criador_id FROM torneios WHERE id = ?", (torneio_id,)
+    ).fetchone()
+    conn.close()
+    if not linha or linha["criador_id"] is None:
+        return False
+    return eh_pro(linha["criador_id"])
 
 
 def ativar_assinatura_pro(usuario_id, stripe_customer_id=None, stripe_subscription_id=None, stripe_session_id=None):

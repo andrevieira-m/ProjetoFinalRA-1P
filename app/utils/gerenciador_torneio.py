@@ -4,6 +4,24 @@ from app.utils.database import conectar
 from app.utils.gerenciador_partidas import GerenciadorPartidas
 
 
+def nome_fase_por_jogadores(num_jogadores):
+    """Nome amigável da fase a partir de quantos jogadores entram nela."""
+    nomes = {2: "Final", 4: "Semifinal", 8: "Quartas de final", 16: "Oitavas de final"}
+    return nomes.get(num_jogadores, f"Fase de {num_jogadores}")
+
+
+def distribuir_em_grupos(jogador_ids, num_grupos):
+    """Distribui jogadores em N grupos de forma equilibrada (serpentina).
+
+    Retorna um dict {'A': [ids...], 'B': [ids...], ...}.
+    """
+    letras = [chr(ord("A") + i) for i in range(num_grupos)]
+    grupos = {letra: [] for letra in letras}
+    for indice, jid in enumerate(jogador_ids):
+        grupos[letras[indice % num_grupos]].append(jid)
+    return grupos
+
+
 def gerar_rodadas_round_robin(jogador_ids):
     """Circle algorithm — gera N-1 rodadas, cada com N/2 partidas."""
     n = len(jogador_ids)
@@ -37,6 +55,42 @@ def gerar_rodadas_round_robin(jogador_ids):
 class GerenciadorTorneio:
     def __init__(self):
         pass
+
+    def _obter_ou_criar_bye(self, conn, torneio_id):
+        """Retorna o id do jogador-fantasma '(bye)' do torneio, criando-o se preciso."""
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT id FROM jogadores WHERE torneio_id = ? AND status = 'bye'",
+            (torneio_id,),
+        )
+        linha = cursor.fetchone()
+        if linha:
+            return linha[0]
+
+        cursor.execute(
+            "INSERT INTO jogadores (torneio_id, nome, status) VALUES (?, ?, 'bye')",
+            (torneio_id, "(bye)"),
+        )
+        conn.commit()
+        return cursor.lastrowid
+
+    def _parear_fase(self, conn, gp, torneio_id, fase_id, jogador_ids, rodada):
+        """Cria as partidas de uma fase eliminatória, tratando número ímpar com bye."""
+        ids = list(jogador_ids)
+        bye_id = None
+        if len(ids) % 2 == 1:
+            bye_id = self._obter_ou_criar_bye(conn, torneio_id)
+            ids.append(bye_id)
+
+        for i in range(0, len(ids), 2):
+            j1, j2 = ids[i], ids[i + 1]
+            if bye_id is not None and (j1 == bye_id or j2 == bye_id):
+                real = j1 if j2 == bye_id else j2
+                pid = gp.criar_partida(torneio_id, real, bye_id, rodada=rodada, fase_id=fase_id)
+                if pid:
+                    gp.registrar_walkover(pid, real)  # avança sem pontuar
+            else:
+                gp.criar_partida(torneio_id, j1, j2, rodada=rodada, fase_id=fase_id)
 
     def criar_torneio(self, nome, tipo, criador_id=None):
         try:
@@ -202,28 +256,19 @@ class GerenciadorTorneio:
                 conn.close()
                 return False
 
-            if len(jogadores) % 2 != 0:
-                print(f"Erro: Número ímpar de jogadores ({len(jogadores)}).")
-                conn.close()
-                return False
-
+            nome_fase = nome_fase_por_jogadores(len(jogadores))
             cursor.execute(
                 "INSERT INTO fases (torneio_id, numero_fase, nome_fase, status) VALUES (?, ?, ?, ?)",
-                (torneio_id, 1, "Fase 1", "em_andamento")
+                (torneio_id, 1, nome_fase, "em_andamento")
             )
             conn.commit()
             fase_id = cursor.lastrowid
 
-            random.shuffle(jogadores)
+            jogador_ids = [j[0] for j in jogadores]
+            random.shuffle(jogador_ids)
             gp = GerenciadorPartidas(conn)
 
-            print(f"\n=== BRACKET — {torneio[1]} ===")
-            for i in range(0, len(jogadores), 2):
-                j1 = jogadores[i]
-                j2 = jogadores[i + 1]
-                numero = (i // 2) + 1
-                gp.criar_partida(torneio_id, j1[0], j2[0], rodada=1, fase_id=fase_id)
-                print(f"  Partida {numero}: {j1[1]}  ×  {j2[1]}")
+            self._parear_fase(conn, gp, torneio_id, fase_id, jogador_ids, rodada=1)
 
             cursor.execute("UPDATE torneios SET status = 'em_andamento' WHERE id = ?", (torneio_id,))
             conn.commit()
@@ -297,13 +342,8 @@ class GerenciadorTorneio:
                 print(f"\nTorneio '{torneio[1]}' encerrado! Campeão: {campeao}")
                 return True
 
-            if len(vencedores) % 2 != 0:
-                print(f"Erro: Número ímpar de vencedores ({len(vencedores)}).")
-                conn.close()
-                return False
-
             numero_proxima_fase = numero_fase_atual + 1
-            nome_proxima_fase = f"Fase {numero_proxima_fase}"
+            nome_proxima_fase = nome_fase_por_jogadores(len(vencedores))
 
             cursor.execute(
                 "INSERT INTO fases (torneio_id, numero_fase, nome_fase, status) VALUES (?, ?, ?, ?)",
@@ -313,20 +353,7 @@ class GerenciadorTorneio:
             fase_id_nova = cursor.lastrowid
 
             random.shuffle(vencedores)
-
-            nomes_vencedores = {}
-            for v_id in vencedores:
-                cursor.execute("SELECT nome FROM jogadores WHERE id = ?", (v_id,))
-                row = cursor.fetchone()
-                nomes_vencedores[v_id] = row[0] if row else f"Jogador {v_id}"
-
-            print(f"\n=== {nome_proxima_fase.upper()} — {torneio[1]} ===")
-            for i in range(0, len(vencedores), 2):
-                j1_id = vencedores[i]
-                j2_id = vencedores[i + 1]
-                numero = (i // 2) + 1
-                gp.criar_partida(torneio_id, j1_id, j2_id, rodada=numero_proxima_fase, fase_id=fase_id_nova)
-                print(f"  Partida {numero}: {nomes_vencedores[j1_id]}  ×  {nomes_vencedores[j2_id]}")
+            self._parear_fase(conn, gp, torneio_id, fase_id_nova, vencedores, rodada=numero_proxima_fase)
 
             conn.close()
             print(f"\n{nome_proxima_fase} criada com sucesso!")
@@ -363,4 +390,158 @@ class GerenciadorTorneio:
 
         except Exception as e:
             print(f"Erro ao encerrar torneio: {e}")
+            return False
+
+    # ─────────────────────── Formato GRUPOS + MATA-MATA ───────────────────────
+
+    def gerar_grupos(self, torneio_id, num_grupos):
+        """Distribui os jogadores em grupos e gera o round-robin de cada grupo."""
+        try:
+            conn = conectar()
+            cursor = conn.cursor()
+
+            cursor.execute(
+                "SELECT id, nome FROM jogadores WHERE torneio_id = ? AND status = 'ativo' ORDER BY id",
+                (torneio_id,),
+            )
+            jogadores = [row[0] for row in cursor.fetchall()]
+
+            if num_grupos < 2 or len(jogadores) < num_grupos * 2:
+                print("Erro: jogadores insuficientes para o número de grupos.")
+                conn.close()
+                return False
+
+            grupos = distribuir_em_grupos(jogadores, num_grupos)
+
+            cursor.execute(
+                "INSERT INTO fases (torneio_id, numero_fase, nome_fase, status) VALUES (?, ?, ?, ?)",
+                (torneio_id, 1, "Fase de Grupos", "em_andamento"),
+            )
+            conn.commit()
+            fase_id = cursor.lastrowid
+
+            gp = GerenciadorPartidas(conn)
+            for letra, ids in grupos.items():
+                for jid in ids:
+                    cursor.execute(
+                        "UPDATE jogadores SET grupo = ? WHERE id = ?", (letra, jid)
+                    )
+                conn.commit()
+
+                rodadas = gerar_rodadas_round_robin(ids)
+                for num_rodada, partidas in enumerate(rodadas, 1):
+                    for j1, j2 in partidas:
+                        gp.criar_partida(torneio_id, j1, j2, rodada=num_rodada, fase_id=fase_id)
+
+            cursor.execute(
+                "UPDATE torneios SET status = 'em_andamento' WHERE id = ?", (torneio_id,)
+            )
+            conn.commit()
+            conn.close()
+            return True
+
+        except Exception as e:
+            print(f"Erro ao gerar grupos: {e}")
+            return False
+
+    def grupos_completos(self, torneio_id):
+        """True se todas as partidas da fase de grupos já foram concluídas."""
+        conn = conectar()
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT id FROM fases WHERE torneio_id = ? AND nome_fase = 'Fase de Grupos'",
+            (torneio_id,),
+        )
+        fase = cursor.fetchone()
+        if not fase:
+            conn.close()
+            return False
+        cursor.execute(
+            "SELECT COUNT(*) FROM partidas WHERE fase_id = ? AND status = 'pendente'",
+            (fase[0],),
+        )
+        pendentes = cursor.fetchone()[0]
+        conn.close()
+        return pendentes == 0
+
+    def eliminatoria_ja_gerada(self, torneio_id):
+        conn = conectar()
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT COUNT(*) FROM fases WHERE torneio_id = ? AND numero_fase > 1",
+            (torneio_id,),
+        )
+        total = cursor.fetchone()[0]
+        conn.close()
+        return total > 0
+
+    def gerar_eliminatoria_dos_grupos(self, torneio_id, classificados_por_grupo=2):
+        """Cria o mata-mata com os melhores de cada grupo (seeding cruzado)."""
+        try:
+            if not self.grupos_completos(torneio_id):
+                print("Erro: a fase de grupos ainda não terminou.")
+                return False
+            if self.eliminatoria_ja_gerada(torneio_id):
+                print("Erro: a fase eliminatória já foi gerada.")
+                return False
+
+            conn = conectar()
+            cursor = conn.cursor()
+            gp = GerenciadorPartidas(conn)
+
+            cursor.execute(
+                "SELECT DISTINCT grupo FROM jogadores "
+                "WHERE torneio_id = ? AND grupo IS NOT NULL ORDER BY grupo",
+                (torneio_id,),
+            )
+            letras = [row[0] for row in cursor.fetchall()]
+
+            n = classificados_por_grupo
+            tops = {}
+            for letra in letras:
+                ranking_grupo = gp.obter_ranking_torneio(torneio_id, grupo=letra)
+                tops[letra] = [item["jogador_id"] for item in ranking_grupo[:n]]
+
+            # Seeding cruzado: 1º de um grupo enfrenta 2º do grupo seguinte
+            qualificados = []
+            if n == 2 and len(letras) >= 2:
+                for i, letra in enumerate(letras):
+                    outro = letras[(i + 1) % len(letras)]
+                    if tops[letra]:
+                        qualificados.append(tops[letra][0])
+                    if len(tops[outro]) > 1:
+                        qualificados.append(tops[outro][1])
+            else:
+                for pos in range(n):
+                    for letra in letras:
+                        if pos < len(tops[letra]):
+                            qualificados.append(tops[letra][pos])
+
+            if len(qualificados) < 2:
+                print("Erro: classificados insuficientes.")
+                conn.close()
+                return False
+
+            cursor.execute(
+                "UPDATE fases SET status = 'concluida' "
+                "WHERE torneio_id = ? AND nome_fase = 'Fase de Grupos'",
+                (torneio_id,),
+            )
+            conn.commit()
+
+            nome_fase = nome_fase_por_jogadores(len(qualificados))
+            cursor.execute(
+                "INSERT INTO fases (torneio_id, numero_fase, nome_fase, status) VALUES (?, ?, ?, ?)",
+                (torneio_id, 2, nome_fase, "em_andamento"),
+            )
+            conn.commit()
+            fase_id = cursor.lastrowid
+
+            self._parear_fase(conn, gp, torneio_id, fase_id, qualificados, rodada=2)
+
+            conn.close()
+            return True
+
+        except Exception as e:
+            print(f"Erro ao gerar eliminatória dos grupos: {e}")
             return False

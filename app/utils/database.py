@@ -55,6 +55,11 @@ def criar_tabelas():
             "ALTER TABLE torneios ADD COLUMN criador_id INTEGER REFERENCES usuarios(id)"
         )
 
+    if not _coluna_existe(cursor, "torneios", "classificados_por_grupo"):
+        cursor.execute(
+            "ALTER TABLE torneios ADD COLUMN classificados_por_grupo INTEGER DEFAULT 2"
+        )
+
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS jogadores (
             id              INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -63,10 +68,14 @@ def criar_tabelas():
             email           TEXT,
             telefone        TEXT,
             status          TEXT DEFAULT 'ativo',
+            grupo           TEXT,
             data_inscricao  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY (torneio_id) REFERENCES torneios(id)
         )
     """)
+
+    if not _coluna_existe(cursor, "jogadores", "grupo"):
+        cursor.execute("ALTER TABLE jogadores ADD COLUMN grupo TEXT")
 
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS fases (
@@ -113,6 +122,23 @@ def criar_tabelas():
             data_atualizacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY (torneio_id) REFERENCES torneios(id),
             FOREIGN KEY (jogador_id) REFERENCES jogadores(id)
+        )
+    """)
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS assinaturas (
+            id                      INTEGER PRIMARY KEY AUTOINCREMENT,
+            usuario_id              INTEGER NOT NULL UNIQUE,
+            plano                   TEXT NOT NULL DEFAULT 'free'
+                                    CHECK (plano IN ('free', 'pro')),
+            status                  TEXT NOT NULL DEFAULT 'ativo'
+                                    CHECK (status IN ('ativo', 'cancelado')),
+            stripe_customer_id      TEXT,
+            stripe_subscription_id  TEXT,
+            stripe_session_id       TEXT,
+            data_criacao            TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            data_atualizacao        TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
         )
     """)
 
