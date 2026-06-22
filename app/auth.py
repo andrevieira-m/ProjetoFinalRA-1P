@@ -64,59 +64,8 @@ def roles_required(*roles):
 @bp.route("/login")
 def login():
     if g.usuario:
-<<<<<<< HEAD
-        return redirect(url_for("main.index"))
+        return redirect(url_for("main.dashboard"))
     return render_template("login.html", oauth_configurado=oauth_configurado())
-
-
-=======
-        return redirect(url_for("main.dashboard"))
-
-    if request.method == "POST":
-        email = request.form.get("email", "").strip()
-        senha = request.form.get("senha", "")
-
-        usuario = autenticar_senha(email, senha)
-        if not usuario:
-            flash("E-mail ou senha incorretos.", "erro")
-            return redirect(url_for("auth.login"))
-
-        session.clear()
-        session["usuario_id"] = usuario["id"]
-        flash(f"Bem-vindo, {usuario['nome']}!", "sucesso")
-        return redirect(url_for("main.dashboard"))
-
-    return render_template("login.html", oauth_configurado=oauth_configurado())
-
-
-@bp.route("/registrar", methods=["GET", "POST"])
-def registrar():
-    if g.usuario:
-        return redirect(url_for("main.dashboard"))
-
-    if request.method == "POST":
-        nome = request.form.get("nome", "").strip()
-        email = request.form.get("email", "").strip()
-        senha = request.form.get("senha", "")
-
-        if not nome or not email or len(senha) < 6:
-            flash("Preencha nome, e-mail e uma senha com pelo menos 6 caracteres.", "erro")
-            return redirect(url_for("auth.registrar"))
-
-        usuario, erro = criar_usuario_senha(nome, email, senha)
-        if erro:
-            flash(erro, "erro")
-            return redirect(url_for("auth.registrar"))
-
-        session.clear()
-        session["usuario_id"] = usuario["id"]
-        flash(f"Conta criada! Bem-vindo, {usuario['nome']}.", "sucesso")
-        return redirect(url_for("main.dashboard"))
-
-    return render_template("registrar.html", oauth_configurado=oauth_configurado())
-
-
->>>>>>> 6e30b9d (Add user dashboard, simplify access to Pro features, remove unused files)
 @bp.route("/login/google")
 def login_google():
     if not oauth_configurado():

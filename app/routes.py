@@ -5,23 +5,20 @@ from app.utils.autorizacao import pode_gerenciar_torneio
 from app.utils.database import conectar
 from app.utils.gerenciador_torneio import GerenciadorTorneio, gerar_rodadas_round_robin
 from app.utils.gerenciador_partidas import GerenciadorPartidas
+from app.utils.planos import stripe_configurado, obter_plano, limite_jogadores, PRECO_PRO_CENTAVOS
 
 bp = Blueprint('main', __name__)
 
 
 @bp.route("/")
 def index():
-<<<<<<< HEAD
-    return render_template("index.html")
-=======
-    plano_atual = "pro" if g.usuario else "free"
+    plano_atual = obter_plano(g.usuario["id"]) if g.usuario else "free"
     return render_template(
         "index.html",
         plano_atual=plano_atual,
         stripe_configurado=stripe_configurado(),
         preco_pro=PRECO_PRO_CENTAVOS / 100,
     )
->>>>>>> 6e30b9d (Add user dashboard, simplify access to Pro features, remove unused files)
 
 
 @bp.route("/painel")
@@ -52,15 +49,11 @@ def dashboard():
 @bp.route("/cadastro")
 @roles_required("admin", "organizador")
 def cadastro_jogadores():
-<<<<<<< HEAD
-    return render_template("cadastro_jogadores.html")
-=======
     return render_template(
         "cadastro_jogadores.html",
         limite=limite_jogadores(g.usuario["id"]),
-        plano_atual="pro",
+        plano_atual=obter_plano(g.usuario["id"]),
     )
->>>>>>> 6e30b9d (Add user dashboard, simplify access to Pro features, remove unused files)
 
 
 @bp.route("/olympus", methods=["POST"])
