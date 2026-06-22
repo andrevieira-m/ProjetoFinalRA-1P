@@ -1,0 +1,73 @@
+╔════════════════════════════════════════════════════════════════╗
+║                   OLYMPUS ARENA                                ║
+║            Plataforma de Gerenciamento de Torneios             ║
+╚════════════════════════════════════════════════════════════════╝
+
+
+🚀 COMO INICIAR EM 2 PASSOS:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1️⃣  PRIMEIRA VEZ APENAS:
+   → Clique 2 vezes em "INSTALAR.bat"
+   → Aguarde até aparecer "INSTALAÇÃO CONCLUÍDA!"
+   → Feche a janela
+
+2️⃣  SEMPRE PARA USAR:
+   → Clique 2 vezes em "INICIAR_SERVIDOR.bat"
+   → Aguarde aparecer "Running on http://127.0.0.1:5000"
+   → Abra seu navegador (Chrome, Edge, Firefox)
+   → Digite: http://localhost:5000
+
+
+🔐 PRIMEIRA VEZ NO SITE:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Clique em "Criar Torneio" no topo
+2. Clique em "Cadastre-se"
+3. Preencha:
+   Nome: Seu nome
+   Email: seu@email.com
+   Senha: Qualquer coisa (mínimo 6 caracteres)
+4. Clique "CRIAR CONTA"
+5. Pronto! Você está logado! ✅
+
+
+🔑 PRÓXIMAS VEZES:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Clique em "Entrar" no topo
+2. Digite seu email e senha
+3. Clique "ENTRAR"
+
+
+📋 FUNCIONALIDADES:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✨ Criar Torneio
+   - Nome do torneio
+   - Adicionar jogadores
+   - Sistema gera automaticamente as partidas
+
+📊 Ver Resultados
+   - Acompanhe em tempo real
+   - Ranking atualizado
+
+🏆 Gerenciar Competições
+   - Fácil e intuitivo
+
+
+❓ DÚVIDAS:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Ver arquivo: COMO_USAR.md
+
+
+⏹️  PARA PARAR O SERVIDOR:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Clique na janela do servidor e pressione: Ctrl + C
+
+
+═════════════════════════════════════════════════════════════════
+                      BOM USO! 🎮
+═════════════════════════════════════════════════════════════════
