@@ -138,6 +138,86 @@
             </div>
         </div>
 
+        <!-- VISÃO GERAL DE PLANOS E UPGRADE -->
+        <div class="app-secao" style="margin-bottom: 24px;">
+            <h3>Comparação de Planos</h3>
+            <div style="display: flex; flex-wrap: wrap; gap: 20px; margin-top: 15px;">
+                
+                <!-- CARD FREE -->
+                <div style="flex: 1; min-width: 280px; background: #1e293b; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; {{ 'border: 2px solid #3b82f6;' if plano_atual == 'free' else '' }}">
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <h4 style="margin: 0; font-size: 1.2rem; font-weight: 600; color: #fff;">Plano Free</h4>
+                            {% if plano_atual == "free" %}
+                                <span style="background: rgba(59, 130, 246, 0.15); color: #3b82f6; padding: 3px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 600;">Plano Atual</span>
+                            {% endif %}
+                        </div>
+                        <p style="color: #9ca3af; font-size: 0.85rem; margin-bottom: 15px;">Organize pequenos campeonatos e jogos individuais.</p>
+                        <div style="margin-bottom: 20px;">
+                            <span style="font-size: 1.8rem; font-weight: 700; color: #fff;">R$ 0</span>
+                            <span style="color: #9ca3af; font-size: 0.85rem;"> / sempre</span>
+                        </div>
+                        <ul style="list-style: none; padding: 0; margin: 0 0 20px 0; font-size: 0.85rem; color: #d1d5db; line-height: 1.5;">
+                            <li style="margin-bottom: 8px;">✓ Até {{ limite_free }} jogadores por torneio</li>
+                            <li style="margin-bottom: 8px;">✓ Torneios ilimitados</li>
+                            <li style="margin-bottom: 8px;">✓ Classificação em tempo real</li>
+                            <li style="margin-bottom: 8px;">✓ Links públicos compartilháveis</li>
+                        </ul>
+                    </div>
+                    <div style="margin-top: 15px;">
+                        <button style="width: 100%; padding: 10px; border-radius: 8px; font-weight: 600; font-size: 0.85rem; border: none; background: rgba(255, 255, 255, 0.05); color: #9ca3af;" disabled>
+                            {% if plano_atual == "free" %}Seu Plano Atual{% else %}Ativo no Plano Free{% endif %}
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CARD PRO -->
+                <div style="flex: 1; min-width: 280px; background: #1e293b; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; {{ 'border: 2px solid #f5c542; box-shadow: 0 4px 20px rgba(245, 197, 66, 0.1);' if plano_atual == 'pro' else '' }}">
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <h4 style="margin: 0; font-size: 1.2rem; font-weight: 600; color: #fff;">Plano Pro</h4>
+                            {% if plano_atual == "pro" %}
+                                <span style="background: rgba(245, 197, 66, 0.15); color: #f5c542; padding: 3px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 600;">Plano Atual</span>
+                            {% endif %}
+                        </div>
+                        <p style="color: #9ca3af; font-size: 0.85rem; margin-bottom: 15px;">Ideal para ligas profissionais, clubes e grandes disputas.</p>
+                        <div style="margin-bottom: 20px;">
+                            <span style="font-size: 1.8rem; font-weight: 700; color: #fff;">R$ 49,00</span>
+                            <span style="color: #9ca3af; font-size: 0.85rem;"> / mês</span>
+                        </div>
+                        <ul style="list-style: none; padding: 0; margin: 0 0 20px 0; font-size: 0.85rem; color: #d1d5db; line-height: 1.5;">
+                            <li style="margin-bottom: 8px; color: #f5c542;">✓ Até {{ limite_pro }} jogadores por torneio</li>
+                            <li style="margin-bottom: 8px; color: #f5c542;">✓ Todos os formatos de chaveamento</li>
+                            <li style="margin-bottom: 8px;">✓ Sistema de ida e volta (dois jogos/fase)</li>
+                            <li style="margin-bottom: 8px;">✓ Disputa de 3º lugar automatizada</li>
+                            <li style="margin-bottom: 8px;">✓ Notificações automáticas por e-mail</li>
+                        </ul>
+                    </div>
+                    <div style="margin-top: 15px;">
+                        {% if plano_atual == "pro" %}
+                            <form action="{{ url_for('main.cancelar_minha_assinatura') }}" method="post"
+                                  onsubmit="return confirm('Cancelar a assinatura Pro?');">
+                                <button type="submit" style="width: 100%; padding: 10px; border-radius: 8px; font-weight: 600; font-size: 0.85rem; border: 1px solid #ef4444; background: transparent; color: #ef4444; cursor: pointer; transition: background 0.2s;">
+                                    Cancelar Assinatura
+                                </button>
+                            </form>
+                        {% elif stripe_configurado %}
+                            <form action="{{ url_for('main.iniciar_upgrade') }}" method="post">
+                                <button type="submit" style="width: 100%; padding: 10px; border-radius: 8px; font-weight: 600; font-size: 0.85rem; border: none; background: #f5c542; color: #000; cursor: pointer; transition: transform 0.2s;">
+                                    Fazer Upgrade para Pro
+                                </button>
+                            </form>
+                        {% else %}
+                            <button style="width: 100%; padding: 10px; border-radius: 8px; font-weight: 600; font-size: 0.85rem; border: none; background: rgba(255, 255, 255, 0.05); color: #9ca3af;" disabled>
+                                Upgrade indisponível
+                            </button>
+                        {% endif %}
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
         <!-- FUNCIONALIDADES -->
         <div class="app-secao" style="margin-bottom: 24px;">
             <h3>Funcionalidades por plano</h3>

@@ -19,6 +19,7 @@
         <a href="#home">Home</a>
         <a href="#sobre">Sobre</a>
         <a href="#torneios">Torneios</a>
+        <a href="#precos">Planos</a>
         <a href="#contato">Contato</a>
         <a href="/cadastro" class="btn-header">Criar Torneio</a>
         {% if g.usuario %}
@@ -159,6 +160,88 @@
     </div>
 </section>
 
+<!-- PREÇOS / PLANOS -->
+<section class="precos" id="precos" style="padding: 100px 8% 80px; background: rgba(10, 15, 30, 0.4); text-align: center; border-top: 1px solid rgba(245, 197, 66, 0.1); border-bottom: 1px solid rgba(245, 197, 66, 0.1);">
+    <span class="subtitulo" style="margin-bottom: 15px;">Tabelas de Investimento</span>
+    <h2 style="font-size: clamp(1.8rem, 4vw, 2.8rem); color: #fff; margin-bottom: 15px; font-weight: 700; letter-spacing: 0.5px; line-height: 1.2;">Escolha o plano ideal</h2>
+    <p style="color: #9ca3af; font-size: 1.1rem; max-width: 600px; margin: 0 auto 50px; line-height: 1.6;">Comece gratuitamente ou faça o upgrade para obter recursos avançados e maior capacidade.</p>
+    
+    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 30px; max-width: 1000px; margin: 0 auto;">
+        
+        <!-- CARD GRÁTIS -->
+        <div style="background: #111827; border: 2px solid rgba(255, 255, 255, 0.05); border-radius: 20px; padding: 45px 30px; width: 100%; max-width: 380px; text-align: left; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.3s, border-color 0.3s; position: relative;">
+            <div>
+                <h3 style="color: #fff; font-size: 1.6rem; font-weight: 600; margin-bottom: 10px;">Plano Free</h3>
+                <p style="color: #9ca3af; font-size: 0.95rem; margin-bottom: 25px; min-height: 45px;">Ideal para organizar pequenos torneios e amistosos locais com facilidade.</p>
+                <div style="margin-bottom: 30px;">
+                    <span style="font-size: 3rem; font-weight: 800; color: #fff;">R$ 0</span>
+                    <span style="color: #9ca3af; font-size: 1rem;"> / sempre grátis</span>
+                </div>
+                <ul style="list-style: none; padding: 0; margin: 0 0 35px 0;">
+                    <li style="color: #d1d5db; font-size: 0.95rem; margin-bottom: 15px; display: flex; align-items: center;">
+                        <span style="color: #f5c542; margin-right: 12px; font-weight: bold; font-size: 1.2rem;">✓</span> Até 8 jogadores por torneio
+                    </li>
+                    <li style="color: #d1d5db; font-size: 0.95rem; margin-bottom: 15px; display: flex; align-items: center;">
+                        <span style="color: #f5c542; margin-right: 12px; font-weight: bold; font-size: 1.2rem;">✓</span> Torneios ilimitados
+                    </li>
+                    <li style="color: #d1d5db; font-size: 0.95rem; margin-bottom: 15px; display: flex; align-items: center;">
+                        <span style="color: #f5c542; margin-right: 12px; font-weight: bold; font-size: 1.2rem;">✓</span> Chaveamento mata-mata clássico
+                    </li>
+                    <li style="color: #d1d5db; font-size: 0.95rem; margin-bottom: 15px; display: flex; align-items: center;">
+                        <span style="color: #f5c542; margin-right: 12px; font-weight: bold; font-size: 1.2rem;">✓</span> Classificação em tempo real
+                    </li>
+                    <li style="color: #d1d5db; font-size: 0.95rem; margin-bottom: 15px; display: flex; align-items: center;">
+                        <span style="color: #f5c542; margin-right: 12px; font-weight: bold; font-size: 1.2rem;">✓</span> Links públicos compartilháveis
+                    </li>
+                </ul>
+            </div>
+            <a href="/cadastro" style="display: block; width: 100%; text-align: center; background: rgba(255, 255, 255, 0.05); color: #fff; text-decoration: none; padding: 14px 20px; border-radius: 30px; font-weight: 600; font-size: 0.95rem; transition: background 0.35s; border: 1px solid rgba(255, 255, 255, 0.15);">
+                Criar Conta Grátis
+            </a>
+        </div>
+        
+        <!-- CARD PRO -->
+        <div style="background: #1e293b; border: 2px solid #f5c542; border-radius: 20px; padding: 45px 30px; width: 100%; max-width: 380px; text-align: left; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.3s, box-shadow 0.3s; position: relative; box-shadow: 0 10px 30px rgba(245, 197, 66, 0.15);">
+            <div style="position: absolute; top: -15px; right: 25px; background: #f5c542; color: #000; padding: 4px 15px; border-radius: 30px; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">Recomendado</div>
+            <div>
+                <h3 style="color: #fff; font-size: 1.6rem; font-weight: 600; margin-bottom: 10px;">Plano Pro</h3>
+                <p style="color: #cbd5e1; font-size: 0.95rem; margin-bottom: 25px; min-height: 45px;">Ideal para grandes ligas, campeonatos de e-sports e clubes esportivos estruturados.</p>
+                <div style="margin-bottom: 30px;">
+                    <span style="font-size: 3rem; font-weight: 800; color: #fff;">R$ 49,00</span>
+                    <span style="color: #cbd5e1; font-size: 1rem;"> / mês</span>
+                </div>
+                <ul style="list-style: none; padding: 0; margin: 0 0 35px 0;">
+                    <li style="color: #f1f5f9; font-size: 0.95rem; margin-bottom: 15px; display: flex; align-items: center;">
+                        <span style="color: #f5c542; margin-right: 12px; font-weight: bold; font-size: 1.2rem;">✓</span> Até 50 jogadores por torneio
+                    </li>
+                    <li style="color: #f1f5f9; font-size: 0.95rem; margin-bottom: 15px; display: flex; align-items: center;">
+                        <span style="color: #f5c542; margin-right: 12px; font-weight: bold; font-size: 1.2rem;">✓</span> Todos os formatos (mata-mata, grupos, etc)
+                    </li>
+                    <li style="color: #f1f5f9; font-size: 0.95rem; margin-bottom: 15px; display: flex; align-items: center;">
+                        <span style="color: #f5c542; margin-right: 12px; font-weight: bold; font-size: 1.2rem;">✓</span> Sistema de ida e volta (dois jogos por fase)
+                    </li>
+                    <li style="color: #f1f5f9; font-size: 0.95rem; margin-bottom: 15px; display: flex; align-items: center;">
+                        <span style="color: #f5c542; margin-right: 12px; font-weight: bold; font-size: 1.2rem;">✓</span> Disputa de 3º lugar automatizada
+                    </li>
+                    <li style="color: #f1f5f9; font-size: 0.95rem; margin-bottom: 15px; display: flex; align-items: center;">
+                        <span style="color: #f5c542; margin-right: 12px; font-weight: bold; font-size: 1.2rem;">✓</span> Notificações automáticas por e-mail
+                    </li>
+                </ul>
+            </div>
+            {% if g.usuario %}
+                <a href="{{ url_for('main.plano_assinatura') }}" style="display: block; width: 100%; text-align: center; background: #f5c542; color: #000; text-decoration: none; padding: 14px 20px; border-radius: 30px; font-weight: 700; font-size: 0.95rem; transition: background 0.35s; border: none;">
+                    Assinar Agora
+                </a>
+            {% else %}
+                <a href="{{ url_for('auth.login') }}" style="display: block; width: 100%; text-align: center; background: #f5c542; color: #000; text-decoration: none; padding: 14px 20px; border-radius: 30px; font-weight: 700; font-size: 0.95rem; transition: background 0.35s; border: none;">
+                    Experimentar Plano Pro
+                </a>
+            {% endif %}
+        </div>
+        
+    </div>
+</section>
+
 <!-- TORNEIOS EM DESTAQUE -->
 <section class="destaque" id="torneios">
     <h2>Torneios em Destaque</h2>
@@ -245,7 +328,7 @@
     });
 
     const gruposReveal = document.querySelectorAll(
-        '.cards, .recursos-grid, .depoimentos-grid, .torneios-grid, .passos, .stats, .numeros-grid'
+        '.cards, .recursos-grid, .depoimentos-grid, .torneios-grid, .passos, .stats, .numeros-grid, .precos > div'
     );
     gruposReveal.forEach(grupo => {
         Array.from(grupo.children).forEach((item, indice) => {
