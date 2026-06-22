@@ -39,7 +39,7 @@
 </head>
 <body>
 
-<a href="/cadastro" class="btn-voltar-top">← Voltar</a>
+<a href="{{ url_for('main.dashboard') }}" class="btn-voltar-top">← Voltar ao painel</a>
 
 <div class="page-torneio" data-torneio-id="{{ torneio_id }}">
 
@@ -47,6 +47,17 @@
         <h2>Olympus Arena</h2>
         <p>{{ nome_formato }} &mdash; {{ partidas|length }} partida{% if partidas|length != 1 %}s{% endif %}</p>
     </div>
+
+    {% if slug %}
+    <div class="share-box">
+        <span class="share-label">Link público</span>
+        <input type="text" id="link-publico" readonly
+               value="{{ url_for('main.torneio_publico', slug=slug, _external=True) }}">
+        <button type="button" onclick="copiarLink(this)">Copiar</button>
+        <a href="{{ url_for('main.torneio_publico', slug=slug) }}" target="_blank"
+           class="btn-encerrar" style="padding:8px 16px;">Abrir</a>
+    </div>
+    {% endif %}
 
     {% with mensagens = get_flashed_messages(with_categories=true) %}
         {% for categoria, mensagem in mensagens %}
@@ -58,6 +69,9 @@
     <form action="/salvar_resultados" method="post">
         <input type="hidden" name="torneio_id" value="{{ torneio_id }}">
 
+        {% if eh_eliminacao %}
+        {% include 'partials/_bracket.html' %}
+        {% else %}
         {% for secao in secoes %}
             <div style="margin-bottom: 36px;">
                 <h3 style="font-size: 1.1rem; font-weight: 700; color: #f5c542; margin-bottom: 16px; letter-spacing: 0.5px; text-transform: uppercase;">
@@ -108,6 +122,7 @@
                 </table>
             </div>
         {% endfor %}
+        {% endif %}
 
         <div class="acoes-torneio">
             {% if pode_editar %}
@@ -143,13 +158,34 @@
     </div>
     {% endif %}
 
+    {% if pode_gerenciar and jogadores_ativos %}
+    <div class="acoes-torneio" style="margin-top: 16px;">
+        <form action="{{ url_for('main.desistir') }}" method="post"
+              style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;"
+              onsubmit="return confirm('Registrar a desistência deste jogador? Os jogos pendentes dele serão dados como W.O. ao adversário.');">
+            <input type="hidden" name="torneio_id" value="{{ torneio_id }}">
+            <label style="color:#9ca3af; font-size:0.82rem; font-weight:600;">Registrar desistência (W.O.):</label>
+            <select name="jogador_id" required
+                    style="background:#0d1117; border:1px solid rgba(255,255,255,0.1); border-radius:6px; color:#fff; font-family:Poppins; font-size:0.85rem; padding:8px 10px;">
+                {% for j in jogadores_ativos %}
+                <option value="{{ j.id }}">{{ j.nome }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn-encerrar">Confirmar W.O.</button>
+        </form>
+    </div>
+    {% endif %}
+
     <!-- DIVISOR -->
     <hr class="divisor">
 
     <!-- CLASSIFICAÇÃO -->
     <div id="secao-ranking">
         <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
-            <p class="secao-titulo" style="margin-bottom:0;">Classificação</p>
+            <p class="secao-titulo" style="margin-bottom:0;">
+                Classificação
+                <span class="ao-vivo" style="margin-left:10px;"><span class="ponto"></span>Ao vivo</span>
+            </p>
             <a href="{{ url_for('main.exportar_csv', torneio_id=torneio_id) }}"
                style="font-size:0.78rem; font-weight:600; color:#9ca3af; text-decoration:none; border:1px solid rgba(255,255,255,0.12); padding:6px 12px; border-radius:6px;">
                 ↓ Exportar CSV
@@ -218,6 +254,18 @@
     const torneioId = parseInt(
         document.querySelector('[data-torneio-id]').dataset.torneioId
     );
+    let campeaoMostrado = false;
+
+    function copiarLink(btn) {
+        const campo = document.getElementById('link-publico');
+        if (!campo) return;
+        campo.select();
+        navigator.clipboard.writeText(campo.value).then(() => {
+            const txt = btn.textContent;
+            btn.textContent = 'Copiado!';
+            setTimeout(() => { btn.textContent = txt; }, 1500);
+        }).catch(() => {});
+    }
 
     function carregarRanking() {
         fetch('/ranking/' + torneioId)
@@ -235,9 +283,12 @@
                 if (campeao) {
                     nomeCampeao.textContent = campeao;
                     bannerCampeao.style.display = 'block';
-                    setTimeout(() => {
-                        bannerCampeao.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    }, 200);
+                    if (!campeaoMostrado) {
+                        campeaoMostrado = true;
+                        setTimeout(() => {
+                            bannerCampeao.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }, 200);
+                    }
                 } else {
                     bannerCampeao.style.display = 'none';
                 }
@@ -270,6 +321,8 @@
     }
 
     document.addEventListener('DOMContentLoaded', carregarRanking);
+    // Atualização ao vivo da classificação (placar em tempo real)
+    setInterval(carregarRanking, 15000);
 
     // ── Edição de Partidas ──
     let editandoPartida = {id: null};

@@ -9,12 +9,18 @@ from flask import (
     g,
     redirect,
     render_template,
+    request,
     session,
     url_for,
 )
 
 from app.extensions import oauth
-from app.utils.usuarios import buscar_usuario_por_id, criar_ou_atualizar_usuario
+from app.utils.usuarios import (
+    autenticar_senha,
+    buscar_usuario_por_id,
+    criar_ou_atualizar_usuario,
+    criar_usuario_senha,
+)
 
 
 bp = Blueprint("auth", __name__)
@@ -61,11 +67,55 @@ def roles_required(*roles):
     return decorator
 
 
-@bp.route("/login")
+@bp.route("/login", methods=["GET", "POST"])
 def login():
     if g.usuario:
         return redirect(url_for("main.dashboard"))
+
+    if request.method == "POST":
+        email = request.form.get("email", "")
+        senha = request.form.get("senha", "")
+        usuario = autenticar_senha(email, senha)
+
+        if not usuario:
+            flash("E-mail ou senha incorretos.", "erro")
+            return render_template("login.html", oauth_configurado=oauth_configurado())
+
+        session.clear()
+        session["usuario_id"] = usuario["id"]
+        flash(f"Bem-vindo, {usuario['nome']}!", "sucesso")
+        return redirect(url_for("main.dashboard"))
+
     return render_template("login.html", oauth_configurado=oauth_configurado())
+
+
+@bp.route("/registrar", methods=["GET", "POST"])
+def registrar():
+    if g.usuario:
+        return redirect(url_for("main.dashboard"))
+
+    if request.method == "POST":
+        nome = request.form.get("nome", "").strip()
+        email = request.form.get("email", "")
+        senha = request.form.get("senha", "")
+
+        if not nome or not email or not senha:
+            flash("Preencha todos os campos.", "erro")
+            return render_template("registrar.html")
+
+        usuario = criar_usuario_senha(nome, email, senha)
+        if not usuario:
+            flash("Já existe uma conta com esse e-mail.", "erro")
+            return render_template("registrar.html")
+
+        session.clear()
+        session["usuario_id"] = usuario["id"]
+        flash(f"Bem-vindo, {usuario['nome']}!", "sucesso")
+        return redirect(url_for("main.dashboard"))
+
+    return render_template("registrar.html")
+
+
 @bp.route("/login/google")
 def login_google():
     if not oauth_configurado():

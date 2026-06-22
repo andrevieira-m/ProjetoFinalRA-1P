@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Olympus Arena — Plano e Assinatura</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+<body class="app-shell">
+
+<aside class="app-sidebar" id="appSidebar">
+    <div class="app-logo">
+        <a href="{{ url_for('main.index') }}">Olympus Arena</a>
+    </div>
+
+    <nav class="app-nav">
+        <a href="{{ url_for('main.dashboard') }}">
+            <span class="nav-icone">&#9632;</span> Painel
+        </a>
+        {% if g.usuario.role in ('admin', 'organizador') %}
+        <a href="{{ url_for('main.cadastro_jogadores') }}">
+            <span class="nav-icone">&#43;</span> Criar Torneio
+        </a>
+        {% endif %}
+        {% if g.usuario.role == 'admin' %}
+        <a href="{{ url_for('main.admin_usuarios') }}">
+            <span class="nav-icone">&#9776;</span> Usuários
+        </a>
+        {% endif %}
+        <a href="{{ url_for('main.plano_assinatura') }}" class="ativo">
+            <span class="nav-icone">&#9733;</span> Plano e Assinatura
+        </a>
+    </nav>
+
+    <div class="app-sidebar-footer">
+        <div class="app-usuario-card">
+            <div class="app-usuario-avatar">{{ g.usuario.nome[0]|upper }}</div>
+            <div class="app-usuario-info">
+                <div class="nome">{{ g.usuario.nome }}</div>
+                <div class="role">{{ g.usuario.role }}</div>
+            </div>
+        </div>
+        <form action="{{ url_for('auth.logout') }}" method="post">
+            <button class="btn-sair" type="submit">Sair</button>
+        </form>
+    </div>
+</aside>
+
+<div class="app-main">
+    <header class="app-topbar">
+        <h1>Plano e Assinatura</h1>
+        <span class="app-badge-plano {{ plano_atual }}">{{ plano_atual }}</span>
+    </header>
+
+    <div class="app-content">
+
+        {% with mensagens = get_flashed_messages(with_categories=true) %}
+            {% for categoria, mensagem in mensagens %}
+                <p style="color: {% if categoria == 'erro' %}#ef4444{% else %}#f5c542{% endif %}; margin-bottom: 20px;">
+                    {{ mensagem }}
+                </p>
+            {% endfor %}
+        {% endwith %}
+
+        <!-- RESUMO DO PLANO -->
+        <div class="plano-card {{ plano_atual }}">
+            <div class="plano-card-info">
+                <span class="plano-card-tag">Plano atual</span>
+                <h2>{{ "Pro" if plano_atual == "pro" else "Free" }}</h2>
+                <p>
+                    {% if plano_atual == "pro" %}
+                        R$ {{ "%.2f"|format(preco_pro)|replace(".", ",") }} / mês
+                        {% if assinatura and assinatura.status == "ativo" %}
+                            &middot; assinante desde {{ assinatura.data_criacao[:10] }}
+                        {% endif %}
+                    {% else %}
+                        Gratuito &middot; ideal para começar a organizar torneios
+                    {% endif %}
+                </p>
+            </div>
+            <div class="plano-card-acao">
+                {% if plano_atual == "pro" %}
+                    <form action="{{ url_for('main.cancelar_minha_assinatura') }}" method="post"
+                          onsubmit="return confirm('Cancelar a assinatura Pro? Você voltará para o plano Free imediatamente.');">
+                        <button type="submit" class="btn-acao secundario">Cancelar assinatura</button>
+                    </form>
+                {% elif stripe_configurado %}
+                    <form action="{{ url_for('main.iniciar_upgrade') }}" method="post">
+                        <button type="submit" class="btn-acao">Fazer upgrade para Pro</button>
+                    </form>
+                {% else %}
+                    <button type="button" class="btn-acao" disabled title="Pagamentos ainda não configurados">
+                        Upgrade em breve
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- USO DA CONTA -->
+        <div class="app-secao" style="margin-bottom: 24px;">
+            <h3>Uso da conta</h3>
+            <div class="app-tiles" style="margin-bottom: 18px;">
+                <div class="app-tile">
+                    <div class="tile-label">Torneios criados</div>
+                    <div class="tile-valor">{{ total_torneios }}</div>
+                </div>
+                <div class="app-tile">
+                    <div class="tile-label">Jogadores cadastrados</div>
+                    <div class="tile-valor">{{ total_jogadores }}</div>
+                </div>
+                <div class="app-tile">
+                    <div class="tile-label">Membro desde</div>
+                    <div class="tile-valor" style="font-size: 1.2rem;">{{ membro_desde[:10] if membro_desde else "—" }}</div>
+                </div>
+                <div class="app-tile">
+                    <div class="tile-label">Último acesso</div>
+                    <div class="tile-valor" style="font-size: 1.2rem;">{{ ultimo_login[:10] if ultimo_login else "—" }}</div>
+                </div>
+            </div>
+
+            <div class="uso-limite">
+                <div class="uso-limite-topo">
+                    <span>Jogadores no seu maior torneio</span>
+                    <span>{{ maior_torneio_jogadores }} / {{ limite }}</span>
+                </div>
+                <div class="uso-limite-barra">
+                    <div class="uso-limite-progresso" style="width: {{ (maior_torneio_jogadores / limite * 100) if limite else 0 }}%;"></div>
+                </div>
+                {% if plano_atual != "pro" %}
+                <p class="app-vazio" style="text-align:left; padding: 10px 0 0;">
+                    Precisa de torneios maiores? O plano Pro libera até {{ limite_pro }} jogadores por torneio.
+                </p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- FUNCIONALIDADES -->
+        <div class="app-secao" style="margin-bottom: 24px;">
+            <h3>Funcionalidades por plano</h3>
+            <table class="tabela-planos">
+                <thead>
+                    <tr>
+                        <th>Recurso</th>
+                        <th class="{{ 'coluna-atual' if plano_atual == 'free' else '' }}">Free</th>
+                        <th class="{{ 'coluna-atual' if plano_atual == 'pro' else '' }}">Pro</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Jogadores por torneio</td>
+                        <td class="{{ 'coluna-atual' if plano_atual == 'free' else '' }}">até {{ limite_free }}</td>
+                        <td class="{{ 'coluna-atual' if plano_atual == 'pro' else '' }}">até {{ limite_pro }}</td>
+                    </tr>
+                    <tr>
+                        <td>Torneios criados</td>
+                        <td class="{{ 'coluna-atual' if plano_atual == 'free' else '' }}">Ilimitados</td>
+                        <td class="{{ 'coluna-atual' if plano_atual == 'pro' else '' }}">Ilimitados</td>
+                    </tr>
+                    <tr>
+                        <td>Formatos (pontos corridos, mata-mata, grupos)</td>
+                        <td class="{{ 'coluna-atual' if plano_atual == 'free' else '' }}">&#10003;</td>
+                        <td class="{{ 'coluna-atual' if plano_atual == 'pro' else '' }}">&#10003;</td>
+                    </tr>
+                    <tr>
+                        <td>Rankings em tempo real e exportação CSV</td>
+                        <td class="{{ 'coluna-atual' if plano_atual == 'free' else '' }}">&#10003;</td>
+                        <td class="{{ 'coluna-atual' if plano_atual == 'pro' else '' }}">&#10003;</td>
+                    </tr>
+                    <tr>
+                        <td>Notificações automáticas por e-mail</td>
+                        <td class="{{ 'coluna-atual' if plano_atual == 'free' else '' }}">&#10003;</td>
+                        <td class="{{ 'coluna-atual' if plano_atual == 'pro' else '' }}">&#10003;</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- CONFIGURAÇÕES AVANÇADAS -->
+        <div class="app-secao" style="margin-bottom: 24px;">
+            <h3>Configurações avançadas</h3>
+            <div class="config-linha">
+                <div>
+                    <strong>Exportar meus dados</strong>
+                    <p class="app-vazio" style="text-align:left; padding: 4px 0 0;">Baixe um CSV com todos os torneios que você criou.</p>
+                </div>
+                <a href="{{ url_for('main.exportar_dados') }}"><button class="btn-acao secundario">Exportar CSV</button></a>
+            </div>
+        </div>
+
+        <!-- ZONA DE PERIGO -->
+        <div class="app-secao zona-perigo">
+            <h3>Zona de perigo</h3>
+            <div class="config-linha">
+                <div>
+                    <strong>Apagar minha conta</strong>
+                    <p class="app-vazio" style="text-align:left; padding: 4px 0 0;">
+                        Essa ação é permanente. Seus torneios criados serão mantidos, mas perderão o vínculo com sua conta.
+                    </p>
+                </div>
+                <button type="button" class="btn-acao perigo" onclick="document.getElementById('modalApagar').classList.add('aberto')">
+                    Apagar conta
+                </button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<div class="modal-fundo" id="modalApagar">
+    <div class="modal-caixa">
+        <h3>Apagar sua conta?</h3>
+        <p>Essa ação não pode ser desfeita. Digite <strong>APAGAR</strong> abaixo para confirmar.</p>
+        <form action="{{ url_for('main.apagar_minha_conta') }}" method="post">
+            <input type="text" name="confirmacao" placeholder="Digite APAGAR" autocomplete="off" required>
+            <div class="modal-acoes">
+                <button type="button" class="btn-acao secundario" onclick="document.getElementById('modalApagar').classList.remove('aberto')">Cancelar</button>
+                <button type="submit" class="btn-acao perigo">Apagar conta</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>

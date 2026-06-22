@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Olympus Arena — Criar conta</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cadastro_jogadores.css') }}">
+    <style>
+        .card-form { max-width: 480px; }
+
+        .login-field { margin-bottom: 18px; }
+
+        .login-field label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #9ca3af;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .login-field input {
+            width: 100%;
+            height: 52px;
+            background: #0d1117;
+            border: 1.5px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 0.95rem;
+            font-family: 'Poppins', sans-serif;
+            padding: 0 18px;
+            outline: none;
+            transition: border-color 0.25s, box-shadow 0.25s;
+            box-sizing: border-box;
+        }
+
+        .login-field input:focus {
+            border-color: #f5c542;
+            box-shadow: 0 0 0 3px rgba(245, 197, 66, 0.1);
+        }
+
+        .login-field input::placeholder { color: #4b5563; font-size: 0.87rem; }
+
+        .login-footer {
+            text-align: center;
+            margin-top: 24px;
+            font-size: 0.88rem;
+            color: #6b7280;
+        }
+
+        .login-footer a {
+            color: #f5c542;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .login-footer a:hover { text-decoration: underline; }
+
+        .login-footer.erro { color: #ef4444; }
+        .login-footer.sucesso, .login-footer.aviso { color: #f5c542; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">
+        <a href="/"><h1>Olympus Arena</h1></a>
+    </div>
+    <nav id="mainNav">
+        <a href="/">Home</a>
+        <a href="/#sobre">Sobre</a>
+        <a href="/#torneios">Torneios</a>
+        <a href="/#precos">Preços</a>
+        <a href="/#contato">Contato</a>
+        <a href="/cadastro" class="btn-header">Criar Torneio</a>
+    </nav>
+    <button class="menu-mobile" id="menuMobile" aria-label="Abrir menu">&#9776;</button>
+</header>
+
+<div class="page-cadastro">
+    <div class="card-form">
+
+        <div class="card-form-header">
+            <h1>OLYMPUS ARENA</h1>
+            <p>Crie sua conta para continuar</p>
+        </div>
+
+        {% with mensagens = get_flashed_messages(with_categories=true) %}
+            {% for categoria, mensagem in mensagens %}
+                <p class="login-footer {{ categoria }}">
+                    {{ mensagem }}
+                </p>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="post">
+            <div class="login-field">
+                <label for="nome">Nome</label>
+                <input type="text" id="nome" name="nome" placeholder="Seu nome" required>
+            </div>
+            <div class="login-field">
+                <label for="email">E-mail</label>
+                <input type="email" id="email" name="email" placeholder="voce@exemplo.com" required>
+            </div>
+            <div class="login-field">
+                <label for="senha">Senha</label>
+                <input type="password" id="senha" name="senha" placeholder="••••••••" required minlength="6">
+            </div>
+            <button type="submit" class="btn-gerar" style="width:100%;">CRIAR CONTA</button>
+        </form>
+
+        <p class="login-footer">
+            Já tem conta? <a href="{{ url_for('auth.login') }}">Entrar</a>
+        </p>
+
+    </div>
+</div>
+
+<script>
+    const menuBtn = document.getElementById('menuMobile');
+    const nav = document.getElementById('mainNav');
+    menuBtn.addEventListener('click', () => nav.classList.toggle('open'));
+</script>
+
+</body>
+</html>

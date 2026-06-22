@@ -87,11 +87,13 @@ class GerenciadorPartidas:
             self.db.rollback()
             return False
 
-    def registrar_walkover(self, partida_id, vencedor_id):
-        """Marca a partida como concluída sem alterar o ranking.
+    def registrar_walkover(self, partida_id, vencedor_id, torneio_id):
+        """Marca a partida como concluída e credita a vitória no ranking.
 
-        Usado para byes em mata-mata: o jogador avança sem que a
-        'vitória' contra o jogador fantasma conte pontos no ranking.
+        Usado para byes em mata-mata: o jogador avança contra o jogador
+        fantasma, mas a vitória conta no ranking — sem isso, quem recebe
+        um bye pode aparecer atrás de quem ele eliminou (ou até do
+        vice-campeão) na classificação, mesmo sendo o campeão.
         """
         try:
             self.cursor.execute("""
@@ -100,6 +102,7 @@ class GerenciadorPartidas:
                 WHERE id = ? AND status = 'pendente'
             """, (vencedor_id, partida_id))
             self.db.commit()
+            self._adicionar_pontos_ranking(torneio_id, vencedor_id, 3, vitorias=1)
             return True
         except Exception as e:
             print(f"Erro ao registrar walkover: {e}")

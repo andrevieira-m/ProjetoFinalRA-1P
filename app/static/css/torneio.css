@@ -267,6 +267,185 @@
     background: #161b22 !important;
 }
 
+/* ============================
+   BRACKET VISUAL (chave desenhada)
+   ============================ */
+.bracket {
+    display: flex;
+    gap: 30px;
+    overflow-x: auto;
+    padding: 8px 2px 24px;
+}
+
+.bracket-coluna {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    gap: 18px;
+    min-width: 215px;
+}
+
+.bracket-coluna-titulo {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #f5c542;
+    text-align: center;
+    margin-bottom: 2px;
+}
+
+.bracket-jogo {
+    background: #161b22;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+}
+
+.bracket-jogo.concluida {
+    border-color: rgba(245, 197, 66, 0.18);
+}
+
+.bracket-linha {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+}
+
+.bracket-linha + .bracket-linha {
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.bracket-nome {
+    font-size: 0.85rem;
+    color: #d1d5db;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.bracket-linha.vencedor .bracket-nome {
+    color: #f5c542;
+    font-weight: 700;
+}
+
+.bracket-linha.eliminado .bracket-nome {
+    color: #6b7280;
+}
+
+.bracket-bye {
+    color: #4b5563;
+    font-style: italic;
+}
+
+.bracket-placar {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #f5c542;
+    min-width: 18px;
+    text-align: center;
+}
+
+.bracket-linha input[type="number"] {
+    width: 46px;
+    height: 30px;
+    background: #0d1117;
+    border: 1px solid rgba(245, 197, 66, 0.25);
+    border-radius: 6px;
+    color: #fff;
+    text-align: center;
+    font-size: 0.9rem;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600;
+    outline: none;
+    -moz-appearance: textfield;
+}
+
+.bracket-linha input[type="number"]::-webkit-outer-spin-button,
+.bracket-linha input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.bracket-linha input[type="number"]:focus {
+    border-color: #f5c542;
+    box-shadow: 0 0 0 2px rgba(245, 197, 66, 0.15);
+}
+
+/* Link público compartilhável */
+.share-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: #161b22;
+    border: 1px solid rgba(245, 197, 66, 0.18);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 28px;
+}
+
+.share-box .share-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #9ca3af;
+}
+
+.share-box input {
+    flex: 1;
+    min-width: 180px;
+    background: #0d1117;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    color: #d1d5db;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.82rem;
+    padding: 8px 10px;
+}
+
+.share-box button {
+    background: #f5c542;
+    color: #0d1117;
+    border: none;
+    border-radius: 6px;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 700;
+    font-size: 0.8rem;
+    padding: 8px 16px;
+    cursor: pointer;
+}
+
+/* Tag "ao vivo" do ranking */
+.ao-vivo {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #ef4444;
+}
+
+.ao-vivo .ponto {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ef4444;
+    animation: pulso 1.4s ease-in-out infinite;
+}
+
+@keyframes pulso {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.25; }
+}
+
 /* Responsivo */
 @media (max-width: 768px) {
     .page-torneio {
@@ -296,5 +475,9 @@
     .btn-encerrar {
         width: 100%;
         justify-content: center;
+    }
+
+    .bracket-coluna {
+        min-width: 180px;
     }
 }

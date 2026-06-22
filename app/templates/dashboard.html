@@ -31,11 +31,11 @@
             <span class="nav-icone">&#9776;</span> Usuários
         </a>
         {% endif %}
-        <a href="{{ url_for('main.index') }}#precos">
+        <a href="{{ url_for('main.plano_assinatura') }}">
             <span class="nav-icone">&#9733;</span> Plano e Assinatura
         </a>
-        <a href="{{ url_for('main.index') }}">
-            <span class="nav-icone">&#8617;</span> Voltar ao site
+        <a href="{{ url_for('main.index', ver=1) }}">
+            <span class="nav-icone">&#8592;</span> Voltar ao site
         </a>
     </nav>
 

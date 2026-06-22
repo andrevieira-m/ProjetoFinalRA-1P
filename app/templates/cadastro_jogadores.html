@@ -60,9 +60,26 @@
         }
 
         #campos-jogadores .jogadores-grid { margin-bottom: 0; }
+
+        .btn-voltar-top {
+            position: fixed;
+            top: 20px; left: 20px;
+            background: transparent;
+            border: 1px solid #374151;
+            color: #9ca3af;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-family: Poppins; font-weight: 600; font-size: 0.85rem;
+            cursor: pointer;
+            transition: color 0.2s, border-color 0.2s;
+            z-index: 100; text-decoration: none; display: inline-block;
+        }
+        .btn-voltar-top:hover { color: #d1d5db; border-color: #4b5563; }
     </style>
 </head>
 <body>
+
+<a href="{{ url_for('main.dashboard') }}" class="btn-voltar-top">← Voltar ao painel</a>
 
 <header>
     <div class="logo">
@@ -103,6 +120,7 @@
                         style="width: 100%; padding: 12px; background: #0d1117; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; color: #fff; font-family: Poppins; font-size: 0.95rem;">
                     <option value="pontos_corridos">Pontos corridos (todos contra todos)</option>
                     <option value="mata_mata">Mata-mata (eliminação direta)</option>
+                    <option value="eliminacao_dupla">Eliminação dupla (com repescagem)</option>
                     <option value="grupos">Grupos + mata-mata</option>
                 </select>
             </div>
@@ -112,6 +130,21 @@
                 <input type="number" id="input-num-grupos" min="2" max="8" value="2"
                        style="width: 100%; padding: 12px; background: #0d1117; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; color: #fff; font-family: Poppins; font-size: 0.95rem; text-align: center;">
                 <p class="picker-info" style="margin-top: 8px;">Os 2 melhores de cada grupo avançam para o mata-mata.</p>
+            </div>
+
+            <div id="bloco-mata-mata" style="margin-bottom: 28px; text-align: left; display: none;">
+                <label style="display:flex; align-items:center; gap:10px; color:#d1d5db; font-size:0.88rem; margin-bottom:12px; cursor:pointer;">
+                    <input type="checkbox" id="check-ida-volta" style="width:16px; height:16px; accent-color:#f5c542;">
+                    Ida e volta (cada confronto vale dois jogos, soma o placar)
+                </label>
+                <label style="display:flex; align-items:center; gap:10px; color:#d1d5db; font-size:0.88rem; cursor:pointer;">
+                    <input type="checkbox" id="check-terceiro" style="width:16px; height:16px; accent-color:#f5c542;">
+                    Gerar disputa de 3º lugar
+                </label>
+            </div>
+
+            <div id="bloco-dupla-info" style="margin-bottom: 28px; text-align: left; display: none;">
+                <p class="picker-info" style="margin: 0;">A eliminação dupla exige um número de jogadores potência de 2 (4, 8, 16, 32). Quem perde uma vez cai na repescagem; só sai quem perde duas.</p>
             </div>
 
             <div style="margin-bottom: 28px;">
@@ -137,6 +170,8 @@
                 <input type="hidden" name="nome_torneio" id="nome_torneio_hidden">
                 <input type="hidden" name="formato" id="formato_hidden">
                 <input type="hidden" name="num_grupos" id="num_grupos_hidden">
+                <input type="hidden" name="ida_volta" id="ida_volta_hidden">
+                <input type="hidden" name="terceiro_lugar" id="terceiro_hidden">
                 <div id="campos-jogadores" style="display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 28px;"></div>
                 <button type="submit" class="btn-gerar">GERAR TORNEIO</button>
             </form>
@@ -160,11 +195,23 @@
     const inputFormato     = document.getElementById('input-formato');
     const inputNumGrupos   = document.getElementById('input-num-grupos');
     const blocoGrupos      = document.getElementById('bloco-grupos');
+    const blocoMataMata    = document.getElementById('bloco-mata-mata');
+    const blocoDuplaInfo   = document.getElementById('bloco-dupla-info');
+    const checkIdaVolta    = document.getElementById('check-ida-volta');
+    const checkTerceiro    = document.getElementById('check-terceiro');
     const hiddenFormato    = document.getElementById('formato_hidden');
     const hiddenNumGrupos  = document.getElementById('num_grupos_hidden');
+    const hiddenIdaVolta   = document.getElementById('ida_volta_hidden');
+    const hiddenTerceiro   = document.getElementById('terceiro_hidden');
+
+    function formatoEhEliminacao() {
+        return inputFormato.value === 'mata_mata' || inputFormato.value === 'eliminacao_dupla';
+    }
 
     function atualizarFormato() {
         blocoGrupos.style.display = inputFormato.value === 'grupos' ? 'block' : 'none';
+        blocoMataMata.style.display = inputFormato.value === 'mata_mata' ? 'block' : 'none';
+        blocoDuplaInfo.style.display = inputFormato.value === 'eliminacao_dupla' ? 'block' : 'none';
     }
 
     function partidas(x) { return (x * (x - 1)) / 2; }
@@ -190,7 +237,11 @@
         hiddenNome.value = nomeTorneio;
         hiddenFormato.value = inputFormato.value;
         hiddenNumGrupos.value = inputNumGrupos.value;
+        hiddenIdaVolta.value = (inputFormato.value === 'mata_mata' && checkIdaVolta.checked) ? '1' : '';
+        hiddenTerceiro.value = (inputFormato.value === 'mata_mata' && checkTerceiro.checked) ? '1' : '';
         camposDiv.innerHTML = '';
+
+        const usaSeed = formatoEhEliminacao();
 
         for (let i = 1; i <= n; i++) {
             const wrapper = document.createElement('div');
@@ -212,6 +263,20 @@
                 'border:1px solid rgba(255,255,255,0.06);border-radius:8px;color:#9ca3af;' +
                 'font-family:Poppins;font-size:0.8rem;');
             camposDiv.appendChild(emailInput);
+
+            if (usaSeed) {
+                const seedInput = document.createElement('input');
+                seedInput.type = 'number';
+                seedInput.name = 'seed' + i;
+                seedInput.min = '1';
+                seedInput.placeholder = 'Força / cabeça-de-chave (opcional — 1 = mais forte)';
+                seedInput.autocomplete = 'off';
+                seedInput.setAttribute('style',
+                    'width:100%;padding:9px 12px;background:#0d1117;' +
+                    'border:1px solid rgba(255,255,255,0.06);border-radius:8px;color:#9ca3af;' +
+                    'font-family:Poppins;font-size:0.8rem;');
+                camposDiv.appendChild(seedInput);
+            }
         }
 
         const p = partidas(n);

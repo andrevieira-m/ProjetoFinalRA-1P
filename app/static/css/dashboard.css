@@ -324,6 +324,191 @@ body.app-shell {
     padding: 24px 0;
 }
 
+/* ============================
+   PLANO E ASSINATURA
+   ============================ */
+
+.plano-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    background: #161b22;
+    border: 1px solid rgba(245, 197, 66, 0.12);
+    border-radius: 14px;
+    padding: 26px 28px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+}
+
+.plano-card.pro {
+    border-color: rgba(245, 197, 66, 0.4);
+    background: linear-gradient(135deg, #161b22 0%, rgba(245, 197, 66, 0.06) 100%);
+}
+
+.plano-card-tag {
+    color: #6b7280;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.plano-card-info h2 {
+    color: #fff;
+    font-size: 1.8rem;
+    font-weight: 800;
+    margin: 4px 0 6px;
+}
+
+.plano-card-info p {
+    color: #9ca3af;
+    font-size: 0.9rem;
+}
+
+.btn-acao[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.uso-limite-topo {
+    display: flex;
+    justify-content: space-between;
+    color: #9ca3af;
+    font-size: 0.85rem;
+    margin-bottom: 8px;
+}
+
+.uso-limite-barra {
+    height: 8px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.06);
+    overflow: hidden;
+}
+
+.uso-limite-progresso {
+    height: 100%;
+    background: #f5c542;
+    border-radius: 6px;
+}
+
+.tabela-planos {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.tabela-planos th,
+.tabela-planos td {
+    padding: 12px 14px;
+    text-align: center;
+    font-size: 0.88rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.tabela-planos th:first-child,
+.tabela-planos td:first-child {
+    text-align: left;
+    color: #fff;
+}
+
+.tabela-planos th {
+    color: #6b7280;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.5px;
+}
+
+.tabela-planos td {
+    color: #9ca3af;
+}
+
+.tabela-planos td.coluna-atual,
+.tabela-planos th.coluna-atual {
+    color: #f5c542;
+    font-weight: 700;
+}
+
+.config-linha {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.config-linha strong {
+    color: #fff;
+    font-size: 0.95rem;
+}
+
+.zona-perigo {
+    border-color: rgba(239, 68, 68, 0.25) !important;
+}
+
+.zona-perigo h3 {
+    color: #ef4444;
+}
+
+.btn-acao.perigo {
+    background: #ef4444;
+    color: #fff;
+}
+
+.btn-acao.perigo:hover {
+    box-shadow: 0 8px 20px rgba(239, 68, 68, 0.3);
+}
+
+.modal-fundo {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+}
+
+.modal-fundo.aberto {
+    display: flex;
+}
+
+.modal-caixa {
+    background: #161b22;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    border-radius: 14px;
+    padding: 26px 28px;
+    max-width: 380px;
+    width: 90%;
+}
+
+.modal-caixa h3 {
+    color: #fff;
+    margin-bottom: 10px;
+}
+
+.modal-caixa p {
+    color: #9ca3af;
+    font-size: 0.88rem;
+    margin-bottom: 16px;
+}
+
+.modal-caixa input {
+    width: 100%;
+    background: #0d1117;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    color: #fff;
+    padding: 10px 12px;
+    font-family: 'Poppins', sans-serif;
+    margin-bottom: 16px;
+}
+
+.modal-acoes {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
 @media (max-width: 860px) {
     .app-sidebar {
         transform: translateX(-100%);

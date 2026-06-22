@@ -65,6 +65,21 @@ def criar_tabelas():
             "ALTER TABLE torneios ADD COLUMN campeao_notificado INTEGER DEFAULT 0"
         )
 
+    # Link público compartilhável (/t/<slug>)
+    if not _coluna_existe(cursor, "torneios", "slug"):
+        cursor.execute("ALTER TABLE torneios ADD COLUMN slug TEXT")
+
+    # Mata-mata: confronto decidido em dois jogos (ida e volta) somando o placar
+    if not _coluna_existe(cursor, "torneios", "ida_volta"):
+        cursor.execute("ALTER TABLE torneios ADD COLUMN ida_volta INTEGER DEFAULT 0")
+
+    # Mata-mata: gerar disputa de 3º lugar entre os perdedores da semifinal
+    if not _coluna_existe(cursor, "torneios", "terceiro_lugar"):
+        cursor.execute("ALTER TABLE torneios ADD COLUMN terceiro_lugar INTEGER DEFAULT 0")
+
+    if not _coluna_existe(cursor, "usuarios", "senha_hash"):
+        cursor.execute("ALTER TABLE usuarios ADD COLUMN senha_hash TEXT")
+
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS jogadores (
             id              INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -82,6 +97,10 @@ def criar_tabelas():
     if not _coluna_existe(cursor, "jogadores", "grupo"):
         cursor.execute("ALTER TABLE jogadores ADD COLUMN grupo TEXT")
 
+    # Cabeça-de-chave: ordem de força informada na inscrição (1 = mais forte)
+    if not _coluna_existe(cursor, "jogadores", "seed"):
+        cursor.execute("ALTER TABLE jogadores ADD COLUMN seed INTEGER")
+
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS fases (
             id              INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -93,6 +112,11 @@ def criar_tabelas():
             FOREIGN KEY (torneio_id) REFERENCES torneios(id)
         )
     """)
+
+    # Qual chave a fase pertence: principal (vencedores), perdedores (LB da
+    # eliminação dupla), grande_final ou terceiro (disputa de 3º lugar).
+    if not _coluna_existe(cursor, "fases", "chave"):
+        cursor.execute("ALTER TABLE fases ADD COLUMN chave TEXT DEFAULT 'principal'")
 
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS partidas (
@@ -153,6 +177,7 @@ def criar_tabelas():
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_ranking_torneio ON ranking(torneio_id)")
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_ranking_jogador ON ranking(jogador_id)")
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_torneios_criador ON torneios(criador_id)")
+    cursor.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_torneios_slug ON torneios(slug) WHERE slug IS NOT NULL")
     cursor.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_usuarios_email ON usuarios(email)")
     cursor.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_usuarios_google_id ON usuarios(google_id)")
 

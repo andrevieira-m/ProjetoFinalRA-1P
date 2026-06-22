@@ -1,0 +1,36 @@
+{# Chave desenhada (bracket). Espera: secoes; opcional pode_editar. #}
+{% set ev = pode_editar|default(false) %}
+<div class="bracket">
+    {% for secao in secoes %}
+    <div class="bracket-coluna">
+        <div class="bracket-coluna-titulo">{{ secao.titulo }}</div>
+        {% for p in secao.partidas %}
+            {% set concl = p.status == 'concluida' %}
+            {% set j1_venc = concl and ((p.placar1 is not none and p.placar2 is not none and p.placar1 > p.placar2) or p.j2_status == 'bye') %}
+            {% set j2_venc = concl and ((p.placar1 is not none and p.placar2 is not none and p.placar2 > p.placar1) or p.j1_status == 'bye') %}
+            <div class="bracket-jogo {% if concl %}concluida{% endif %}">
+                <div class="bracket-linha {% if j1_venc %}vencedor{% elif concl %}eliminado{% endif %}">
+                    <span class="bracket-nome {% if p.j1_status == 'bye' %}bracket-bye{% endif %}">{{ p.jogador1_nome }}</span>
+                    {% if concl %}
+                        <span class="bracket-placar">{{ p.placar1 if p.placar1 is not none else '—' }}</span>
+                    {% elif ev %}
+                        <input type="number" name="placar1_{{ p.id }}" min="0" inputmode="numeric">
+                    {% else %}
+                        <span class="bracket-placar">·</span>
+                    {% endif %}
+                </div>
+                <div class="bracket-linha {% if j2_venc %}vencedor{% elif concl %}eliminado{% endif %}">
+                    <span class="bracket-nome {% if p.j2_status == 'bye' %}bracket-bye{% endif %}">{{ p.jogador2_nome }}</span>
+                    {% if concl %}
+                        <span class="bracket-placar">{{ p.placar2 if p.placar2 is not none else '—' }}</span>
+                    {% elif ev %}
+                        <input type="number" name="placar2_{{ p.id }}" min="0" inputmode="numeric">
+                    {% else %}
+                        <span class="bracket-placar">·</span>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+    {% endfor %}
+</div>

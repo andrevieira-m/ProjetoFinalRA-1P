@@ -8,8 +8,11 @@ from app.utils.gerenciador_torneio import (
     gerar_rodadas_round_robin,
     distribuir_em_grupos,
     nome_fase_por_jogadores,
+    ordem_seeds,
+    pares_por_seed,
 )
 from app.utils import planos
+from app.utils.slugs import slugificar, gerar_slug_unico
 
 
 # ─────────────────────────── Funções puras ───────────────────────────
@@ -143,6 +146,37 @@ def test_mata_mata_impar_gera_bye(db):
     assert "(bye)" not in nomes
 
 
+def test_campeao_com_bye_fica_em_primeiro_no_ranking(db):
+    """Regressão: a vitória por bye precisa contar no ranking, senão o
+    campeão pode aparecer atrás de quem ele eliminou na classificação."""
+    gt, tid = _criar_com_jogadores(["A", "B", "C"], "eliminacao")
+    conn = conectar()
+    ids = {
+        r["nome"]: r["id"]
+        for r in conn.execute("SELECT id, nome FROM jogadores WHERE torneio_id = ?", (tid,))
+    }
+    gp = GerenciadorPartidas(conn)
+
+    # Rodada 1: A recebe bye e avança direto; B vence C.
+    bye_id = gt._obter_ou_criar_bye(conn, tid)
+    p_bye = gp.criar_partida(tid, ids["A"], bye_id, rodada=1)
+    gp.registrar_walkover(p_bye, ids["A"], tid)
+
+    p1 = gp.criar_partida(tid, ids["B"], ids["C"])
+    gp.registrar_resultado(p1, vencedor_id=ids["B"], placar1=3, placar2=0)
+
+    # Final: A (que veio de bye) vence B.
+    p_final = gp.criar_partida(tid, ids["A"], ids["B"])
+    gp.registrar_resultado(p_final, vencedor_id=ids["A"], placar1=1, placar2=0)
+
+    ranking = gp.obter_ranking_torneio(tid)
+    conn.close()
+
+    assert ranking[0]["nome"] == "A"
+    assert ranking[0]["vitorias"] == 2  # bye + final
+    assert ranking[1]["nome"] == "B"
+
+
 # ─────────────────────────── Ranking / desempate ───────────────────────────
 
 def test_ranking_desempata_por_saldo(db):
@@ -250,3 +284,245 @@ def test_email_noop_sem_smtp(db):
         assert notificacoes.smtp_configurado() is False
         # Sem SMTP configurado, não lança exceção e retorna False
         assert notificacoes.enviar_email("x@y.com", "Assunto", "Corpo") is False
+
+
+# ─────────────────────── Helpers das features novas ───────────────────────
+
+def _partidas_pares(tid):
+    """Confrontos atuais como conjunto de frozensets {jogador1, jogador2}."""
+    conn = conectar()
+    rows = conn.execute(
+        "SELECT jogador1_id, jogador2_id FROM partidas WHERE torneio_id = ?", (tid,)
+    ).fetchall()
+    conn.close()
+    return [frozenset((r["jogador1_id"], r["jogador2_id"])) for r in rows]
+
+
+def _ids_por_nome(tid):
+    conn = conectar()
+    rows = conn.execute(
+        "SELECT id, nome FROM jogadores WHERE torneio_id = ?", (tid,)
+    ).fetchall()
+    conn.close()
+    return {r["nome"]: r["id"] for r in rows}
+
+
+def _definir_seeds(tid, ordem_nomes):
+    conn = conectar()
+    for i, nome in enumerate(ordem_nomes, 1):
+        conn.execute(
+            "UPDATE jogadores SET seed = ? WHERE torneio_id = ? AND nome = ?",
+            (i, tid, nome),
+        )
+    conn.commit()
+    conn.close()
+
+
+def _ligar_flag(tid, **colunas):
+    conn = conectar()
+    for col, val in colunas.items():
+        conn.execute(f"UPDATE torneios SET {col} = ? WHERE id = ?", (val, tid))
+    conn.commit()
+    conn.close()
+
+
+def _jogar_dupla_ate_fim(gt, tid, limite=60):
+    """Joga todas as pendentes (jogador1 vence) e avança até finalizar."""
+    for _ in range(limite):
+        conn = conectar()
+        gp = GerenciadorPartidas(conn)
+        pendentes = gp.obter_partidas_pendentes(tid)
+        for p in pendentes:
+            gp.registrar_resultado(
+                p["id"], vencedor_id=p["jogador1_id"], placar1=2, placar2=1
+            )
+        conn.close()
+        gt.avancar_eliminacao_dupla(tid)
+        if _status_torneio(tid) == "finalizado":
+            return True
+    return False
+
+
+# ─────────────────────── Seeds / chaveamento ───────────────────────
+
+def test_ordem_seeds_padrao():
+    assert ordem_seeds(2) == [1, 2]
+    assert ordem_seeds(4) == [1, 4, 2, 3]
+    assert ordem_seeds(8) == [1, 8, 4, 5, 2, 7, 3, 6]
+
+
+def test_pares_por_seed_com_bye():
+    # 3 jogadores em 4 vagas: o seed 1 pega o bye (None)
+    pares = pares_por_seed(["a", "b", "c"])
+    assert (("a", None) in pares) or (("a", None) == pares[0])
+    assert ("b", "c") in pares or ("c", "b") in pares
+
+
+def test_bracket_com_seeds_respeita_forca(db):
+    gt, tid = _criar_com_jogadores(["A", "B", "C", "D"], "eliminacao")
+    _definir_seeds(tid, ["A", "B", "C", "D"])  # A=1 (mais forte) ... D=4
+    assert gt.gerar_bracket(tid)
+
+    ids = _ids_por_nome(tid)
+    pares = _partidas_pares(tid)
+    # 1 vs 4 e 2 vs 3: A enfrenta D, B enfrenta C
+    assert frozenset((ids["A"], ids["D"])) in pares
+    assert frozenset((ids["B"], ids["C"])) in pares
+
+
+# ─────────────────────── Ida e volta ───────────────────────
+
+def _jogar_leg(gp, leg, alvo, gols_alvo, gols_outro):
+    """Registra um jogo na perspectiva do jogador `alvo`."""
+    if gols_alvo == gols_outro:
+        vencedor = None
+        empate = True
+    else:
+        vencedor = alvo if gols_alvo > gols_outro else _outro(leg, alvo)
+        empate = False
+    if leg["jogador1_id"] == alvo:
+        gp.registrar_resultado(leg["id"], vencedor_id=vencedor, empate=empate,
+                               placar1=gols_alvo, placar2=gols_outro)
+    else:
+        gp.registrar_resultado(leg["id"], vencedor_id=vencedor, empate=empate,
+                               placar1=gols_outro, placar2=gols_alvo)
+
+
+def _outro(leg, jogador):
+    return leg["jogador2_id"] if leg["jogador1_id"] == jogador else leg["jogador1_id"]
+
+
+def test_ida_volta_gera_dois_jogos_e_soma(db):
+    gt, tid = _criar_com_jogadores(["A", "B", "C", "D"], "eliminacao")
+    _ligar_flag(tid, ida_volta=1)
+    _definir_seeds(tid, ["A", "B", "C", "D"])  # A vs D, B vs C
+    assert gt.gerar_bracket(tid)
+
+    ids = _ids_por_nome(tid)
+    assert len(_partidas_pares(tid)) == 4  # 2 confrontos × 2 jogos
+
+    conn = conectar()
+    gp = GerenciadorPartidas(conn)
+    legs_ad = conn.execute(
+        "SELECT id, jogador1_id, jogador2_id FROM partidas "
+        "WHERE torneio_id = ? AND jogador1_id IN (?,?) AND jogador2_id IN (?,?) "
+        "ORDER BY id",
+        (tid, ids["A"], ids["D"], ids["A"], ids["D"]),
+    ).fetchall()
+
+    # A perde o 1º jogo 0x3, mas vence o 2º 5x0 → agregado 5x3 e avança
+    _jogar_leg(gp, legs_ad[0], ids["A"], 0, 3)
+    _jogar_leg(gp, legs_ad[1], ids["A"], 5, 0)
+
+    for p in gp.obter_partidas_pendentes(tid):  # confronto B x C
+        gp.registrar_resultado(p["id"], vencedor_id=p["jogador1_id"], placar1=1, placar2=0)
+    conn.close()
+
+    assert gt.avancar_fase(tid)  # gera a final com os agregados
+    finais = _partidas_pares(tid)
+    assert any(ids["A"] in par for par in finais)  # A (perdeu 1 jogo) está na final
+
+
+# ─────────────────────── Disputa de 3º lugar ───────────────────────
+
+def test_terceiro_lugar_cria_fase(db):
+    gt, tid = _criar_com_jogadores(["A", "B", "C", "D"], "eliminacao")
+    _ligar_flag(tid, terceiro_lugar=1)
+    _definir_seeds(tid, ["A", "B", "C", "D"])
+    assert gt.gerar_bracket(tid)
+    _jogar_pendentes(tid)  # semifinais
+    assert gt.avancar_fase(tid)  # cria final + disputa de 3º lugar
+
+    conn = conectar()
+    terceiro = conn.execute(
+        "SELECT COUNT(*) FROM fases WHERE torneio_id = ? AND chave = 'terceiro'", (tid,)
+    ).fetchone()[0]
+    conn.close()
+    assert terceiro == 1
+
+
+# ─────────────────────── Eliminação dupla ───────────────────────
+
+def test_eliminacao_dupla_exige_potencia_de_dois(db):
+    gt, tid = _criar_com_jogadores(["A", "B", "C"], "eliminacao_dupla")
+    assert gt.gerar_eliminacao_dupla(tid) is False  # 3 não é potência de 2
+
+
+def test_eliminacao_dupla_4_ate_campeao(db):
+    gt, tid = _criar_com_jogadores(["A", "B", "C", "D"], "eliminacao_dupla")
+    _definir_seeds(tid, ["A", "B", "C", "D"])
+    assert gt.gerar_eliminacao_dupla(tid)
+    assert _jogar_dupla_ate_fim(gt, tid)
+    assert _status_torneio(tid) == "finalizado"
+    assert gt.obter_campeao(tid) is not None
+
+
+def test_eliminacao_dupla_8_ate_campeao(db):
+    nomes = [f"J{i}" for i in range(1, 9)]
+    gt, tid = _criar_com_jogadores(nomes, "eliminacao_dupla")
+    _definir_seeds(tid, nomes)
+    assert gt.gerar_eliminacao_dupla(tid)
+    assert _jogar_dupla_ate_fim(gt, tid)
+    assert _status_torneio(tid) == "finalizado"
+
+    # Estrutura: chave de perdedores existe com 4 rodadas e há grande final
+    conn = conectar()
+    lb = conn.execute(
+        "SELECT COUNT(*) FROM fases WHERE torneio_id = ? AND chave = 'perdedores'", (tid,)
+    ).fetchone()[0]
+    gf = conn.execute(
+        "SELECT COUNT(*) FROM fases WHERE torneio_id = ? AND chave = 'grande_final'", (tid,)
+    ).fetchone()[0]
+    conn.close()
+    assert lb == 4
+    assert gf == 1
+
+
+# ─────────────────────── Desistência / W.O. ───────────────────────
+
+def test_desistencia_da_wo_ao_oponente(db):
+    gt, tid = _criar_com_jogadores(["A", "B", "C"], "pontos_corridos")
+    conn = conectar()
+    gp = GerenciadorPartidas(conn)
+    rodadas = gerar_rodadas_round_robin(
+        [r["id"] for r in conn.execute(
+            "SELECT id FROM jogadores WHERE torneio_id = ? ORDER BY id", (tid,))]
+    )
+    for n, parts in enumerate(rodadas, 1):
+        for j1, j2 in parts:
+            gp.criar_partida(tid, j1, j2, rodada=n)
+    conn.close()
+
+    ids = _ids_por_nome(tid)
+    resolvidos = gt.desistir_jogador(tid, ids["A"])
+    assert resolvidos == 2  # A tinha 2 jogos pendentes
+
+    conn = conectar()
+    status_a = conn.execute(
+        "SELECT status FROM jogadores WHERE id = ?", (ids["A"],)
+    ).fetchone()[0]
+    pendentes_a = conn.execute(
+        "SELECT COUNT(*) FROM partidas WHERE status = 'pendente' "
+        "AND (jogador1_id = ? OR jogador2_id = ?)",
+        (ids["A"], ids["A"]),
+    ).fetchone()[0]
+    conn.close()
+    assert status_a == "desistente"
+    assert pendentes_a == 0
+
+
+# ─────────────────────── Slug do link público ───────────────────────
+
+def test_slugificar():
+    assert slugificar("Copa do Bairro 2025!") == "copa-do-bairro-2025"
+    assert slugificar("Ação & Força") == "acao-forca"
+    assert slugificar("") == "torneio"
+
+
+def test_slug_unico_incrementa(db):
+    conn = conectar()
+    conn.execute("INSERT INTO torneios (nome, slug) VALUES ('Copa', 'copa')")
+    conn.commit()
+    s = gerar_slug_unico(conn, "Copa")
+    conn.close()
+    assert s == "copa-2"

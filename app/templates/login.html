@@ -65,6 +65,9 @@
         }
 
         .login-footer a:hover { text-decoration: underline; }
+
+        .login-footer.erro { color: #ef4444; }
+        .login-footer.sucesso, .login-footer.aviso { color: #f5c542; }
     </style>
 </head>
 <body>
@@ -94,7 +97,7 @@
 
         {% with mensagens = get_flashed_messages(with_categories=true) %}
             {% for categoria, mensagem in mensagens %}
-                <p class="login-footer" style="color: {% if categoria == 'erro' %}#ef4444{% else %}#f5c542{% endif %};">
+                <p class="login-footer {{ categoria }}">
                     {{ mensagem }}
                 </p>
             {% endfor %}
@@ -112,6 +115,14 @@
             <button type="submit" class="btn-gerar" style="width:100%;">ENTRAR</button>
         </form>
 
+        {% if oauth_configurado %}
+        <hr class="login-divider">
+        <form method="get" action="{{ url_for('auth.login_google') }}" style="width:100%;">
+            <button type="submit" class="btn-gerar" style="width:100%; background:#4285f4;">
+                ENTRAR COM GOOGLE
+            </button>
+        </form>
+        {% endif %}
 
         <p class="login-footer">
             Não tem conta? <a href="{{ url_for('auth.registrar') }}">Cadastre-se</a>

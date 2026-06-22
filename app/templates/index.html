@@ -23,6 +23,7 @@
         <a href="/cadastro" class="btn-header">Criar Torneio</a>
         {% if g.usuario %}
             <span>{{ g.usuario.nome }} ({{ g.usuario.role }})</span>
+            <a href="{{ url_for('main.dashboard') }}" class="btn-header">Ir para o Painel</a>
             <form action="{{ url_for('auth.logout') }}" method="post" style="display:inline;">
                 <button class="login-btn" type="submit">Sair</button>
             </form>

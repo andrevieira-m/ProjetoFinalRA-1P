@@ -1,3 +1,4 @@
+import stripe
 from flask import current_app
 
 from app.utils.database import conectar
@@ -9,7 +10,10 @@ PRECO_PRO_CENTAVOS = 4900  # R$ 49,00/mês
 
 
 def stripe_configurado():
-    return bool(current_app.config.get("STRIPE_SECRET_KEY"))
+    return bool(
+        current_app.config.get("STRIPE_SECRET_KEY")
+        and current_app.config.get("STRIPE_PRICE_ID_PRO")
+    )
 
 
 def obter_plano(usuario_id):
@@ -31,6 +35,21 @@ def obter_plano(usuario_id):
 
 def eh_pro(usuario_id):
     return obter_plano(usuario_id) == "pro"
+
+
+def obter_assinatura(usuario_id):
+    """Retorna o registro completo de assinatura do usuário, se existir."""
+    conn = conectar()
+    linha = conn.execute(
+        """
+        SELECT plano, status, stripe_customer_id, stripe_subscription_id,
+               data_criacao, data_atualizacao
+        FROM assinaturas WHERE usuario_id = ?
+        """,
+        (usuario_id,),
+    ).fetchone()
+    conn.close()
+    return dict(linha) if linha else None
 
 
 def limite_jogadores(usuario_id):
@@ -106,3 +125,47 @@ def buscar_usuario_id_por_stripe_customer(stripe_customer_id):
     ).fetchone()
     conn.close()
     return linha["usuario_id"] if linha else None
+
+
+def criar_sessao_checkout(usuario_id, email, success_url, cancel_url):
+    """Cria uma sessão do Stripe Checkout para assinar o plano Pro."""
+    stripe.api_key = current_app.config["STRIPE_SECRET_KEY"]
+    return stripe.checkout.Session.create(
+        mode="subscription",
+        payment_method_types=["card"],
+        line_items=[{"price": current_app.config["STRIPE_PRICE_ID_PRO"], "quantity": 1}],
+        customer_email=email,
+        client_reference_id=str(usuario_id),
+        success_url=success_url,
+        cancel_url=cancel_url,
+    )
+
+
+def confirmar_checkout(session_id, usuario_id):
+    """Confirma uma sessão de checkout concluída e ativa o plano Pro."""
+    stripe.api_key = current_app.config["STRIPE_SECRET_KEY"]
+    sessao = stripe.checkout.Session.retrieve(session_id)
+
+    if sessao.client_reference_id != str(usuario_id) or sessao.payment_status != "paid":
+        return False
+
+    ativar_assinatura_pro(
+        usuario_id,
+        stripe_customer_id=sessao.customer,
+        stripe_subscription_id=sessao.subscription,
+        stripe_session_id=sessao.id,
+    )
+    return True
+
+
+def cancelar_assinatura_stripe(usuario_id):
+    """Cancela a assinatura no Stripe (se houver) e sempre reflete localmente."""
+    assinatura = obter_assinatura(usuario_id)
+    if assinatura and assinatura["stripe_subscription_id"] and stripe_configurado():
+        try:
+            stripe.api_key = current_app.config["STRIPE_SECRET_KEY"]
+            stripe.Subscription.delete(assinatura["stripe_subscription_id"])
+        except Exception as e:
+            current_app.logger.error("Falha ao cancelar assinatura no Stripe: %s", e)
+
+    cancelar_assinatura(usuario_id)
