@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Olympus Arena — Painel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+<body class="app-shell">
+
+<aside class="app-sidebar" id="appSidebar">
+    <div class="app-logo">
+        <a href="{{ url_for('main.index') }}">Olympus Arena</a>
+    </div>
+
+    <nav class="app-nav">
+        <a href="{{ url_for('main.dashboard') }}" class="ativo">
+            <span class="nav-icone">&#9632;</span> Painel
+        </a>
+        {% if g.usuario.role in ('admin', 'organizador') %}
+        <a href="{{ url_for('main.cadastro_jogadores') }}">
+            <span class="nav-icone">&#43;</span> Criar Torneio
+        </a>
+        {% endif %}
+        {% if g.usuario.role == 'admin' %}
+        <a href="{{ url_for('main.admin_usuarios') }}">
+            <span class="nav-icone">&#9776;</span> Usuários
+        </a>
+        {% endif %}
+        <a href="{{ url_for('main.index') }}#precos">
+            <span class="nav-icone">&#9733;</span> Plano e Assinatura
+        </a>
+        <a href="{{ url_for('main.index') }}">
+            <span class="nav-icone">&#8617;</span> Voltar ao site
+        </a>
+    </nav>
+
+    <div class="app-sidebar-footer">
+        <div class="app-usuario-card">
+            <div class="app-usuario-avatar">{{ g.usuario.nome[0]|upper }}</div>
+            <div class="app-usuario-info">
+                <div class="nome">{{ g.usuario.nome }}</div>
+                <div class="role">{{ g.usuario.role }}</div>
+            </div>
+        </div>
+        <form action="{{ url_for('auth.logout') }}" method="post">
+            <button class="btn-sair" type="submit">Sair</button>
+        </form>
+    </div>
+</aside>
+
+<div class="app-main">
+    <header class="app-topbar">
+        <h1>Painel</h1>
+        <span class="app-badge-plano {{ plano_atual }}">{{ plano_atual }}</span>
+    </header>
+
+    <div class="app-content">
+
+        {% with mensagens = get_flashed_messages(with_categories=true) %}
+            {% for categoria, mensagem in mensagens %}
+                <p style="color: {% if categoria == 'erro' %}#ef4444{% else %}#f5c542{% endif %}; margin-bottom: 20px;">
+                    {{ mensagem }}
+                </p>
+            {% endfor %}
+        {% endwith %}
+
+        <div class="app-welcome">
+            <h2>Bem-vindo, {{ g.usuario.nome }}</h2>
+            <p>Aqui está um resumo da sua conta na Olympus Arena.</p>
+        </div>
+
+        <div class="app-tiles">
+            <div class="app-tile">
+                <div class="tile-label">Plano atual</div>
+                <div class="tile-valor">{{ plano_atual|capitalize }}</div>
+            </div>
+            <div class="app-tile">
+                <div class="tile-label">Torneios criados</div>
+                <div class="tile-valor">{{ total_torneios }}</div>
+            </div>
+            <div class="app-tile">
+                <div class="tile-label">Seu cargo</div>
+                <div class="tile-valor" style="text-transform: capitalize;">{{ g.usuario.role }}</div>
+            </div>
+        </div>
+
+        <div class="app-acoes">
+            {% if g.usuario.role in ('admin', 'organizador') %}
+            <a href="{{ url_for('main.cadastro_jogadores') }}"><button class="btn-acao">Criar novo torneio</button></a>
+            {% endif %}
+            {% if g.usuario.role == 'admin' %}
+            <a href="{{ url_for('main.admin_usuarios') }}"><button class="btn-acao secundario">Gerenciar usuários</button></a>
+            {% endif %}
+        </div>
+
+        <div class="app-secao">
+            <h3>Seus torneios recentes</h3>
+            {% if meus_torneios %}
+            <div class="app-torneios-lista">
+                {% for torneio in meus_torneios %}
+                <a class="app-torneio-item" href="{{ url_for('main.ver_torneio', torneio_id=torneio['id']) }}">
+                    <span class="nome-torneio">{{ torneio['nome'] }}</span>
+                    <span class="app-status-pill {{ torneio['status'] }}">
+                        {% if torneio['status'] == 'finalizado' %}Finalizado
+                        {% elif torneio['status'] == 'em_andamento' %}Em andamento
+                        {% else %}Em criação
+                        {% endif %}
+                    </span>
+                </a>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="app-vazio">Você ainda não criou nenhum torneio.</p>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>

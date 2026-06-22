@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Olympus Arena — Usuários</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/torneio.css') }}">
+    <style>
+        .flash-erro { color: #ef4444; margin-bottom: 20px; }
+        .flash-ok   { color: #f5c542; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+<a href="{{ url_for('main.index') }}" class="btn-voltar-top" style="position: fixed; top: 20px; left: 20px; background: transparent; border: 1px solid #374151; color: #9ca3af; padding: 8px 16px; border-radius: 6px; font-family: Poppins; font-weight: 600; font-size: 0.85rem; text-decoration: none; display: inline-block;">← Voltar</a>
+
+<div class="page-torneio">
+
+    <div class="torneio-topo">
+        <h2>Gerenciar Usuários</h2>
+        <p>Defina o nível de permissão de cada conta cadastrada</p>
+    </div>
+
+    {% with mensagens = get_flashed_messages(with_categories=true) %}
+        {% for categoria, mensagem in mensagens %}
+            <p class="{% if categoria == 'erro' %}flash-erro{% else %}flash-ok{% endif %}">{{ mensagem }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <table class="tabela-ranking">
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>E-mail</th>
+                <th>Papel atual</th>
+                <th>Alterar para</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for usuario in usuarios %}
+            <tr>
+                <td style="text-align:left;padding-left:20px;font-weight:600;">{{ usuario.nome }}</td>
+                <td>{{ usuario.email }}</td>
+                <td>{{ usuario.role }}</td>
+                <td>
+                    <form action="{{ url_for('main.admin_atualizar_role', usuario_id=usuario.id) }}" method="post" style="display:flex; gap:8px; justify-content:center;">
+                        <select name="role" style="background:#0d1117;border:1px solid rgba(255,255,255,0.08);border-radius:6px;color:#fff;font-family:Poppins;font-size:0.85rem;padding:4px 8px;">
+                            {% for r in roles %}
+                            <option value="{{ r }}" {% if r == usuario.role %}selected{% endif %}>{{ r }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" style="background:#f5c542;border:none;border-radius:6px;color:#000;padding:4px 12px;cursor:pointer;font-family:Poppins;font-weight:600;font-size:0.8rem;">Salvar</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+            {% if not usuarios %}
+            <tr>
+                <td colspan="4">Nenhum usuário cadastrado ainda — peça pra alguém logar pelo menos uma vez.</td>
+            </tr>
+            {% endif %}
+        </tbody>
+    </table>
+
+</div>
+
+</body>
+</html>

@@ -1,6 +1,6 @@
 from flask import Blueprint, abort, g, render_template, request, url_for, redirect, jsonify
 
-from app.auth import roles_required
+from app.auth import login_required, roles_required
 from app.utils.autorizacao import pode_gerenciar_torneio
 from app.utils.database import conectar
 from app.utils.gerenciador_torneio import GerenciadorTorneio, gerar_rodadas_round_robin
@@ -11,13 +11,56 @@ bp = Blueprint('main', __name__)
 
 @bp.route("/")
 def index():
+<<<<<<< HEAD
     return render_template("index.html")
+=======
+    plano_atual = "pro" if g.usuario else "free"
+    return render_template(
+        "index.html",
+        plano_atual=plano_atual,
+        stripe_configurado=stripe_configurado(),
+        preco_pro=PRECO_PRO_CENTAVOS / 100,
+    )
+>>>>>>> 6e30b9d (Add user dashboard, simplify access to Pro features, remove unused files)
+
+
+@bp.route("/painel")
+@login_required
+def dashboard():
+    conn = conectar()
+    cursor = conn.cursor()
+    cursor.execute(
+        "SELECT id, nome, status FROM torneios WHERE criador_id = ? ORDER BY id DESC LIMIT 5",
+        (g.usuario["id"],),
+    )
+    meus_torneios = cursor.fetchall()
+    cursor.execute(
+        "SELECT COUNT(*) FROM torneios WHERE criador_id = ?",
+        (g.usuario["id"],),
+    )
+    total_torneios = cursor.fetchone()[0]
+    conn.close()
+
+    return render_template(
+        "dashboard.html",
+        meus_torneios=meus_torneios,
+        total_torneios=total_torneios,
+        plano_atual=obter_plano(g.usuario["id"]),
+    )
 
 
 @bp.route("/cadastro")
 @roles_required("admin", "organizador")
 def cadastro_jogadores():
+<<<<<<< HEAD
     return render_template("cadastro_jogadores.html")
+=======
+    return render_template(
+        "cadastro_jogadores.html",
+        limite=limite_jogadores(g.usuario["id"]),
+        plano_atual="pro",
+    )
+>>>>>>> 6e30b9d (Add user dashboard, simplify access to Pro features, remove unused files)
 
 
 @bp.route("/olympus", methods=["POST"])

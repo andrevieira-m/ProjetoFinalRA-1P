@@ -1,0 +1,344 @@
+/* ============================
+   PAINEL — APP SHELL (estilo Dynamics)
+   ============================ */
+
+body.app-shell {
+    padding-top: 0;
+    display: flex;
+    min-height: 100vh;
+}
+
+.app-sidebar {
+    width: 240px;
+    flex-shrink: 0;
+    background: #161b22;
+    border-right: 1px solid rgba(245, 197, 66, 0.12);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    z-index: 1000;
+}
+
+.app-sidebar .app-logo {
+    padding: 24px 22px;
+    border-bottom: 1px solid rgba(245, 197, 66, 0.12);
+}
+
+.app-sidebar .app-logo a {
+    color: #f5c542;
+    text-decoration: none;
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.app-nav {
+    flex: 1;
+    padding: 18px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.app-nav a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: 8px;
+    color: rgba(255, 255, 255, 0.75);
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: background 0.2s, color 0.2s;
+}
+
+.app-nav a:hover {
+    background: rgba(245, 197, 66, 0.08);
+    color: #f5c542;
+}
+
+.app-nav a.ativo {
+    background: rgba(245, 197, 66, 0.14);
+    color: #f5c542;
+    font-weight: 600;
+}
+
+.app-nav .nav-icone {
+    width: 18px;
+    text-align: center;
+}
+
+.app-sidebar-footer {
+    padding: 16px;
+    border-top: 1px solid rgba(245, 197, 66, 0.12);
+}
+
+.app-usuario-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    margin-bottom: 10px;
+}
+
+.app-usuario-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #f5c542;
+    color: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+}
+
+.app-usuario-info {
+    overflow: hidden;
+}
+
+.app-usuario-info .nome {
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.app-usuario-info .role {
+    color: #6b7280;
+    font-size: 0.75rem;
+    text-transform: capitalize;
+}
+
+.app-sidebar-footer .btn-sair {
+    width: 100%;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    color: #9ca3af;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 9px;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+}
+
+.app-sidebar-footer .btn-sair:hover {
+    border-color: #ef4444;
+    color: #ef4444;
+}
+
+.app-main {
+    flex: 1;
+    margin-left: 240px;
+    min-width: 0;
+}
+
+.app-topbar {
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+    border-bottom: 1px solid rgba(245, 197, 66, 0.12);
+    background: rgba(13, 17, 23, 0.97);
+    position: sticky;
+    top: 0;
+    z-index: 900;
+}
+
+.app-topbar h1 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #fff;
+}
+
+.app-badge-plano {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.app-badge-plano.free {
+    background: rgba(255, 255, 255, 0.08);
+    color: #9ca3af;
+}
+
+.app-badge-plano.pro {
+    background: rgba(245, 197, 66, 0.16);
+    color: #f5c542;
+}
+
+.app-content {
+    padding: 32px;
+}
+
+.app-welcome {
+    margin-bottom: 28px;
+}
+
+.app-welcome h2 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 6px;
+}
+
+.app-welcome p {
+    color: #6b7280;
+    font-size: 0.92rem;
+}
+
+.app-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+}
+
+.app-tile {
+    background: #161b22;
+    border: 1px solid rgba(245, 197, 66, 0.12);
+    border-radius: 14px;
+    padding: 20px 22px;
+}
+
+.app-tile .tile-label {
+    color: #6b7280;
+    font-size: 0.82rem;
+    margin-bottom: 8px;
+}
+
+.app-tile .tile-valor {
+    color: #f5c542;
+    font-size: 1.8rem;
+    font-weight: 800;
+}
+
+.app-acoes {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+}
+
+.app-acoes a {
+    text-decoration: none;
+}
+
+.btn-acao {
+    background: #f5c542;
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 20px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.btn-acao:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(245, 197, 66, 0.3);
+}
+
+.btn-acao.secundario {
+    background: transparent;
+    color: #f5c542;
+    border: 1px solid rgba(245, 197, 66, 0.4);
+}
+
+.app-secao {
+    background: #161b22;
+    border: 1px solid rgba(245, 197, 66, 0.12);
+    border-radius: 14px;
+    padding: 24px 26px;
+}
+
+.app-secao h3 {
+    color: #fff;
+    font-size: 1.05rem;
+    margin-bottom: 18px;
+}
+
+.app-torneios-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.app-torneio-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    background: #0d1117;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 10px;
+    text-decoration: none;
+    transition: border-color 0.2s;
+}
+
+.app-torneio-item:hover {
+    border-color: #f5c542;
+}
+
+.app-torneio-item .nome-torneio {
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.92rem;
+}
+
+.app-status-pill {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    background: rgba(255, 255, 255, 0.08);
+    color: #9ca3af;
+}
+
+.app-status-pill.finalizado {
+    background: rgba(34, 197, 94, 0.15);
+    color: #22c55e;
+}
+
+.app-vazio {
+    color: #6b7280;
+    font-size: 0.9rem;
+    text-align: center;
+    padding: 24px 0;
+}
+
+@media (max-width: 860px) {
+    .app-sidebar {
+        transform: translateX(-100%);
+        transition: transform 0.25s;
+    }
+
+    .app-sidebar.aberta {
+        transform: translateX(0);
+    }
+
+    .app-main {
+        margin-left: 0;
+    }
+
+    .app-content {
+        padding: 22px 18px;
+    }
+}
