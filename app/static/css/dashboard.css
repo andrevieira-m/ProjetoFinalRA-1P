@@ -46,7 +46,10 @@ body.app-shell {
 .app-nav a {
     display: flex;
     align-items: center;
+    justify-content: flex-start;
     gap: 12px;
+    width: 100%;
+    box-sizing: border-box;
     padding: 11px 14px;
     border-radius: 8px;
     color: rgba(255, 255, 255, 0.75);
@@ -68,6 +71,7 @@ body.app-shell {
 
 .app-nav .nav-icone {
     width: 18px;
+    flex: 0 0 18px;
     text-align: center;
 }
 
