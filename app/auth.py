@@ -46,7 +46,6 @@ def login_required(view):
     @wraps(view)
     def wrapped_view(*args, **kwargs):
         if g.usuario is None:
-            flash("Entre com sua conta Google para continuar.", "aviso")
             return redirect(url_for("auth.login"))
         return view(*args, **kwargs)
 

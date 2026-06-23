@@ -40,15 +40,18 @@ body.app-shell {
     padding: 18px 12px;
     display: flex;
     flex-direction: column;
+    align-items: stretch;
     gap: 4px;
 }
 
-.app-nav a {
+.app-sidebar .app-nav a {
     display: flex;
     align-items: center;
     justify-content: flex-start;
     gap: 12px;
     width: 100%;
+    max-width: none;
+    margin: 0;
     box-sizing: border-box;
     padding: 11px 14px;
     border-radius: 8px;
