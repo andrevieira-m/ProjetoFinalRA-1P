@@ -122,11 +122,15 @@ def login_google():
         flash("O login Google ainda não foi configurado no servidor.", "erro")
         return redirect(url_for("auth.login"))
 
-    callback_url = url_for("auth.callback_google", _external=True)
+    callback_url = (
+        current_app.config.get("GOOGLE_REDIRECT_URI")
+        or url_for("auth.callback_google", _external=True)
+    )
     return oauth.google.authorize_redirect(callback_url)
 
 
 @bp.route("/login/google/callback")
+@bp.route("/auth/google/callback")
 def callback_google():
     if not oauth_configurado():
         abort(503)

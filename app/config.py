@@ -19,9 +19,12 @@ class Config:
     SECRET_KEY = os.environ.get("SECRET_KEY", "chave-insegura-apenas-desenvolvimento")
     GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID")
     GOOGLE_CLIENT_SECRET = os.environ.get("GOOGLE_CLIENT_SECRET")
+    GOOGLE_REDIRECT_URI = os.environ.get("GOOGLE_REDIRECT_URI")
+    PREFERRED_URL_SCHEME = os.environ.get("PREFERRED_URL_SCHEME", "https")
 
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
+    SESSION_COOKIE_SECURE = os.environ.get("SESSION_COOKIE_SECURE", "false").strip().lower() == "true"
 
     ADMIN_EMAILS = _emails_configurados("ADMIN_EMAILS")
     ORGANIZADOR_EMAILS = _emails_configurados("ORGANIZADOR_EMAILS")

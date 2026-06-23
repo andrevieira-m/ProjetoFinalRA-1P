@@ -55,7 +55,7 @@ Responsável pelo cadastro e login de usuários com criptografia de senha, e pel
 O projeto usa Google OpenID Connect para autenticar usuários. A aplicação não
 armazena senhas.
 
-1. Copie `.env.example` para `.env`.
+1. Copie `.env.exemplo` para `.env`.
 2. Gere uma chave para `SECRET_KEY`:
 
    ```bash
@@ -63,13 +63,21 @@ armazena senhas.
    ```
 
 3. No Google Cloud Console, crie um cliente OAuth do tipo **Aplicativo da Web**.
-4. Cadastre esta URI de redirecionamento para o ambiente local:
+4. Cadastre estas URIs de redirecionamento:
 
    ```text
+   https://projetofinalra-1p.onrender.com/auth/google/callback
    http://127.0.0.1:5000/login/google/callback
    ```
 
 5. Preencha `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` no arquivo `.env`.
+   No Render, configure também:
+
+   ```env
+   GOOGLE_REDIRECT_URI=https://projetofinalra-1p.onrender.com/auth/google/callback
+   PREFERRED_URL_SCHEME=https
+   SESSION_COOKIE_SECURE=true
+   ```
 6. Defina os níveis por e-mail, separando vários e-mails por vírgula:
 
    ```env
