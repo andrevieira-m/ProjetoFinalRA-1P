@@ -68,6 +68,24 @@
 
         .login-footer.erro { color: #ef4444; }
         .login-footer.sucesso, .login-footer.aviso { color: #f5c542; }
+
+        .google-btn {
+            width: 100%;
+            background: #ffffff !important;
+            color: #374151 !important;
+            border: 1.5px solid rgba(0, 0, 0, 0.15) !important;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.2s, box-shadow 0.2s;
+        }
+        .google-btn:hover {
+            background-color: #f9fafb !important;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
     </style>
 </head>
 <body>
@@ -118,7 +136,13 @@
         {% if oauth_configurado %}
         <hr class="login-divider">
         <form method="get" action="{{ url_for('auth.login_google') }}" style="width:100%;">
-            <button type="submit" class="btn-gerar" style="width:100%; background:#4285f4;">
+            <button type="submit" class="btn-gerar google-btn">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18" style="margin-right: 12px; display: block;">
+                    <path fill="#4285F4" d="M17.64 9.2c0-.63-.06-1.25-.16-1.84H9v3.47h4.84c-.21 1.12-.84 2.07-1.79 2.7l2.8 2.17c1.64-1.51 2.59-3.74 2.59-6.5z"/>
+                    <path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.2l-2.8-2.17c-.78.52-1.78.83-2.96.83-2.28 0-4.21-1.54-4.9-3.61l-2.9 2.24C3.07 15.3 5.82 18 9 18z"/>
+                    <path fill="#FBBC05" d="M4.1 10.9c-.18-.52-.28-1.07-.28-1.65s.1-1.13.28-1.65l-2.9-2.24C.43 6.9 0 8.08 0 9.35s.43 2.45 1.2 3.79l2.9-2.24z"/>
+                    <path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.46.8 11.43 0 9 0 5.82 0 3.07 2.7 1.2 5.36l2.9 2.24C4.79 5.12 6.72 3.58 9 3.58z"/>
+                </svg>
                 ENTRAR COM GOOGLE
             </button>
         </form>
