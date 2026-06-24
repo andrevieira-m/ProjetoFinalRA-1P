@@ -1,245 +1,386 @@
-﻿# Olympus Arena
+# Olympus Arena
 
-> Sistema completo para geração e gerenciamento de torneios e campeonatos esportivos e digitais — tudo em um só lugar.
-
----
-
-## Descrição
-
-O **Olympus Arena** é uma plataforma web para organizar e gerenciar competições de qualquer tipo, sejam esportes presenciais ou jogos digitais. O sistema centraliza cadastro de participantes, geração de chaves, acompanhamento de resultados e ranking em tempo real, eliminando a necessidade de usar Excel, WhatsApp e outras ferramentas dispersas.
+> Plataforma SaaS completa para criação, gerenciamento e acompanhamento de torneios esportivos e digitais com lógica automática, ranking em tempo real e integração de pagamentos.
 
 ---
 
-## Visão Geral do Projeto
+## 📋 Visão Geral
 
-Hoje, organizar um torneio exige coordenar diversas ferramentas ao mesmo tempo: planilhas para o chaveamento, grupos de mensagens para comunicar resultados, anotações manuais para atualizar o ranking. Esse processo é trabalhoso, propenso a erros e pouco profissional.
+**Olympus Arena** é uma solução web moderna que centraliza todas as etapas da organização de um campeonato em um único sistema. Elimina a necessidade de planilhas, grupos de mensagens e anotações manuais—tudo é automatizado, visual e profissional.
 
-O **Olympus Arena** foi desenvolvido para resolver esse problema. A plataforma reúne todas as etapas da organização de um campeonato em um único sistema: do cadastro dos participantes até a definição do campeão, tudo de forma automatizada, visual e acessível para empresas, clubes e jogadores.
+### Por que Olympus Arena?
 
----
-
-## Funcionalidades Principais
-
-- **Criação de torneios** — configure o formato, regras e número de participantes
-- **Registro de jogadores e times** — cadastre participantes individualmente ou em equipes
-- **Geração automática de partidas** — o sistema forma os confrontos e define as chaves
-- **Cálculo automático de pontuação** — resultados registrados atualizam o ranking instantaneamente
-- **Ranking em tempo real** — classificação sempre atualizada após cada partida
-- **Acompanhamento ao vivo** — visualize o andamento do torneio fase a fase
-- **Controle de acesso** — níveis de permissão para organizadores, árbitros e jogadores
+- ⚡ **Automático**: chaveamento, cálculo de pontos e avanço de fase sem intervenção manual
+- 📊 **Tempo real**: ranking e resultados atualizados instantaneamente
+- 🔐 **Seguro**: controle de permissões, autenticação Google e pagamentos via Stripe
+- 📱 **Responsivo**: interface web completa, desktop e mobile
+- 💳 **Monetizável**: planos Free/Pro com recursos escalonados
 
 ---
 
-## Módulos do Sistema
+## ✨ Funcionalidades Principais
 
-O projeto é dividido em quatro módulos principais:
+> **Status:** Lógica do torneio implementada — nota 7/10
 
-**Módulo 1 — Banco de Dados e APIs**
-Responsável por guardar todas as informações do sistema (torneios, jogadores, resultados, ranking) e criar os canais de comunicação entre o site e onde os dados ficam armazenados.
+### Gerenciamento de Torneios
+- ✅ Criação de torneios com configuração flexível de formato e regras
+- ✅ Cadastro de jogadores com níveis (seed) automático
+- ✅ Geração inteligente de confrontos baseada em seed
+- ✅ Registro de placares, vitórias e empates
+- ✅ Definição automática de vencedores com desempate
 
-**Módulo 2 — Lógica do Torneio**
-Responsável pelos algoritmos que decidem quem joga contra quem, calculam o ranking e definem quem avança para a próxima fase. É o núcleo de programação do sistema.
+### Três Formatos Suportados
+1. **Mata-mata** — eliminação simples ou dupla (best-of-1 ou ida/volta)
+2. **Grupos** — fase de grupos + mata-mata com desempate automático
+3. **Eliminação Dupla** — losers bracket com oportunidade de volta
 
-**Módulo 3 — Interface do Site**
-Responsável pela parte visual com a qual o usuário interage: botões, chave do torneio, ranking, com design bonito e funcional.
+### Lógica Avançada
+- ✅ Cálculo automático de pontos e classificação
+- ✅ Critérios de desempate (saldo de gols, vitórias, confronto direto)
+- ✅ Avanço automático de fase
+- ✅ Identificação e notificação do campeão final
+- ✅ Suporte a W.O. (desistência automática)
+- ✅ Geração de 3º lugar em mata-mata
 
-**Módulo 4 — Autenticação, Permissões e Segurança**
-Responsável pelo cadastro e login de usuários com criptografia de senha, e pelo gerenciamento dos níveis de permissão dentro da plataforma.
-
----
-
-## Como Rodar o Projeto
-
-### Configuração do login com Google
-
-O projeto usa Google OpenID Connect para autenticar usuários. A aplicação não
-armazena senhas.
-
-1. Copie `.env.exemplo` para `.env`.
-2. Gere uma chave para `SECRET_KEY`:
-
-   ```bash
-   python -c "import secrets; print(secrets.token_hex(32))"
-   ```
-
-3. No Google Cloud Console, crie um cliente OAuth do tipo **Aplicativo da Web**.
-4. Cadastre estas URIs de redirecionamento:
-
-   ```text
-   https://projetofinalra-1p.onrender.com/auth/google/callback
-   http://127.0.0.1:5000/login/google/callback
-   ```
-
-5. Preencha `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` no arquivo `.env`.
-   No Render, configure também:
-
-   ```env
-   GOOGLE_REDIRECT_URI=https://projetofinalra-1p.onrender.com/auth/google/callback
-   PREFERRED_URL_SCHEME=https
-   SESSION_COOKIE_SECURE=true
-   ```
-6. Defina os níveis por e-mail, separando vários e-mails por vírgula:
-
-   ```env
-   ADMIN_EMAILS=admin@exemplo.com
-   ORGANIZADOR_EMAILS=organizador@exemplo.com
-   ARBITRO_EMAILS=arbitro@exemplo.com
-   ```
-
-Usuários não listados recebem a role `visualizador`. O cadastro local é criado
-automaticamente no primeiro login confirmado pelo Google.
-
-### Pré-requisitos
-
-Antes de tudo, você precisa ter instalado no computador:
-
-- **Python 3.10 ou superior** → baixe em https://www.python.org/downloads/ (durante a instalação, marque a opção **"Add Python to PATH"**)
-- **Git** → baixe em https://git-scm.com/downloads (pode deixar todas as opções no padrão)
+### Resultados & Visualização
+- ✅ Ranking ao vivo atualizado em tempo real
+- ✅ Bracket/chaveamento visual
+- ✅ Link público compartilhável de cada torneio
+- ✅ Histórico completo de todas as fases
+- ✅ Exportação de classificação em CSV
 
 ---
 
-### Primeira vez — baixando o projeto
+## 🚀 Recursos Extras
 
-1. Abra o **VS Code** (ou outra IDE de sua preferência) e use o terminal integrado:
-   - No VS Code: vá em **Terminal → New Terminal** na barra de menus (ou use o atalho `` Ctrl + ` ``)
+### Autenticação & Permissões
+- ✅ Login com Google OAuth 2.0
+- ✅ Login por email/senha local
+- ✅ Gerenciamento de cargos: admin, organizador, árbitro, visualizador
+- ✅ Painel de administração para gerenciar usuários
+- ✅ Exclusão de conta com backup de torneios
 
-2. Navegue até a pasta onde quer salvar o projeto. Por exemplo, para salvar na Área de Trabalho:
-   ```bash
-   cd Desktop
-   ```
+### Comunicação
+- ✅ Notificações automáticas por email (inscrição, campeão)
+- ✅ Suporte a SMTP customizado
+- ✅ Templates de email profissionais
 
-3. Baixe o projeto do GitHub:
-   ```bash
-   git clone https://github.com/andremv1808-hue/ProjetoFinalRA-1P.git
-   ```
+### Monetização
+- ✅ Planos Free e Pro com limite de jogadores
+- ✅ Integração Stripe (checkout, portal de billing)
+- ✅ Gating de recursos por plano
+- ✅ Exportação CSV exclusiva para plano Pro
 
-4. Entre na pasta do projeto:
-   ```bash
-   cd ProjetoFinalRA-1P
-   ```
-
-5. Instale as dependências (só precisa fazer isso uma vez):
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-6. Inicie o servidor:
-   ```bash
-   python run.py
-   ```
-
-7. Abra o navegador e acesse: **http://127.0.0.1:5000**
+### Infraestrutura
+- ✅ Banco de dados SQLite persistente
+- ✅ Hospedagem em Render (Flask + Gunicorn)
+- ✅ Variáveis de ambiente seguras
+- ✅ Suporte a DATABASE_PATH para discos persistentes
 
 ---
 
-### Atualizando — baixando as novidades do projeto
+## 🏃 Quick Start
 
-Quando alguém do grupo subir uma atualização no GitHub, faça o seguinte para pegar a versão mais recente:
-
-1. Abra o terminal e entre na pasta do projeto:
-   ```bash
-   cd Desktop/ProjetoFinalRA-1P
-   ```
-   *(ajuste o caminho se você salvou em outro lugar)*
-
-2. Baixe as atualizações:
-   ```bash
-   git pull
-   ```
-
-3. Rode o projeto normalmente:
-   ```bash
-   python run.py
-   ```
-
-4. Acesse: **http://127.0.0.1:5000**
-
----
-
-### Problemas comuns
-
-**"python não é reconhecido como comando"**
-→ O Python não foi adicionado ao PATH durante a instalação. Reinstale o Python e marque a opção **"Add Python to PATH"**. No Windows, você pode tentar usar `py run.py` no lugar de `python run.py`.
-
-**"pip não é reconhecido como comando"**
-→ Mesmo problema acima. Tente `py -m pip install -r requirements.txt`.
-
-**A página não abre no navegador**
-→ Verifique se o terminal ainda está com o servidor rodando (não feche o terminal). Tente acessar http://localhost:5000 como alternativa.
-
----
-
-## Exemplo de Uso
-
-1. O organizador acessa a plataforma e **cria um novo torneio** (ex: Campeonato de Xadrez — 8 jogadores, eliminatória simples)
-2. Os jogadores são **cadastrados** com nome e informações de contato
-3. O sistema **gera automaticamente as chaves** da primeira rodada (ex: João vs. André, Letícia vs. Eduardo)
-4. Após cada partida, o organizador **registra o resultado** na plataforma
-5. O **ranking é atualizado em tempo real** e o sistema define automaticamente os confrontos da próxima fase
-6. Ao final, o **campeão é declarado** e o histórico completo do torneio fica salvo
-
----
-
-## Melhorias Futuras (Roadmap)
-
-- [x] Suporte a múltiplos formatos de torneio (mata-mata, pontos corridos, grupos + mata-mata)
-- [x] Critérios de desempate (saldo de gols, gols pró) e estatísticas por jogador
-- [x] Exportação da classificação em CSV
-- [x] Notificações automáticas para participantes via e-mail (inscrição e campeão)
-- [ ] Dashboard analítico com estatísticas de desempenho por jogador
-- [ ] App mobile para acompanhamento em tempo real
-- [ ] Integração com plataformas de jogos digitais (Discord, Steam)
-
-## Formatos de torneio suportados
-
-- **Pontos corridos** — todos contra todos (round-robin), ranking por pontos.
-- **Mata-mata** — eliminação direta com fases (Oitavas → Final). Número ímpar de
-  participantes recebe *bye* automático.
-- **Grupos + mata-mata** — fase de grupos (round-robin) e os melhores de cada grupo
-  avançam para uma fase eliminatória com chaveamento cruzado.
-
-## Rodando os testes
-
-A lógica do torneio é coberta por uma suíte de testes automatizados (`pytest`):
+### 1. Clonar e Instalar
 
 ```bash
+git clone https://github.com/andremv1808-hue/ProjetoFinalRA-1P.git
+cd ProjetoFinalRA-1P
+python -m venv venv
+source venv/bin/activate  # Windows: venv\Scripts\activate
 pip install -r requirements.txt
-pytest
 ```
 
-Os testes usam um banco SQLite temporário e isolado, sem tocar no `database.db`.
+### 2. Configurar Variáveis de Ambiente
 
-## Notificações por e-mail (opcional)
+```bash
+cp .env.exemplo .env
+```
 
-Os participantes podem informar um e-mail (opcional) no cadastro. Quando o SMTP
-está configurado no `.env` (`SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`),
-o sistema envia automaticamente:
+Edite `.env` com valores mínimos:
 
-- um aviso de **inscrição** ao criar o torneio;
-- o **resultado final** com o campeão ao encerrar.
+```env
+SECRET_KEY=seu-token-seguro-aqui
+GOOGLE_CLIENT_ID=seu-client-id
+GOOGLE_CLIENT_SECRET=seu-client-secret
+```
 
-Sem configuração de SMTP, o envio é silenciosamente ignorado (apenas registrado em
-log) e o restante do sistema funciona normalmente.
+### 3. Rodar em Desenvolvimento
 
----
+```bash
+python run.py
+# Acesse http://127.0.0.1:5000
+```
 
-## Equipe
+### 4. Rodar Testes
 
-Somos quatro estudantes do primeiro semestre de Engenharia de Software da **PUCPR — Pontifícia Universidade Católica do Paraná**, desenvolvendo este projeto para a disciplina de **Raciocínio Algorítmico** com o objetivo de aprimorar nossa habilidade em Python.
-
-| Nome | Módulo | Responsabilidade |
-|---|---|---|
-| André Marschal | Módulo 1 | Banco de Dados e APIs |
-| João Pedro Pires | Módulo 2 | Lógica do Torneio e Algoritmos |
-| Letícia Beatriz | Módulo 3 | Interface e Frontend |
-| Eduardo Yonegura | Módulo 4 | Autenticação e Segurança |
-
----
-
-## Licença
-
-Este projeto foi desenvolvido para fins acadêmicos na **PUCPR — Pontifícia Universidade Católica do Paraná**.
+```bash
+pytest tests/ -v
+```
 
 ---
 
-*Olympus Arena — porque toda competição merece uma arena à altura.*
+## ⚙️ Configuração
+
+### Google OAuth
+
+A autenticação com Google é opcional mas recomendada.
+
+1. Acesse [Google Cloud Console](https://console.cloud.google.com)
+2. Crie um novo projeto e ative **Google+ API**
+3. Crie um **credencial > OAuth 2.0 > Aplicativo da Web**
+4. Adicione URIs de redirecionamento:
+   - Local: `http://127.0.0.1:5000/login/google/callback`
+   - Produção: `https://seu-dominio.com/auth/google/callback`
+5. Copie Client ID e Secret para `.env`
+
+```env
+GOOGLE_CLIENT_ID=xxxx.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=GOCSPX-xxxx
+GOOGLE_REDIRECT_URI=https://seu-dominio.com/auth/google/callback
+```
+
+### Stripe (Pagamentos)
+
+O suporte a planos Pro/pagamentos é opcional.
+
+1. Crie conta em [stripe.com](https://stripe.com)
+2. Gere uma chave API em modo teste
+3. Configure as chaves e um Price ID no `.env`:
+
+```env
+STRIPE_SECRET_KEY=sk_test_xxxx
+STRIPE_PUBLISHABLE_KEY=pk_test_xxxx
+STRIPE_PRICE_ID_PRO=price_xxxx
+```
+
+4. Em desenvolvimento, teste com cartão: `4242 4242 4242 4242`
+
+Para webhooks locais:
+
+```bash
+stripe listen --forward-to 127.0.0.1:5000/webhook/stripe
+# Copie o signing secret para STRIPE_WEBHOOK_SECRET no .env
+```
+
+### Notificações por Email (SMTP)
+
+As notificações são opcionais. Sem configuração, o sistema ignora silenciosamente.
+
+```env
+SMTP_HOST=smtp.seuservidor.com
+SMTP_PORT=587
+SMTP_USER=seu-email@exemplo.com
+SMTP_PASSWORD=sua-senha-de-app
+SMTP_FROM=noreply@exemplo.com
+SMTP_USE_TLS=true
+```
+
+Exemplo com Gmail:
+- Use uma [Senha de Aplicativo](https://myaccount.google.com/apppasswords) (não senha comum)
+- `SMTP_HOST=smtp.gmail.com`
+- `SMTP_PORT=587`
+
+### Variáveis de Ambiente Completas
+
+| Variável | Obrigatória | Padrão | Descrição |
+|----------|-------------|--------|-----------|
+| `SECRET_KEY` | ✅ | — | Chave de sessão Flask (gere com `secrets.token_hex(32)`) |
+| `DATABASE_PATH` | ❌ | `./database.db` | Caminho do banco SQLite (ex: disco persistente no Render) |
+| `GOOGLE_CLIENT_ID` | ❌ | — | Client ID do Google OAuth |
+| `GOOGLE_CLIENT_SECRET` | ❌ | — | Client Secret do Google OAuth |
+| `GOOGLE_REDIRECT_URI` | ❌ | `http://127.0.0.1:5000/login/google/callback` | URI de callback (HTTPS em produção) |
+| `PREFERRED_URL_SCHEME` | ❌ | `https` | `https` em produção, `http` em dev |
+| `SESSION_COOKIE_SECURE` | ❌ | `false` | `true` em produção (requer HTTPS) |
+| `STRIPE_SECRET_KEY` | ❌ | — | Chave secreta Stripe |
+| `STRIPE_PUBLISHABLE_KEY` | ❌ | — | Chave pública Stripe |
+| `STRIPE_PRICE_ID_PRO` | ❌ | — | ID do Price Pro no Stripe |
+| `STRIPE_WEBHOOK_SECRET` | ❌ | — | Secret de webhook Stripe |
+| `SMTP_HOST` | ❌ | — | Servidor SMTP |
+| `SMTP_PORT` | ❌ | `587` | Porta SMTP |
+| `SMTP_USER` | ❌ | — | Email para SMTP |
+| `SMTP_PASSWORD` | ❌ | — | Senha/token SMTP |
+| `SMTP_FROM` | ❌ | `SMTP_USER` | Email de origem |
+| `SMTP_USE_TLS` | ❌ | `true` | Usar TLS em SMTP |
+
+---
+
+## 🏗️ Arquitetura
+
+Olympus Arena é dividido em **4 módulos independentes**:
+
+### Módulo 1: Banco de Dados & APIs
+**Responsável:** André Marschal Vieira
+
+- Estrutura de dados (torneios, jogadores, partidas, ranking)
+- Índices otimizados para queries frequentes
+- Migrations e schema evolution
+
+**Arquivos:**
+- `app/utils/database.py` — SQLite setup, migrations, criação de tabelas
+
+### Módulo 2: Lógica do Torneio ⭐
+**Responsável:** João Pedro Pires (este projeto)
+
+- Algoritmos de chaveamento (seed-based, grupos, eliminação dupla)
+- Cálculo de pontos e ranking
+- Desempates (saldo de gols, vitórias, H2H)
+- Avanço automático de fase
+
+**Arquivos:**
+- `app/utils/gerenciador_torneio.py` — orquestração principal
+- `app/utils/gerenciador_partidas.py` — resultados e pontuação
+- `main.py` — CLI para operações batch
+
+### Módulo 3: Interface & Frontend
+**Responsável:** Letícia Beatriz
+
+- Páginas HTML/Jinja2
+- Styling (CSS Poppins, tema dark)
+- Interatividade básica (modais, dropdowns)
+- Responsividade mobile
+
+**Arquivos:**
+- `app/templates/` — HTML templates
+- `app/static/css/` — estilos
+
+### Módulo 4: Autenticação & Segurança
+**Responsável:** Eduardo Yonegura
+
+- Google OAuth 2.0 (Authlib)
+- Gerenciamento de sessões
+- Controle de permissões por role
+- Exclusão de conta
+
+**Arquivos:**
+- `app/auth.py` — rotas de login/logout
+- `app/utils/usuarios.py` — CRUD de usuários, roles
+
+### Fluxo de Dados
+
+```
+Cliente (Browser)
+    ↓
+  Flask (app/routes.py, app/auth.py)
+    ↓
+  Lógica (app/utils/gerenciador_torneio.py)
+    ↓
+  SQLite (database.db)
+```
+
+---
+
+## 🛠️ Stack Técnico
+
+| Camada | Tecnologia |
+|--------|-----------|
+| **Backend** | Python 3.10+, Flask 3.0+ |
+| **Banco de Dados** | SQLite3 |
+| **Autenticação** | Google OAuth 2.0 (Authlib) |
+| **Pagamentos** | Stripe API |
+| **Email** | SMTP nativo |
+| **Frontend** | HTML5, CSS3, Jinja2 |
+| **Hospedagem** | Render (Node.js deprecated) |
+| **Server** | Gunicorn |
+| **Testing** | pytest 8.0+ |
+
+### Dependências Principais
+
+```
+flask>=3.0.0          # Web framework
+authlib>=1.6.0        # OAuth 2.0
+python-dotenv>=1.0.0  # Variáveis de ambiente
+requests>=2.32.0      # HTTP client
+stripe>=7.0.0         # Payment processing
+pytest>=8.0.0         # Testing
+gunicorn>=21.2.0      # WSGI server
+```
+
+---
+
+## 👥 Equipe
+
+| Nome | GitHub | Módulo | Responsabilidade |
+|------|--------|--------|------------------|
+| André Marschal | `andremv1808-hue` | 1 | Banco de Dados, APIs, Schema |
+| João Pedro Pires | `jpiresantunes29-dotcom` | 2 | Lógica de Torneio, Algoritmos |
+| Letícia Beatriz | — | 3 | Interface, Frontend, UX/UI |
+| Eduardo Yonegura | `eduardoyone` | 4 | Autenticação, Permissões, Segurança |
+
+---
+
+## 📄 Licença & Uso
+
+Este projeto é parte de um trabalho acadêmico (Engenharia de Software). 
+
+**Para uso comercial/SaaS:** Entre em contato com a equipe.
+
+---
+
+## 🤝 Como Contribuir
+
+1. Faça um fork do repositório
+2. Crie uma branch para sua feature (`git checkout -b feature/X`)
+3. Commit com mensagem descritiva (`git commit -m "feat: descrição"`)
+4. Push para a branch (`git push origin feature/X`)
+5. Abra um Pull Request
+
+### Padrões de Commit
+
+- `feat:` nova funcionalidade
+- `fix:` correção de bug
+- `refactor:` refatoração de código
+- `docs:` documentação
+- `test:` testes
+- `chore:` build, CI, dependências
+
+### Testes
+
+Sempre rode os testes antes de submeter:
+
+```bash
+pytest tests/ -v --tb=short
+```
+
+---
+
+## 🐛 Suporte & Issues
+
+Encontrou um bug? Abra uma issue descrevendo:
+- O que você esperava
+- O que aconteceu
+- Passos para reproduzir
+- Configuração (SO, navegador, Python version)
+
+---
+
+## 📊 Status do Projeto
+
+| Módulo | Status | Nota | Observações |
+|--------|--------|------|-------------|
+| 1 - BD | ✅ Completo | 10/10 | Schema robusto, migrations |
+| 2 - Lógica | ✅ Implementado | 7/10 | Três formatos, desempates, avanço automático |
+| 3 - Interface | ✅ Implementada | — | Responsiva, tema dark profissional |
+| 4 - Auth | ✅ Implementado | — | Google OAuth + senha local + roles |
+| Pagamentos | ✅ Stripe | — | Free/Pro funcionando |
+| Emails | ✅ SMTP | — | Notificações automáticas |
+
+---
+
+## 🔗 Links Úteis
+
+- **Repositório:** https://github.com/andremv1808-hue/ProjetoFinalRA-1P
+- **Cópia pessoal:** https://github.com/jpiresantunes29-dotcom/ProjetoFinalRA-1P
+- **Google Cloud:** https://console.cloud.google.com
+- **Stripe Dashboard:** https://dashboard.stripe.com
+- **Render Deploy:** https://render.com
+
+---
+
+## 📞 Contato
+
+Dúvidas? Envie um email ou abra uma issue no GitHub.
+
+---
+
+**Olympus Arena** — Transformando a organização de torneios desde 2025. 🏆
