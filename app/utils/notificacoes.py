@@ -4,6 +4,7 @@ Tudo é tolerante a falha: se o SMTP não estiver configurado ou o envio
 falhar, a função apenas registra um log e segue — nunca derruba o fluxo
 principal do torneio.
 """
+import re
 import smtplib
 from email.message import EmailMessage
 
@@ -12,18 +13,27 @@ from flask import current_app
 from app.utils.database import conectar
 
 
+def _email_valido(email):
+    """Validação básica de formato de email."""
+    if not email or not isinstance(email, str):
+        return False
+    padrao = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+    return bool(re.match(padrao, email.strip()))
+
+
 def smtp_configurado():
     cfg = current_app.config
     return bool(cfg.get("SMTP_HOST") and cfg.get("SMTP_FROM"))
 
 
 def enviar_email(destinatario, assunto, corpo):
-    if not destinatario:
+    if not destinatario or not _email_valido(destinatario):
+        current_app.logger.warning("Email invalido: %s", destinatario)
         return False
 
     if not smtp_configurado():
         current_app.logger.info(
-            "SMTP não configurado; e-mail para %s ignorado (%s)", destinatario, assunto
+            "SMTP nao configurado; e-mail para %s ignorado (%s)", destinatario, assunto
         )
         return False
 
@@ -35,15 +45,29 @@ def enviar_email(destinatario, assunto, corpo):
     msg.set_content(corpo)
 
     try:
-        with smtplib.SMTP(cfg["SMTP_HOST"], cfg.get("SMTP_PORT", 587), timeout=10) as servidor:
-            if cfg.get("SMTP_USE_TLS", True):
+        smtp_host = cfg["SMTP_HOST"]
+        smtp_port = cfg.get("SMTP_PORT", 587)
+        smtp_user = cfg.get("SMTP_USER")
+        smtp_pass = cfg.get("SMTP_PASSWORD", "")
+        use_tls = cfg.get("SMTP_USE_TLS", True)
+
+        with smtplib.SMTP(smtp_host, smtp_port, timeout=10) as servidor:
+            if use_tls:
                 servidor.starttls()
-            if cfg.get("SMTP_USER"):
-                servidor.login(cfg["SMTP_USER"], cfg.get("SMTP_PASSWORD") or "")
+            if smtp_user:
+                servidor.login(smtp_user, smtp_pass)
             servidor.send_message(msg)
+
+        current_app.logger.info("Email enviado com sucesso para %s", destinatario)
         return True
+    except smtplib.SMTPAuthenticationError as e:
+        current_app.logger.error("Falha de autenticacao SMTP (usuario/senha): %s", e)
+        return False
+    except smtplib.SMTPException as e:
+        current_app.logger.error("Falha SMTP ao enviar para %s: %s", destinatario, e)
+        return False
     except Exception as e:
-        current_app.logger.error("Falha ao enviar e-mail para %s: %s", destinatario, e)
+        current_app.logger.error("Erro desconhecido ao enviar email para %s: %s", destinatario, e)
         return False
 
 
@@ -85,7 +109,7 @@ def notificar_campeao(torneio_id, nome_torneio, nome_campeao):
         corpo = (
             f"Olá, {linha['nome']}!\n\n"
             f'O torneio "{nome_torneio}" foi encerrado.\n'
-            f"🏆 Campeão: {nome_campeao}\n\n"
+            f"Campeao: {nome_campeao}\n\n"
             "Obrigado por participar!\n\n"
             "— Olympus Arena"
         )
