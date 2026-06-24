@@ -4,30 +4,30 @@
 
 ---
 
-## 📋 Visão Geral
+## Visão Geral
 
 **Olympus Arena** é uma solução web moderna que centraliza todas as etapas da organização de um campeonato em um único sistema. Elimina a necessidade de planilhas, grupos de mensagens e anotações manuais—tudo é automatizado, visual e profissional.
 
 ### Por que Olympus Arena?
 
-- ⚡ **Automático**: chaveamento, cálculo de pontos e avanço de fase sem intervenção manual
-- 📊 **Tempo real**: ranking e resultados atualizados instantaneamente
-- 🔐 **Seguro**: controle de permissões, autenticação Google e pagamentos via Stripe
-- 📱 **Responsivo**: interface web completa, desktop e mobile
-- 💳 **Monetizável**: planos Free/Pro com recursos escalonados
+- **Automático**: chaveamento, cálculo de pontos e avanço de fase sem intervenção manual
+- **Tempo real**: ranking e resultados atualizados instantaneamente
+- **Seguro**: controle de permissões, autenticação Google e pagamentos via Stripe
+- **Responsivo**: interface web completa, desktop e mobile
+- **Monetizável**: planos Free/Pro com recursos escalonados
 
 ---
 
-## ✨ Funcionalidades Principais
+## Funcionalidades Principais
 
 > **Status:** Lógica do torneio implementada — nota 7/10
 
 ### Gerenciamento de Torneios
-- ✅ Criação de torneios com configuração flexível de formato e regras
-- ✅ Cadastro de jogadores com níveis (seed) automático
-- ✅ Geração inteligente de confrontos baseada em seed
-- ✅ Registro de placares, vitórias e empates
-- ✅ Definição automática de vencedores com desempate
+- Criação de torneios com configuração flexível de formato e regras
+- Cadastro de jogadores com níveis (seed) automático
+- Geração inteligente de confrontos baseada em seed
+- Registro de placares, vitórias e empates
+- Definição automática de vencedores com desempate
 
 ### Três Formatos Suportados
 1. **Mata-mata** — eliminação simples ou dupla (best-of-1 ou ida/volta)
@@ -35,51 +35,51 @@
 3. **Eliminação Dupla** — losers bracket com oportunidade de volta
 
 ### Lógica Avançada
-- ✅ Cálculo automático de pontos e classificação
-- ✅ Critérios de desempate (saldo de gols, vitórias, confronto direto)
-- ✅ Avanço automático de fase
-- ✅ Identificação e notificação do campeão final
-- ✅ Suporte a W.O. (desistência automática)
-- ✅ Geração de 3º lugar em mata-mata
+- Cálculo automático de pontos e classificação
+- Critérios de desempate (saldo de gols, vitórias, confronto direto)
+- Avanço automático de fase
+- Identificação e notificação do campeão final
+- Suporte a W.O. (desistência automática)
+- Geração de 3º lugar em mata-mata
 
-### Resultados & Visualização
-- ✅ Ranking ao vivo atualizado em tempo real
-- ✅ Bracket/chaveamento visual
-- ✅ Link público compartilhável de cada torneio
-- ✅ Histórico completo de todas as fases
-- ✅ Exportação de classificação em CSV
+### Resultados e Visualização
+- Ranking ao vivo atualizado em tempo real
+- Bracket/chaveamento visual
+- Link público compartilhável de cada torneio
+- Histórico completo de todas as fases
+- Exportação de classificação em CSV
 
 ---
 
-## 🚀 Recursos Extras
+## Recursos Extras
 
-### Autenticação & Permissões
-- ✅ Login com Google OAuth 2.0
-- ✅ Login por email/senha local
-- ✅ Gerenciamento de cargos: admin, organizador, árbitro, visualizador
-- ✅ Painel de administração para gerenciar usuários
-- ✅ Exclusão de conta com backup de torneios
+### Autenticação e Permissões
+- Login com Google OAuth 2.0
+- Login por email/senha local
+- Gerenciamento de cargos: admin, organizador, árbitro, visualizador
+- Painel de administração para gerenciar usuários
+- Exclusão de conta com backup de torneios
 
 ### Comunicação
-- ✅ Notificações automáticas por email (inscrição, campeão)
-- ✅ Suporte a SMTP customizado
-- ✅ Templates de email profissionais
+- Notificações automáticas por email (inscrição, campeão)
+- Suporte a SMTP customizado
+- Templates de email profissionais
 
 ### Monetização
-- ✅ Planos Free e Pro com limite de jogadores
-- ✅ Integração Stripe (checkout, portal de billing)
-- ✅ Gating de recursos por plano
-- ✅ Exportação CSV exclusiva para plano Pro
+- Planos Free e Pro com limite de jogadores
+- Integração Stripe (checkout, portal de billing)
+- Gating de recursos por plano
+- Exportação CSV exclusiva para plano Pro
 
 ### Infraestrutura
-- ✅ Banco de dados SQLite persistente
-- ✅ Hospedagem em Render (Flask + Gunicorn)
-- ✅ Variáveis de ambiente seguras
-- ✅ Suporte a DATABASE_PATH para discos persistentes
+- Banco de dados SQLite persistente
+- Hospedagem em Render (Flask + Gunicorn)
+- Variáveis de ambiente seguras
+- Suporte a DATABASE_PATH para discos persistentes
 
 ---
 
-## 🏃 Quick Start
+## Quick Start
 
 ### 1. Clonar e Instalar
 
@@ -120,7 +120,7 @@ pytest tests/ -v
 
 ---
 
-## ⚙️ Configuração
+## Configuração
 
 ### Google OAuth
 
@@ -185,27 +185,27 @@ Exemplo com Gmail:
 
 | Variável | Obrigatória | Padrão | Descrição |
 |----------|-------------|--------|-----------|
-| `SECRET_KEY` | ✅ | — | Chave de sessão Flask (gere com `secrets.token_hex(32)`) |
-| `DATABASE_PATH` | ❌ | `./database.db` | Caminho do banco SQLite (ex: disco persistente no Render) |
-| `GOOGLE_CLIENT_ID` | ❌ | — | Client ID do Google OAuth |
-| `GOOGLE_CLIENT_SECRET` | ❌ | — | Client Secret do Google OAuth |
-| `GOOGLE_REDIRECT_URI` | ❌ | `http://127.0.0.1:5000/login/google/callback` | URI de callback (HTTPS em produção) |
-| `PREFERRED_URL_SCHEME` | ❌ | `https` | `https` em produção, `http` em dev |
-| `SESSION_COOKIE_SECURE` | ❌ | `false` | `true` em produção (requer HTTPS) |
-| `STRIPE_SECRET_KEY` | ❌ | — | Chave secreta Stripe |
-| `STRIPE_PUBLISHABLE_KEY` | ❌ | — | Chave pública Stripe |
-| `STRIPE_PRICE_ID_PRO` | ❌ | — | ID do Price Pro no Stripe |
-| `STRIPE_WEBHOOK_SECRET` | ❌ | — | Secret de webhook Stripe |
-| `SMTP_HOST` | ❌ | — | Servidor SMTP |
-| `SMTP_PORT` | ❌ | `587` | Porta SMTP |
-| `SMTP_USER` | ❌ | — | Email para SMTP |
-| `SMTP_PASSWORD` | ❌ | — | Senha/token SMTP |
-| `SMTP_FROM` | ❌ | `SMTP_USER` | Email de origem |
-| `SMTP_USE_TLS` | ❌ | `true` | Usar TLS em SMTP |
+| `SECRET_KEY` | Sim | — | Chave de sessão Flask (gere com `secrets.token_hex(32)`) |
+| `DATABASE_PATH` | Não | `./database.db` | Caminho do banco SQLite (ex: disco persistente no Render) |
+| `GOOGLE_CLIENT_ID` | Não | — | Client ID do Google OAuth |
+| `GOOGLE_CLIENT_SECRET` | Não | — | Client Secret do Google OAuth |
+| `GOOGLE_REDIRECT_URI` | Não | `http://127.0.0.1:5000/login/google/callback` | URI de callback (HTTPS em produção) |
+| `PREFERRED_URL_SCHEME` | Não | `https` | `https` em produção, `http` em dev |
+| `SESSION_COOKIE_SECURE` | Não | `false` | `true` em produção (requer HTTPS) |
+| `STRIPE_SECRET_KEY` | Não | — | Chave secreta Stripe |
+| `STRIPE_PUBLISHABLE_KEY` | Não | — | Chave pública Stripe |
+| `STRIPE_PRICE_ID_PRO` | Não | — | ID do Price Pro no Stripe |
+| `STRIPE_WEBHOOK_SECRET` | Não | — | Secret de webhook Stripe |
+| `SMTP_HOST` | Não | — | Servidor SMTP |
+| `SMTP_PORT` | Não | `587` | Porta SMTP |
+| `SMTP_USER` | Não | — | Email para SMTP |
+| `SMTP_PASSWORD` | Não | — | Senha/token SMTP |
+| `SMTP_FROM` | Não | `SMTP_USER` | Email de origem |
+| `SMTP_USE_TLS` | Não | `true` | Usar TLS em SMTP |
 
 ---
 
-## 🏗️ Arquitetura
+## Arquitetura
 
 Olympus Arena é dividido em **4 módulos independentes**:
 
@@ -298,7 +298,7 @@ gunicorn>=21.2.0      # WSGI server
 
 ---
 
-## 👥 Equipe
+## Equipe
 
 | Nome | GitHub | Módulo | Responsabilidade |
 |------|--------|--------|------------------|
@@ -309,7 +309,7 @@ gunicorn>=21.2.0      # WSGI server
 
 ---
 
-## 📄 Licença & Uso
+## Licença e Uso
 
 Este projeto é parte de um trabalho acadêmico (Engenharia de Software). 
 
@@ -317,7 +317,7 @@ Este projeto é parte de um trabalho acadêmico (Engenharia de Software).
 
 ---
 
-## 🤝 Como Contribuir
+## Como Contribuir
 
 1. Faça um fork do repositório
 2. Crie uma branch para sua feature (`git checkout -b feature/X`)
@@ -344,7 +344,7 @@ pytest tests/ -v --tb=short
 
 ---
 
-## 🐛 Suporte & Issues
+## Suporte e Issues
 
 Encontrou um bug? Abra uma issue descrevendo:
 - O que você esperava
@@ -354,20 +354,20 @@ Encontrou um bug? Abra uma issue descrevendo:
 
 ---
 
-## 📊 Status do Projeto
+## Status do Projeto
 
 | Módulo | Status | Nota | Observações |
 |--------|--------|------|-------------|
-| 1 - BD | ✅ Completo | 10/10 | Schema robusto, migrations |
-| 2 - Lógica | ✅ Implementado | 7/10 | Três formatos, desempates, avanço automático |
-| 3 - Interface | ✅ Implementada | — | Responsiva, tema dark profissional |
-| 4 - Auth | ✅ Implementado | — | Google OAuth + senha local + roles |
-| Pagamentos | ✅ Stripe | — | Free/Pro funcionando |
-| Emails | ✅ SMTP | — | Notificações automáticas |
+| 1 - BD | Completo | 10/10 | Schema robusto, migrations |
+| 2 - Lógica | Implementado | 7/10 | Três formatos, desempates, avanço automático |
+| 3 - Interface | Implementada | — | Responsiva, tema dark profissional |
+| 4 - Auth | Implementado | — | Google OAuth + senha local + roles |
+| Pagamentos | Stripe | — | Free/Pro funcionando |
+| Emails | SMTP | — | Notificações automáticas |
 
 ---
 
-## 🔗 Links Úteis
+## Links Úteis
 
 - **Repositório:** https://github.com/andremv1808-hue/ProjetoFinalRA-1P
 - **Cópia pessoal:** https://github.com/jpiresantunes29-dotcom/ProjetoFinalRA-1P
@@ -377,7 +377,7 @@ Encontrou um bug? Abra uma issue descrevendo:
 
 ---
 
-## 📞 Contato
+## Contato
 
 Dúvidas? Envie um email ou abra uma issue no GitHub.
 
