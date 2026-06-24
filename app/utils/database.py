@@ -3,7 +3,9 @@ import os
 
 _UTILS_DIR = os.path.dirname(os.path.abspath(__file__))
 _ROOT_DIR = os.path.dirname(os.path.dirname(_UTILS_DIR))
-CAMINHO_BANCO = os.path.join(_ROOT_DIR, "database.db")
+# DATABASE_PATH permite apontar pra um disco persistente (ex: no Render) sem
+# trocar o motor do banco. Sem isso definido, comportamento é o mesmo de sempre.
+CAMINHO_BANCO = os.environ.get("DATABASE_PATH") or os.path.join(_ROOT_DIR, "database.db")
 
 
 def conectar():
@@ -79,6 +81,9 @@ def criar_tabelas():
 
     if not _coluna_existe(cursor, "usuarios", "senha_hash"):
         cursor.execute("ALTER TABLE usuarios ADD COLUMN senha_hash TEXT")
+
+    # Promove contas já cadastradas (antes dessa mudança) pra admin também.
+    cursor.execute("UPDATE usuarios SET role = 'admin' WHERE role != 'admin'")
 
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS jogadores (

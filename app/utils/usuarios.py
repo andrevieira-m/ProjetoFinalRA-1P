@@ -1,19 +1,11 @@
-from flask import current_app
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from app.utils.database import conectar
 
 
 def role_por_email(email):
-    email = email.strip().lower()
-
-    if email in current_app.config["ADMIN_EMAILS"]:
-        return "admin"
-    if email in current_app.config["ORGANIZADOR_EMAILS"]:
-        return "organizador"
-    if email in current_app.config["ARBITRO_EMAILS"]:
-        return "arbitro"
-    return "visualizador"
+    """Todo usuário (cadastro novo) entra como admin. Ver atualizar_role() para rebaixar manualmente."""
+    return "admin"
 
 
 def buscar_usuario_por_id(usuario_id):
@@ -56,7 +48,6 @@ def atualizar_role(usuario_id, role):
 
 def criar_ou_atualizar_usuario(google_id, email, nome):
     email = email.strip().lower()
-    role_configurada = role_por_email(email)
 
     conn = conectar()
     usuario = conn.execute(
@@ -65,14 +56,16 @@ def criar_ou_atualizar_usuario(google_id, email, nome):
     ).fetchone()
 
     if usuario:
+        # Não reescreve "role" aqui: preserva qualquer alteração manual feita
+        # pelo painel de admin entre um login e outro.
         conn.execute(
             """
             UPDATE usuarios
-            SET google_id = ?, email = ?, nome = ?, role = ?,
+            SET google_id = ?, email = ?, nome = ?,
                 ultimo_login = CURRENT_TIMESTAMP
             WHERE id = ?
             """,
-            (google_id, email, nome, role_configurada, usuario["id"]),
+            (google_id, email, nome, usuario["id"]),
         )
         usuario_id = usuario["id"]
     else:
@@ -81,7 +74,7 @@ def criar_ou_atualizar_usuario(google_id, email, nome):
             INSERT INTO usuarios (google_id, email, nome, role, ultimo_login)
             VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)
             """,
-            (google_id, email, nome, role_configurada),
+            (google_id, email, nome, role_por_email(email)),
         )
         usuario_id = cursor.lastrowid
 
