@@ -83,9 +83,20 @@ A plataforma está rodando em tempo real. Acesse, crie uma conta e teste todos o
 
 ### Infraestrutura
 - Banco de dados SQLite persistente
-- Hospedagem em Render (Flask + Gunicorn)
-- Variáveis de ambiente seguras
+- Hospedagem em Render com Flask e Gunicorn (https://projetofinalra-1p.onrender.com/)
+- Variáveis de ambiente seguras via dashboard Render
 - Suporte a DATABASE_PATH para discos persistentes
+- Auto-deploy em cada push para a branch main
+
+---
+
+## Live Demo
+
+Acesse o Olympus Arena em produção, hospedado no Render:
+
+**https://projetofinalra-1p.onrender.com/**
+
+Faça login com Google ou crie uma conta local para explorar a plataforma completa.
 
 ---
 
@@ -290,8 +301,9 @@ Cliente (Browser)
 | **Pagamentos** | Stripe API |
 | **Email** | SMTP nativo |
 | **Frontend** | HTML5, CSS3, Jinja2 |
-| **Hospedagem** | Render (Node.js deprecated) |
-| **Server** | Gunicorn |
+| **Hospedagem** | Render (Cloud PaaS) |
+| **Server** | Gunicorn + Render Web Service |
+| **URL Produção** | https://projetofinalra-1p.onrender.com |
 | **Testing** | pytest 8.0+ |
 
 ### Dependências Principais
