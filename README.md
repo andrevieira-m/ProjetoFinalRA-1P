@@ -291,7 +291,7 @@ Cliente (Browser)
 
 ---
 
-## 🛠️ Stack Técnico
+## Stack Técnico
 
 | Camada | Tecnologia |
 |--------|-----------|
@@ -322,105 +322,19 @@ gunicorn>=21.2.0      # WSGI server
 
 ## Equipe
 
-| Nome | GitHub | Módulo | Responsabilidade |
-|------|--------|--------|------------------|
-| André Marschal | `andremv1808-hue` | 1 | Banco de Dados, APIs, Schema |
-| João Pedro Pires | `jpiresantunes29-dotcom` | 2 | Lógica de Torneio, Algoritmos |
-| Letícia Beatriz | — | 3 | Interface, Frontend, UX/UI |
-| Eduardo Yonegura | `eduardoyone` | 4 | Autenticação, Permissões, Segurança |
-
----
-
-## Licença e Uso
-
-Este projeto é parte de um trabalho acadêmico (Engenharia de Software). 
-
-**Para uso comercial/SaaS:** Entre em contato com a equipe.
-
----
-
-## Como Contribuir
-
-1. Faça um fork do repositório
-2. Crie uma branch para sua feature (`git checkout -b feature/X`)
-3. Commit com mensagem descritiva (`git commit -m "feat: descrição"`)
-4. Push para a branch (`git push origin feature/X`)
-5. Abra um Pull Request
-
-### Padrões de Commit
-
-- `feat:` nova funcionalidade
-- `fix:` correção de bug
-- `refactor:` refatoração de código
-- `docs:` documentação
-- `test:` testes
-- `chore:` build, CI, dependências
-
-### Testes
-
-Sempre rode os testes antes de submeter:
-
-```bash
-pytest tests/ -v --tb=short
-```
-
----
-
-## Suporte e Issues
-
-Encontrou um bug? Abra uma issue descrevendo:
-- O que você esperava
-- O que aconteceu
-- Passos para reproduzir
-- Configuração (SO, navegador, Python version)
-
----
-
-## Status do Projeto
-
-| Módulo | Status | Nota | Observações |
-|--------|--------|------|-------------|
-| 1 - BD | Completo | 10/10 | Schema robusto, migrations |
-| 2 - Lógica | Implementado | 7/10 | Três formatos, desempates, avanço automático |
-| 3 - Interface | Implementada | — | Responsiva, tema dark profissional |
-| 4 - Auth | Implementado | — | Google OAuth + senha local + roles |
-| Pagamentos | Stripe | — | Free/Pro funcionando |
-| Emails | SMTP | — | Notificações automáticas |
-
----
-
-## Hospedagem em Produção
-
-**Plataforma:** Render
-
-A aplicação está hospedada no Render com:
-- Servidor Flask + Gunicorn
-- Banco SQLite persistente
-- Deploy automático via Git
-- HTTPS com certificado SSL
-- Variáveis de ambiente seguras
-
-**Status:** Online e funcionando
-
-Acesse em: https://projetofinalra-1p.onrender.com/
+| Nome | Módulo | Responsabilidade |
+|------|--------|------------------|
+| André Marschal | 1 | Banco de Dados, APIs, Schema |
+| João Pedro Pires | 2 | Lógica de Torneio, Algoritmos |
+| Letícia Beatriz | 3 | Interface, Frontend, UX/UI |
+| Eduardo Yonegura | 4 | Autenticação, Permissões, Segurança |
 
 ---
 
 ## Links Úteis
 
 - **Site em Produção:** https://projetofinalra-1p.onrender.com/
-- **Repositório Compartilhado:** https://github.com/andremv1808-hue/ProjetoFinalRA-1P
-- **Repositório Pessoal:** https://github.com/jpiresantunes29-dotcom/ProjetoFinalRA-1P
+- **Repositório:** https://github.com/andremv1808-hue/ProjetoFinalRA-1P
 - **Google Cloud:** https://console.cloud.google.com
 - **Stripe Dashboard:** https://dashboard.stripe.com
 - **Render Dashboard:** https://render.com
-
----
-
-## Contato
-
-Dúvidas? Envie um email ou abra uma issue no GitHub.
-
----
-
-**Olympus Arena** — Transformando a organização de torneios desde 2025. 🏆
