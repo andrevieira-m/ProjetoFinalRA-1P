@@ -4,6 +4,16 @@
 
 ---
 
+## Acesso ao Projeto
+
+**O Olympus Arena está hospedado e disponível em produção:**
+
+**[https://projetofinalra-1p.onrender.com/](https://projetofinalra-1p.onrender.com/)**
+
+A plataforma está rodando em tempo real. Acesse, crie uma conta e teste todos os recursos!
+
+---
+
 ## Visão Geral
 
 **Olympus Arena** é uma solução web moderna que centraliza todas as etapas da organização de um campeonato em um único sistema. Elimina a necessidade de planilhas, grupos de mensagens e anotações manuais—tudo é automatizado, visual e profissional.
@@ -367,13 +377,31 @@ Encontrou um bug? Abra uma issue descrevendo:
 
 ---
 
+## Hospedagem em Produção
+
+**Plataforma:** Render
+
+A aplicação está hospedada no Render com:
+- Servidor Flask + Gunicorn
+- Banco SQLite persistente
+- Deploy automático via Git
+- HTTPS com certificado SSL
+- Variáveis de ambiente seguras
+
+**Status:** Online e funcionando
+
+Acesse em: https://projetofinalra-1p.onrender.com/
+
+---
+
 ## Links Úteis
 
-- **Repositório:** https://github.com/andremv1808-hue/ProjetoFinalRA-1P
-- **Cópia pessoal:** https://github.com/jpiresantunes29-dotcom/ProjetoFinalRA-1P
+- **Site em Produção:** https://projetofinalra-1p.onrender.com/
+- **Repositório Compartilhado:** https://github.com/andremv1808-hue/ProjetoFinalRA-1P
+- **Repositório Pessoal:** https://github.com/jpiresantunes29-dotcom/ProjetoFinalRA-1P
 - **Google Cloud:** https://console.cloud.google.com
 - **Stripe Dashboard:** https://dashboard.stripe.com
-- **Render Deploy:** https://render.com
+- **Render Dashboard:** https://render.com
 
 ---
 
